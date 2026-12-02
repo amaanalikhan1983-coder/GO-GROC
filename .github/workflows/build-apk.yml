@@ -9,10 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -28,13 +28,26 @@ jobs:
             cp "1000146820 (1).png" app_src/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           fi
 
-          cat << 'EOF' > app_src/build.gradle
-          buildscript {
-            repositories { google(); mavenCentral() }
-            dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
+          cat << 'EOF' > app_src/settings.gradle
+          pluginManagement {
+            repositories { google(); mavenCentral(); gradlePluginPortal() }
           }
-          allprojects { repositories { google(); mavenCentral() } }
-          apply plugin: 'com.android.application'
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "GoGrocApp"
+          EOF
+
+          cat << 'EOF' > app_src/gradle.properties
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+
+          cat << 'EOF' > app_src/build.gradle
+          plugins {
+            id 'com.android.application' version '8.2.2'
+          }
           android {
             namespace 'com.gogroc.app'
             compileSdk 34
