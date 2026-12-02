@@ -81,9 +81,18 @@
   .pd-footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 16px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;z-index:360}
   .pay-opt{display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:700}
   .pay-opt.active{border-color:#16A34A;background:#F0FDF4}
+  #orderSuccessPopup{position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff}
 </style>
 </head>
 <body>
+
+<!-- Order Success Popup -->
+<div id="orderSuccessPopup">
+  <div style="width:76px;height:76px;border-radius:50%;background:#16A34A;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:16px;box-shadow:0 0 30px rgba(22,163,74,.6)">✓</div>
+  <h2 style="font-size:22px;font-weight:900;margin-bottom:6px">Order Placed Successfully!</h2>
+  <p id="succOrderIdTxt" style="font-size:14px;color:#86EFAC;font-weight:700;margin-bottom:6px"></p>
+  <p style="font-size:13px;color:#CBD5E1">Estimated delivery in 25–30 mins in Makrana</p>
+</div>
 
 <div id="topBarWrap" class="top-bar-wrap">
   <div id="topTabsRow" class="top-tabs"></div>
@@ -190,12 +199,12 @@
 
 <!-- Cart Modal -->
 <div id="cartModal" class="modal">
-  <div class="mtop"><button onclick="closeCart()" style="font-size:20px;border:none;background:none;font-weight:800">←</button><b>Your Cart (Min ₹99 + ₹30 Delivery)</b></div>
+  <div class="mtop"><button onclick="closeCart()" style="font-size:20px;border:none;background:none;font-weight:800">←</button><b id="cartTopTitle">Your Cart (Min ₹99 + ₹30 Delivery)</b></div>
   <div class="box" id="cList"></div>
 
   <!-- Promo Code Box -->
   <div class="box">
-    <div style="font-size:12px;font-weight:800;margin-bottom:6px">🎟️ Apply Promo Code</div>
+    <div style="font-size:12px;font-weight:800;margin-bottom:6px">🎟️ Apply Promo Code (1-time per mobile)</div>
     <div style="display:flex;gap:8px">
       <input type="text" id="cpInp" class="inp" style="margin:0;text-transform:uppercase" placeholder="Enter coupon code">
       <button onclick="applyCoupon()" style="background:#16A34A;color:#fff;border:none;padding:0 16px;border-radius:10px;font-weight:800">Apply</button>
@@ -228,7 +237,7 @@
   <div class="box">
     <div class="irow"><span>Item Total</span><span id="bItem">₹0</span></div>
     <div id="bDiscRow" class="irow" style="display:none;color:#16A34A;font-weight:700"><span>Coupon Discount</span><span id="bDisc">-₹0</span></div>
-    <div class="irow"><span>Delivery Charge</span><span>₹30</span></div>
+    <div class="irow"><span>Delivery Charge</span><span id="bDel">₹30</span></div>
     <div class="irow" style="font-weight:900;font-size:16px;border-top:1px solid #E2E8F0;padding-top:8px;margin-top:4px"><span>To Pay</span><span id="bTot">₹0</span></div>
   </div>
   <div class="cta"><button id="oBtn" class="bmain" onclick="placeOrder()">Place Order</button></div>
@@ -249,7 +258,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// PWA Manifest Setup
 (function(){
   var m={name:"GO-GROC Makrana",short_name:"GO-GROC",start_url:location.href,display:"standalone",background_color:"#F4F6F9",theme_color:"#16A34A"};
   var l=document.createElement("link");l.rel="manifest";
@@ -267,7 +275,7 @@ function installPWA(){
   deferredPrompt.userChoice.then(function(){deferredPrompt=null;document.getElementById("installBtn").style.display="none"});
 }
 
-var FEE=30;
+var FEE=30,MIN_ORD=99;
 var THEMES={
   green:{bar:"#16A34A",hdr:"#DCFCE7",txt:"#14532D"},
   yellow:{bar:"#CA8A04",hdr:"#FEF9C3",txt:"#713F12"},
@@ -545,8 +553,8 @@ function totals(){
   var c=0,sub=0;
   for(var k in cart){var ent=resolveCartEntry(k);if(ent){c+=ent.qty;sub+=ent.price*ent.qty}}
   var disc=0;
-  if(appliedCoupon&&sub>=(appliedCoupon.min||99)){disc=Math.min(Number(appliedCoupon.off)||0,sub)}
-  else if(appliedCoupon&&sub<(appliedCoupon.min||99)){appliedCoupon=null}
+  if(appliedCoupon&&sub>=(appliedCoupon.min||MIN_ORD)){disc=Math.min(Number(appliedCoupon.off)||0,sub)}
+  else if(appliedCoupon&&sub<(appliedCoupon.min||MIN_ORD)){appliedCoupon=null}
   return{c:c,sub:sub,disc:disc,tot:Math.max(0,sub-disc)+FEE};
 }
 function renderAll(){
@@ -556,8 +564,18 @@ function renderAll(){
   if(t.c===0){bar.style.display="none";closeCart();return}
   bar.style.display="flex";
   document.getElementById("cTxt1").textContent=t.c+" Items | ₹"+t.sub+" (+ ₹"+FEE+" Delivery)";
-  if(t.sub<99){bar.classList.add("locked");document.getElementById("cTxt2").textContent="Add ₹"+(99-t.sub)+" more (Min ₹99)"}
+  if(t.sub<MIN_ORD){bar.classList.add("locked");document.getElementById("cTxt2").textContent="Add ₹"+(MIN_ORD-t.sub)+" more (Min ₹"+MIN_ORD+")"}
   else{bar.classList.remove("locked");document.getElementById("cTxt2").textContent="✓ Total ₹"+t.tot+" • Tap to order"}
+}
+
+function hasPhoneUsedCoupon(phone10,code){
+  if(!phone10||!code)return false;
+  var localUsed=rJ("gg_used_cp",[]);
+  if(localUsed.indexOf(phone10+"_"+code)!==-1)return true;
+  return orders.some(function(o){
+    var op=(o.phone||"").replace(/\D/g,"").slice(-10);
+    return op===phone10&&(o.couponCode||"").toUpperCase()===code&&(o.status||"")!=="Cancelled";
+  });
 }
 
 function applyCoupon(){
@@ -566,7 +584,10 @@ function applyCoupon(){
   var t=totals();
   var found=coupons.find(function(c){return c.code===code});
   if(!found){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Invalid coupon code";renderCart();return}
-  if(t.sub<(found.min||99)){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Min item total ₹"+(found.min||99)+" required";renderCart();return}
+  var phone10=(prof&&prof.phone?prof.phone:document.getElementById("aPhone").value||"").replace(/\D/g,"").slice(-10);
+  if(!phone10){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Save your delivery phone number first to use coupon";renderCart();return}
+  if(hasPhoneUsedCoupon(phone10,code)){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Coupon "+code+" already used once on this mobile number!";renderCart();return}
+  if(t.sub<(found.min||MIN_ORD)){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Min item total ₹"+(found.min||MIN_ORD)+" required";renderCart();return}
   appliedCoupon=found;msg.style.color="#16A34A";msg.textContent="✓ Coupon "+found.code+" applied (₹"+found.off+" OFF)";
   renderCart();
 }
@@ -583,6 +604,8 @@ function openCart(){closeDetail();renderCart();document.getElementById("cartModa
 function closeCart(){document.getElementById("cartModal").style.display="none"}
 function renderCart(){
   var t=totals(),box=document.getElementById("cList");box.innerHTML="";
+  document.getElementById("cartTopTitle").textContent="Your Cart (Min ₹"+MIN_ORD+" + ₹"+FEE+" Delivery)";
+  document.getElementById("bDel").textContent="₹"+FEE;
   for(var k in cart){
     var ent=resolveCartEntry(k);if(!ent)continue;
     var row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9";
@@ -612,7 +635,7 @@ function renderCart(){
   }
 
   var btn=document.getElementById("oBtn");
-  if(t.sub<99){btn.disabled=true;btn.textContent="Add ₹"+(99-t.sub)+" more (Min ₹99)"}
+  if(t.sub<MIN_ORD){btn.disabled=true;btn.textContent="Add ₹"+(MIN_ORD-t.sub)+" more (Min ₹"+MIN_ORD+")"}
   else if(!prof||!prof.house){btn.disabled=false;btn.textContent="Add Address to Order"}
   else{btn.disabled=false;btn.textContent="Place "+payMethod+" Order • ₹"+t.tot}
 }
@@ -626,23 +649,42 @@ function saveAddr(){
   syncProf();closeAddr();if(document.getElementById("cartModal").style.display==="flex")renderCart();
 }
 function placeOrder(){
-  var t=totals();if(t.sub<99)return;if(!prof||!prof.house){openAddr();return}if(!db){alert("Not connected to server");return}
+  var t=totals();if(t.sub<MIN_ORD)return;if(!prof||!prof.house){openAddr();return}if(!db){alert("Not connected to server");return}
+  var phone10=(prof.phone||"").replace(/\D/g,"").slice(-10);
+  if(appliedCoupon&&hasPhoneUsedCoupon(phone10,appliedCoupon.code)){
+    alert("Coupon "+appliedCoupon.code+" has already been used on this mobile number!");
+    appliedCoupon=null;renderCart();return;
+  }
   var btn=document.getElementById("oBtn");btn.disabled=true;btn.textContent="Placing...";
   var list=[];for(var k in cart){var ent=resolveCartEntry(k);if(ent)list.push({key:k,name:ent.name,qty:ent.qty,price:ent.price})}
   var note=document.getElementById("orderNoteInp").value.trim();
   var upiTxn=payMethod==="UPI"?document.getElementById("upiTxnInp").value.trim():"";
+  var usedCode=appliedCoupon?appliedCoupon.code:"";
 
   db.collection("orders").add({
     customerName:prof.name,phone:prof.phone,address:prof.house+", "+(prof.land||"")+", "+(prof.area||""),
-    items:list,itemTotal:t.sub,discount:t.disc,couponCode:appliedCoupon?appliedCoupon.code:"",
+    items:list,itemTotal:t.sub,discount:t.disc,couponCode:usedCode,
     deliveryCharge:FEE,total:t.tot,paymentMethod:payMethod,upiTxn:upiTxn,note:note,
     status:"Placed",createdAt:firebase.firestore.FieldValue.serverTimestamp()
   }).then(function(ref){
+    if(usedCode&&phone10){
+      var lu=rJ("gg_used_cp",[]);lu.push(phone10+"_"+usedCode);localStorage.setItem("gg_used_cp",JSON.stringify(lu));
+    }
     var ids=rJ("gg_oids",[]);ids.unshift(ref.id);localStorage.setItem("gg_oids",JSON.stringify(ids.slice(0,15)));
     cart={};appliedCoupon=null;document.getElementById("cpInp").value="";document.getElementById("cpMsg").textContent="";
     document.getElementById("orderNoteInp").value="";document.getElementById("upiTxnInp").value="";
-    localStorage.setItem("gg_cart_v2","{}");renderAll();closeCart();goTab("orders");
+    localStorage.setItem("gg_cart_v2","{}");renderAll();closeCart();
+
+    var pop=document.getElementById("orderSuccessPopup");
+    document.getElementById("succOrderIdTxt").textContent="Order #"+ref.id.slice(0,6).toUpperCase()+" • ₹"+t.tot;
+    pop.style.display="flex";
+    setTimeout(function(){pop.style.display="none";goTab("orders")},2200);
   }).catch(function(e){alert(e.message);btn.disabled=false;renderCart()});
+}
+
+function cancelOrderCustomer(oid){
+  if(!confirm("Cancel this order?"))return;
+  db.collection("orders").doc(oid).update({status:"Cancelled"});
 }
 
 function reorderItems(oid){
@@ -681,16 +723,21 @@ function renderOrders(){
   var box=document.getElementById("oList");
   if(!list.length){box.innerHTML="<p style='text-align:center;color:#64748B;padding:30px'>No orders yet.</p>";return}
   box.innerHTML=list.map(function(o){
-    var st=(o.status||"Placed").toLowerCase();
-    var s2=st.indexOf("prepar")!==-1||st.indexOf("out")!==-1||st.indexOf("deliver")!==-1||st.indexOf("complet")!==-1;
-    var s3=st.indexOf("out")!==-1||st.indexOf("deliver")!==-1||st.indexOf("complet")!==-1;
-    var s4=st.indexOf("deliver")!==-1||st.indexOf("complet")!==-1;
-    var trk="<div class='trk'><div class='stp on'><div class='sdot'>✓</div>Placed</div><div class='stp "+(s2?"on":"")+"'><div class='sdot'>"+(s2?"✓":"2")+"</div>Preparing</div><div class='stp "+(s3?"on":"")+"'><div class='sdot'>"+(s3?"✓":"3")+"</div>Out for Delivery</div><div class='stp "+(s4?"on":"")+"'><div class='sdot'>"+(s4?"✓":"4")+"</div>Delivered</div></div>";
+    var rawSt=o.status||"Placed";
+    var st=rawSt.toLowerCase();
+    var isCancelled=st==="cancelled";
+    var s2=st==="preparing"||st==="out for delivery"||st==="completed"||st==="delivered";
+    var s3=st==="out for delivery"||st==="completed"||st==="delivered";
+    var s4=st==="completed"||st==="delivered";
+    var trk=isCancelled
+      ?"<div style='background:#FEE2E2;color:#DC2626;padding:8px;border-radius:8px;font-size:12px;font-weight:800;margin:8px 0;text-align:center'>✕ Order Cancelled</div>"
+      :"<div class='trk'><div class='stp on'><div class='sdot'>✓</div>Placed</div><div class='stp "+(s2?"on":"")+"'><div class='sdot'>"+(s2?"✓":"2")+"</div>Preparing</div><div class='stp "+(s3?"on":"")+"'><div class='sdot'>"+(s3?"✓":"3")+"</div>Out for Delivery</div><div class='stp "+(s4?"on":"")+"'><div class='sdot'>"+(s4?"✓":"4")+"</div>Delivered</div></div>";
     var sub=0,rows=(o.items||[]).map(function(i){var amt=Number(i.price)*Number(i.qty);sub+=amt;return"<div class='irow'><span>"+i.qty+"x "+i.name+" (₹"+i.price+")</span><b>₹"+amt+"</b></div>"}).join("");
     var discRow=o.discount>0?"<div class='irow' style='color:#16A34A'><span>Coupon ("+(o.couponCode||"OFF")+")</span><span>-₹"+o.discount+"</span></div>":"";
-    var iSub=o.itemTotal||sub,del=(typeof o.deliveryCharge==="number")?o.deliveryCharge:30;
+    var del=(typeof o.deliveryCharge==="number")?o.deliveryCharge:30;
     var payLbl=o.paymentMethod||"COD";
-    return"<div class='box'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:2px'><b>#"+o.id.slice(0,6).toUpperCase()+"</b><span class='pill'>"+(o.status||"Placed")+"</span></div><div style='font-size:11px;color:#64748B;margin-bottom:4px'>🕒 "+formatTime(o.createdAt)+"</div>"+trk+"<div class='ibox2'>"+rows+discRow+"<div class='irow' style='border-top:1px dashed #CBD5E1;margin-top:4px;padding-top:4px'><span>Delivery Charge</span><span>₹"+del+"</span></div><div class='irow' style='font-weight:900;color:#16A34A'><span>Grand Total ("+payLbl+")</span><span>₹"+o.total+"</span></div></div><div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px'><div style='font-size:12px;color:#64748B;flex:1;padding-right:8px'>📍 "+(o.address||"")+"</div><button onclick=\"reorderItems('"+o.id+"')\" style='background:#DCFCE7;color:#15803D;border:1px solid #16A34A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0'>🔄 Reorder</button></div></div>";
+    var cancelBtn=(st==="placed")?"<button onclick=\"cancelOrderCustomer('"+o.id+"')\" style='background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;margin-right:6px'>Cancel</button>":"";
+    return"<div class='box'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:2px'><b>#"+o.id.slice(0,6).toUpperCase()+"</b><span class='pill"+(isCancelled?" closed":"")+"'>"+rawSt+"</span></div><div style='font-size:11px;color:#64748B;margin-bottom:4px'>🕒 "+formatTime(o.createdAt)+"</div>"+trk+"<div class='ibox2'>"+rows+discRow+"<div class='irow' style='border-top:1px dashed #CBD5E1;margin-top:4px;padding-top:4px'><span>Delivery Charge</span><span>₹"+del+"</span></div><div class='irow' style='font-weight:900;color:#16A34A'><span>Grand Total ("+payLbl+")</span><span>₹"+o.total+"</span></div></div><div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px'><div style='font-size:12px;color:#64748B;flex:1;padding-right:8px'>📍 "+(o.address||"")+"</div><div style='display:flex;flex-shrink:0'>"+cancelBtn+"<button onclick=\"reorderItems('"+o.id+"')\" style='background:#DCFCE7;color:#15803D;border:1px solid #16A34A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer'>🔄 Reorder</button></div></div></div>";
   }).join("");
 }
 
@@ -698,7 +745,13 @@ try{
   firebase.initializeApp({projectId:"go-groc-f488d"});
   db=firebase.firestore();
   db.collection("settings").doc("store").onSnapshot(function(s){
-    if(s.exists){isOpen=s.data().isOpen!==false;var el=document.getElementById("stPill");el.textContent=isOpen?"● OPEN":"● CLOSED";el.className=isOpen?"pill":"pill closed"}
+    if(s.exists){
+      isOpen=s.data().isOpen!==false;
+      if(typeof s.data().deliveryCharge==="number")FEE=s.data().deliveryCharge;
+      if(typeof s.data().minOrder==="number")MIN_ORD=s.data().minOrder;
+      var el=document.getElementById("stPill");el.textContent=isOpen?"● OPEN":"● CLOSED";el.className=isOpen?"pill":"pill closed";
+      renderAll();
+    }
   });
   db.collection("settings").doc("storeTabs").onSnapshot(function(s){
     if(s.exists&&Array.isArray(s.data().list)&&s.data().list.length){topTabs=s.data().list;renderTopTabs();renderAll()}
