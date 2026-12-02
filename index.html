@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#16A34A">
+<meta name="mobile-web-app-capable" content="yes">
 <title>GO-GROC</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
@@ -50,7 +52,7 @@
   .nbtn{flex:1;text-align:center;color:#64748B;font-size:11px;font-weight:700;padding:6px 0;cursor:pointer}
   .nbtn.active{color:#16A34A}
   .modal{position:fixed;inset:0;background:#F4F6F9;display:none;flex-direction:column;z-index:300;overflow-y:auto;padding-bottom:85px}
-  .mtop{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #E2E8F0;position:sticky;top:0}
+  .mtop{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:10}
   .box{background:#fff;margin:12px;border-radius:14px;padding:14px;border:1px solid #E2E8F0}
   .inp{width:100%;border:1px solid #CBD5E1;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
   .cta{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 14px;border-top:1px solid #E2E8F0;z-index:320}
@@ -77,6 +79,8 @@
   .pd-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
   .pd-bitem{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 6px;font-size:11px;font-weight:700;color:#334155}
   .pd-footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 16px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;z-index:360}
+  .pay-opt{display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:700}
+  .pay-opt.active{border-color:#16A34A;background:#F0FDF4}
 </style>
 </head>
 <body>
@@ -86,7 +90,13 @@
 </div>
 
 <header id="mainHdr">
-  <div class="top"><div id="hdrLogo" class="logo">GO-GROC ⚡</div><div id="stPill" class="pill">● OPEN</div></div>
+  <div class="top">
+    <div id="hdrLogo" class="logo">GO-GROC ⚡</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button id="installBtn" onclick="installPWA()" style="display:none;background:#1E293B;color:#fff;border:none;padding:4px 9px;border-radius:14px;font-size:10px;font-weight:800;cursor:pointer">📲 Install</button>
+      <div id="stPill" class="pill">● OPEN</div>
+    </div>
+  </div>
   <div class="addr" onclick="openAddr()"><span id="hdrAddr">📍 Add Delivery Address in Makrana</span><span style="color:#16A34A;font-weight:800">Edit ▾</span></div>
   <input type="text" id="sBox" class="search" placeholder="Search items..." oninput="renderItems()">
 </header>
@@ -163,7 +173,7 @@
     <div class="pd-badges">
       <div class="pd-bitem"><div style="font-size:20px;margin-bottom:4px">✨</div>100% Fresh</div>
       <div class="pd-bitem"><div style="font-size:20px;margin-bottom:4px">🛵</div>Fast Delivery</div>
-      <div class="pd-bitem"><div style="font-size:20px;margin-bottom:4px">💵</div>Cash on Delivery</div>
+      <div class="pd-bitem"><div style="font-size:20px;margin-bottom:4px">💵</div>COD & UPI</div>
     </div>
   </div>
   <div class="pd-footer">
@@ -178,16 +188,50 @@
   </div>
 </div>
 
+<!-- Cart Modal -->
 <div id="cartModal" class="modal">
   <div class="mtop"><button onclick="closeCart()" style="font-size:20px;border:none;background:none;font-weight:800">←</button><b>Your Cart (Min ₹99 + ₹30 Delivery)</b></div>
   <div class="box" id="cList"></div>
+
+  <!-- Promo Code Box -->
+  <div class="box">
+    <div style="font-size:12px;font-weight:800;margin-bottom:6px">🎟️ Apply Promo Code</div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="cpInp" class="inp" style="margin:0;text-transform:uppercase" placeholder="Enter coupon code">
+      <button onclick="applyCoupon()" style="background:#16A34A;color:#fff;border:none;padding:0 16px;border-radius:10px;font-weight:800">Apply</button>
+    </div>
+    <div id="cpMsg" style="font-size:12px;margin-top:6px;font-weight:700"></div>
+  </div>
+
+  <!-- Cooking / Delivery Note -->
+  <div class="box">
+    <div style="font-size:12px;font-weight:800;margin-bottom:6px">📝 Cooking / Delivery Instructions (Optional)</div>
+    <input type="text" id="orderNoteInp" class="inp" style="margin:0" placeholder="e.g. Extra spicy, ring doorbell, etc.">
+  </div>
+
+  <!-- Delivery Address -->
   <div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>📍 Delivery Address</b><span onclick="openAddr()" style="color:#16A34A;font-weight:800;cursor:pointer">Edit</span></div><div id="cAddr" style="font-size:13px;color:#475569">No address saved</div></div>
+
+  <!-- Payment Method -->
+  <div class="box">
+    <div style="font-size:12px;font-weight:800;margin-bottom:8px">💳 Payment Method</div>
+    <div id="payCodOpt" class="pay-opt active" onclick="setPayMethod('COD')">💵 Cash on Delivery (COD)</div>
+    <div id="payUpiOpt" class="pay-opt" style="display:none" onclick="setPayMethod('UPI')">📱 Pay Online via UPI (GPay / PhonePe / Paytm)</div>
+    <div id="upiPayBox" style="display:none;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:10px;margin-top:6px">
+      <div style="font-size:12px;color:#334155;margin-bottom:6px">UPI ID: <b id="showUpiId"></b></div>
+      <a id="upiDeepLink" href="#" style="display:block;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:13px;margin-bottom:8px">⚡ Open UPI App to Pay</a>
+      <input type="text" id="upiTxnInp" class="inp" style="margin:0;font-size:12px" placeholder="Enter 12-digit UPI Ref / UTR No. (Optional)">
+    </div>
+  </div>
+
+  <!-- Bill Summary -->
   <div class="box">
     <div class="irow"><span>Item Total</span><span id="bItem">₹0</span></div>
+    <div id="bDiscRow" class="irow" style="display:none;color:#16A34A;font-weight:700"><span>Coupon Discount</span><span id="bDisc">-₹0</span></div>
     <div class="irow"><span>Delivery Charge</span><span>₹30</span></div>
-    <div class="irow" style="font-weight:900;font-size:16px;border-top:1px solid #E2E8F0;padding-top:8px;margin-top:4px"><span>To Pay (COD)</span><span id="bTot">₹0</span></div>
+    <div class="irow" style="font-weight:900;font-size:16px;border-top:1px solid #E2E8F0;padding-top:8px;margin-top:4px"><span>To Pay</span><span id="bTot">₹0</span></div>
   </div>
-  <div class="cta"><button id="oBtn" class="bmain" onclick="placeOrder()">Place COD Order</button></div>
+  <div class="cta"><button id="oBtn" class="bmain" onclick="placeOrder()">Place Order</button></div>
 </div>
 
 <div id="addrModal" class="modal" style="z-index:350">
@@ -205,6 +249,24 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+// PWA Manifest Setup
+(function(){
+  var m={name:"GO-GROC Makrana",short_name:"GO-GROC",start_url:location.href,display:"standalone",background_color:"#F4F6F9",theme_color:"#16A34A"};
+  var l=document.createElement("link");l.rel="manifest";
+  l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m));
+  document.head.appendChild(l);
+})();
+var deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById("installBtn").style.display="inline-block";
+});
+function installPWA(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){deferredPrompt=null;document.getElementById("installBtn").style.display="none"});
+}
+
 var FEE=30;
 var THEMES={
   green:{bar:"#16A34A",hdr:"#DCFCE7",txt:"#14532D"},
@@ -226,13 +288,11 @@ var DEFAULT_CATS=[
   {name:"Daily Essentials",icon:"🧴"}
 ];
 function rJ(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-var db=null,topTabs=DEFAULT_TABS.slice(),activeTopTab="ShopAll",catList=DEFAULT_CATS.slice(),items=[],orders=[],loaded=false,isOpen=true,curCat="All",detailId=null,selVarIdx=0,cart=rJ("gg_cart_v2",{}),wish=rJ("gg_wish",[]),prof=rJ("gg_prof",null);
+var db=null,topTabs=DEFAULT_TABS.slice(),activeTopTab="ShopAll",catList=DEFAULT_CATS.slice(),coupons=[],appliedCoupon=null,upiConfig={upiId:"",upiName:"GO-GROC"},payMethod="COD",items=[],orders=[],loaded=false,isOpen=true,curCat="All",detailId=null,selVarIdx=0,cart=rJ("gg_cart_v2",{}),wish=rJ("gg_wish",[]),prof=rJ("gg_prof",null);
 
 function renderTopTabs(){
   var row=document.getElementById("topTabsRow");
-  if(!topTabs.some(function(t){return t.name===activeTopTab})&&topTabs.length){
-    activeTopTab=topTabs[topTabs.length-1].name;
-  }
+  if(!topTabs.some(function(t){return t.name===activeTopTab})&&topTabs.length)activeTopTab=topTabs[topTabs.length-1].name;
   var curObj=topTabs.find(function(t){return t.name===activeTopTab})||topTabs[0];
   var th=THEMES[(curObj&&curObj.theme)||"green"]||THEMES.green;
   document.getElementById("topBarWrap").style.background=th.bar;
@@ -302,8 +362,7 @@ function goTab(t){
   if(t==="wish")renderWish();if(t==="orders")renderOrders();
 }
 function setCat(c){
-  curCat=c;
-  renderCategories();
+  curCat=c;renderCategories();
   document.getElementById("gTitle").textContent=c==="All"?"All Fresh Items":c;
   document.getElementById("allBtn").style.display=c==="All"?"none":"inline";
   renderItems();
@@ -344,8 +403,7 @@ function toggleDetailWish(){
   if(!detailId)return;
   var idx=wish.indexOf(detailId);
   if(idx!==-1)wish.splice(idx,1);else wish.push(detailId);
-  localStorage.setItem("gg_wish",JSON.stringify(wish));
-  renderAll();
+  localStorage.setItem("gg_wish",JSON.stringify(wish));renderAll();
 }
 function shareDetail(){
   var it=items.find(function(x){return x.id===detailId});
@@ -360,21 +418,14 @@ function renderDetailControls(){
   var it=items.find(function(x){return x.id===detailId});
   if(!it)return;
   document.getElementById("pdWishBtn").textContent=wish.indexOf(detailId)!==-1?"❤️":"🔖";
-
-  var vars=it.variants||[];
-  var hasVars=vars.length>0;
-  var activeVar=hasVars?(vars[selVarIdx]||vars[0]):null;
+  var vars=it.variants||[],hasVars=vars.length>0,activeVar=hasVars?(vars[selVarIdx]||vars[0]):null;
   var curPrice=activeVar?Number(activeVar.price):Number(it.price);
   var curMrp=activeVar?(Number(activeVar.mrp)||0):(Number(it.mrp)||0);
   var cartKey=activeVar?(it.id+"::"+activeVar.label):it.id;
 
   var selLbl=document.getElementById("pdSelLabel");
-  if(activeVar){
-    selLbl.style.display="block";selLbl.textContent="Selected: "+activeVar.label;
-    document.getElementById("pdFootSub").textContent=activeVar.label;
-  }else{
-    selLbl.style.display="none";document.getElementById("pdFootSub").textContent="Item Price";
-  }
+  if(activeVar){selLbl.style.display="block";selLbl.textContent="Selected: "+activeVar.label;document.getElementById("pdFootSub").textContent=activeVar.label}
+  else{selLbl.style.display="none";document.getElementById("pdFootSub").textContent="Item Price"}
 
   document.getElementById("pdPrice").textContent="₹"+curPrice;
   document.getElementById("pdFootPrice").textContent="₹"+curPrice;
@@ -389,13 +440,11 @@ function renderDetailControls(){
   if(hasVars){
     vWrap.style.display="block";vRow.innerHTML="";
     vars.forEach(function(v,idx){
-      var vc=document.createElement("div");
-      vc.className="v-card"+(idx===selVarIdx?" active":"");
+      var vc=document.createElement("div");vc.className="v-card"+(idx===selVarIdx?" active":"");
       var vHasMrp=v.mrp&&Number(v.mrp)>Number(v.price);
       var offTag=vHasMrp?"<div style='font-size:10px;color:#16A34A;font-weight:800'>"+Math.round(((v.mrp-v.price)/v.mrp)*100)+"% OFF</div>":"";
       vc.innerHTML="<div class='v-card-lbl'>"+v.label+"</div>"+offTag+"<div class='v-card-prc'>₹"+v.price+(vHasMrp?" <span class='mrp' style='display:inline;font-size:11px'>₹"+v.mrp+"</span>":"")+"</div>";
-      vc.onclick=function(){selVarIdx=idx;renderDetailControls()};
-      vRow.appendChild(vc);
+      vc.onclick=function(){selVarIdx=idx;renderDetailControls()};vRow.appendChild(vc);
     });
   }else{vWrap.style.display="none"}
 
@@ -423,13 +472,11 @@ function makeCard(it){
   var wb=document.createElement("div");wb.className="wbtn";wb.textContent=w?"❤️":"🔖";
   wb.onclick=function(e){e.stopPropagation();var idx=wish.indexOf(it.id);if(idx!==-1)wish.splice(idx,1);else wish.push(it.id);localStorage.setItem("gg_wish",JSON.stringify(wish));renderAll()};
   card.appendChild(wb);
-  var ib=document.createElement("div");ib.className="ibox";
-  ib.onclick=function(){openDetail(it.id,0)};
+  var ib=document.createElement("div");ib.className="ibox";ib.onclick=function(){openDetail(it.id,0)};
   if(it.image&&it.image.length>10){var img=document.createElement("img");img.src=it.image;ib.appendChild(img)}else{ib.textContent=it.emoji||"🛒"}
   card.appendChild(ib);
   var bd=document.createElement("div");bd.className="cbd";
-  var topInfo=document.createElement("div");
-  topInfo.onclick=function(){openDetail(it.id,0)};
+  var topInfo=document.createElement("div");topInfo.onclick=function(){openDetail(it.id,0)};
   topInfo.innerHTML="<div class='ccat'>"+(it.category||"Grocery")+"</div><div class='cname'>"+it.name+"</div><div class='cdesc'>"+(it.desc||"")+"</div>";
   bd.appendChild(topInfo);
 
@@ -462,20 +509,14 @@ function renderDeals(){
     var hasVars=it.variants&&it.variants.length>0;
     var off=Math.round(((it.mrp-it.price)/it.mrp)*100),q=hasVars?getItemTotalQty(it.id):(cart[it.id]||0);
     var dc=document.createElement("div");dc.className="dcard";
-    var clickArea=document.createElement("div");
-    clickArea.onclick=function(){openDetail(it.id,0)};
+    var clickArea=document.createElement("div");clickArea.onclick=function(){openDetail(it.id,0)};
     clickArea.innerHTML="<span class='dtag'>"+off+"% OFF</span><div class='ibox' style='height:72px;border-radius:8px;margin-bottom:5px'>"+(it.image&&it.image.length>10?"<img src='"+it.image+"'>":(it.emoji||"🛒"))+"</div><div style='font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px'>"+it.name+"</div>";
     dc.appendChild(clickArea);
     var bot=document.createElement("div");bot.style.cssText="display:flex;justify-content:space-between;align-items:center";
     bot.innerHTML="<div><span class='mrp'>₹"+it.mrp+"</span><b>₹"+it.price+"</b></div>";
-    if(hasVars){
-      var b=document.createElement("button");b.className="badd";b.style.padding="4px 8px";b.textContent=q>0?("("+q+")"):"Select";
-      b.onclick=function(){openDetail(it.id,0)};bot.appendChild(b);
-    }else if(q===0){
-      var b=document.createElement("button");b.className="badd";b.style.padding="4px 10px";b.textContent="ADD";b.onclick=function(){addQty(it.id,1)};bot.appendChild(b);
-    }else{
-      var qb=document.createElement("div");qb.className="qbox";var b1=document.createElement("button");b1.textContent="−";b1.onclick=function(){addQty(it.id,-1)};var sp=document.createElement("span");sp.textContent=q;var b2=document.createElement("button");b2.textContent="+";b2.onclick=function(){addQty(it.id,1)};qb.appendChild(b1);qb.appendChild(sp);qb.appendChild(b2);bot.appendChild(qb);
-    }
+    if(hasVars){var b=document.createElement("button");b.className="badd";b.style.padding="4px 8px";b.textContent=q>0?("("+q+")"):"Select";b.onclick=function(){openDetail(it.id,0)};bot.appendChild(b)}
+    else if(q===0){var b=document.createElement("button");b.className="badd";b.style.padding="4px 10px";b.textContent="ADD";b.onclick=function(){addQty(it.id,1)};bot.appendChild(b)}
+    else{var qb=document.createElement("div");qb.className="qbox";var b1=document.createElement("button");b1.textContent="−";b1.onclick=function(){addQty(it.id,-1)};var sp=document.createElement("span");sp.textContent=q;var b2=document.createElement("button");b2.textContent="+";b2.onclick=function(){addQty(it.id,1)};qb.appendChild(b1);qb.appendChild(sp);qb.appendChild(b2);bot.appendChild(qb)}
     dc.appendChild(bot);r.appendChild(dc);
   });
 }
@@ -503,7 +544,10 @@ function addQty(key,d){
 function totals(){
   var c=0,sub=0;
   for(var k in cart){var ent=resolveCartEntry(k);if(ent){c+=ent.qty;sub+=ent.price*ent.qty}}
-  return{c:c,sub:sub,tot:sub+FEE};
+  var disc=0;
+  if(appliedCoupon&&sub>=(appliedCoupon.min||99)){disc=Math.min(Number(appliedCoupon.off)||0,sub)}
+  else if(appliedCoupon&&sub<(appliedCoupon.min||99)){appliedCoupon=null}
+  return{c:c,sub:sub,disc:disc,tot:Math.max(0,sub-disc)+FEE};
 }
 function renderAll(){
   renderCategories();renderDeals();renderItems();renderWish();
@@ -515,6 +559,26 @@ function renderAll(){
   if(t.sub<99){bar.classList.add("locked");document.getElementById("cTxt2").textContent="Add ₹"+(99-t.sub)+" more (Min ₹99)"}
   else{bar.classList.remove("locked");document.getElementById("cTxt2").textContent="✓ Total ₹"+t.tot+" • Tap to order"}
 }
+
+function applyCoupon(){
+  var code=document.getElementById("cpInp").value.trim().toUpperCase();
+  var msg=document.getElementById("cpMsg");
+  var t=totals();
+  var found=coupons.find(function(c){return c.code===code});
+  if(!found){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Invalid coupon code";renderCart();return}
+  if(t.sub<(found.min||99)){appliedCoupon=null;msg.style.color="#DC2626";msg.textContent="Min item total ₹"+(found.min||99)+" required";renderCart();return}
+  appliedCoupon=found;msg.style.color="#16A34A";msg.textContent="✓ Coupon "+found.code+" applied (₹"+found.off+" OFF)";
+  renderCart();
+}
+
+function setPayMethod(m){
+  payMethod=m;
+  document.getElementById("payCodOpt").className=m==="COD"?"pay-opt active":"pay-opt";
+  document.getElementById("payUpiOpt").className=m==="UPI"?"pay-opt active":"pay-opt";
+  document.getElementById("upiPayBox").style.display=m==="UPI"?"block":"none";
+  renderCart();
+}
+
 function openCart(){closeDetail();renderCart();document.getElementById("cartModal").style.display="flex"}
 function closeCart(){document.getElementById("cartModal").style.display="none"}
 function renderCart(){
@@ -533,12 +597,26 @@ function renderCart(){
     row.appendChild(qb);box.appendChild(row);
   }
   document.getElementById("bItem").textContent="₹"+t.sub;
+  var discRow=document.getElementById("bDiscRow");
+  if(t.disc>0){discRow.style.display="flex";document.getElementById("bDisc").textContent="-₹"+t.disc}
+  else{discRow.style.display="none"}
   document.getElementById("bTot").textContent="₹"+t.tot;
+
+  if(upiConfig.upiId){
+    document.getElementById("payUpiOpt").style.display="flex";
+    document.getElementById("showUpiId").textContent=upiConfig.upiId;
+    document.getElementById("upiDeepLink").href="upi://pay?pa="+encodeURIComponent(upiConfig.upiId)+"&pn="+encodeURIComponent(upiConfig.upiName||"GO-GROC")+"&am="+t.tot+"&cu=INR";
+  }else{
+    document.getElementById("payUpiOpt").style.display="none";
+    if(payMethod==="UPI")setPayMethod("COD");
+  }
+
   var btn=document.getElementById("oBtn");
   if(t.sub<99){btn.disabled=true;btn.textContent="Add ₹"+(99-t.sub)+" more (Min ₹99)"}
   else if(!prof||!prof.house){btn.disabled=false;btn.textContent="Add Address to Order"}
-  else{btn.disabled=false;btn.textContent="Place COD Order • ₹"+t.tot}
+  else{btn.disabled=false;btn.textContent="Place "+payMethod+" Order • ₹"+t.tot}
 }
+
 function openAddr(){document.getElementById("addrModal").style.display="flex"}
 function closeAddr(){document.getElementById("addrModal").style.display="none"}
 function saveAddr(){
@@ -550,15 +628,48 @@ function saveAddr(){
 function placeOrder(){
   var t=totals();if(t.sub<99)return;if(!prof||!prof.house){openAddr();return}if(!db){alert("Not connected to server");return}
   var btn=document.getElementById("oBtn");btn.disabled=true;btn.textContent="Placing...";
-  var list=[];for(var k in cart){var ent=resolveCartEntry(k);if(ent)list.push({name:ent.name,qty:ent.qty,price:ent.price})}
+  var list=[];for(var k in cart){var ent=resolveCartEntry(k);if(ent)list.push({key:k,name:ent.name,qty:ent.qty,price:ent.price})}
+  var note=document.getElementById("orderNoteInp").value.trim();
+  var upiTxn=payMethod==="UPI"?document.getElementById("upiTxnInp").value.trim():"";
+
   db.collection("orders").add({
     customerName:prof.name,phone:prof.phone,address:prof.house+", "+(prof.land||"")+", "+(prof.area||""),
-    items:list,itemTotal:t.sub,deliveryCharge:FEE,total:t.tot,status:"Placed",createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    items:list,itemTotal:t.sub,discount:t.disc,couponCode:appliedCoupon?appliedCoupon.code:"",
+    deliveryCharge:FEE,total:t.tot,paymentMethod:payMethod,upiTxn:upiTxn,note:note,
+    status:"Placed",createdAt:firebase.firestore.FieldValue.serverTimestamp()
   }).then(function(ref){
     var ids=rJ("gg_oids",[]);ids.unshift(ref.id);localStorage.setItem("gg_oids",JSON.stringify(ids.slice(0,15)));
-    cart={};localStorage.setItem("gg_cart_v2","{}");renderAll();closeCart();goTab("orders");
+    cart={};appliedCoupon=null;document.getElementById("cpInp").value="";document.getElementById("cpMsg").textContent="";
+    document.getElementById("orderNoteInp").value="";document.getElementById("upiTxnInp").value="";
+    localStorage.setItem("gg_cart_v2","{}");renderAll();closeCart();goTab("orders");
   }).catch(function(e){alert(e.message);btn.disabled=false;renderCart()});
 }
+
+function reorderItems(oid){
+  var o=orders.find(function(x){return x.id===oid});
+  if(!o||!o.items)return;
+  var added=0;
+  o.items.forEach(function(oi){
+    if(oi.key){
+      var baseId=oi.key.split("::")[0];
+      var exists=items.find(function(x){return x.id===baseId&&x.inStock!==false});
+      if(exists){cart[oi.key]=(cart[oi.key]||0)+Number(oi.qty);added++}
+    }else{
+      var byName=items.find(function(x){return x.name===oi.name&&x.inStock!==false});
+      if(byName){cart[byName.id]=(cart[byName.id]||0)+Number(oi.qty);added++}
+    }
+  });
+  if(!added){alert("Items from this order are currently unavailable.");return}
+  localStorage.setItem("gg_cart_v2",JSON.stringify(cart));
+  renderAll();openCart();
+}
+
+function formatTime(ts){
+  if(!ts||!ts.seconds)return"Just now";
+  var d=new Date(ts.seconds*1000);
+  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})+", "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+}
+
 function trackPhone(){
   var p=document.getElementById("tPhone").value.trim();
   if(p){prof=Object.assign({},prof||{},{phone:p});localStorage.setItem("gg_prof",JSON.stringify(prof))}
@@ -576,8 +687,10 @@ function renderOrders(){
     var s4=st.indexOf("deliver")!==-1||st.indexOf("complet")!==-1;
     var trk="<div class='trk'><div class='stp on'><div class='sdot'>✓</div>Placed</div><div class='stp "+(s2?"on":"")+"'><div class='sdot'>"+(s2?"✓":"2")+"</div>Preparing</div><div class='stp "+(s3?"on":"")+"'><div class='sdot'>"+(s3?"✓":"3")+"</div>Out for Delivery</div><div class='stp "+(s4?"on":"")+"'><div class='sdot'>"+(s4?"✓":"4")+"</div>Delivered</div></div>";
     var sub=0,rows=(o.items||[]).map(function(i){var amt=Number(i.price)*Number(i.qty);sub+=amt;return"<div class='irow'><span>"+i.qty+"x "+i.name+" (₹"+i.price+")</span><b>₹"+amt+"</b></div>"}).join("");
-    var iSub=o.itemTotal||sub,del=(typeof o.deliveryCharge==="number")?o.deliveryCharge:(Number(o.total)-iSub>0?Number(o.total)-iSub:0);
-    return"<div class='box'><div style='display:flex;justify-content:space-between;margin-bottom:4px'><b>#"+o.id.slice(0,6).toUpperCase()+"</b><span class='pill'>"+(o.status||"Placed")+"</span></div>"+trk+"<div class='ibox2'>"+rows+"<div class='irow' style='border-top:1px dashed #CBD5E1;margin-top:4px;padding-top:4px'><span>Delivery Charge</span><span>₹"+del+"</span></div><div class='irow' style='font-weight:900;color:#16A34A'><span>Grand Total (COD)</span><span>₹"+o.total+"</span></div></div><div style='font-size:12px;color:#64748B'>📍 "+(o.address||"")+"</div></div>";
+    var discRow=o.discount>0?"<div class='irow' style='color:#16A34A'><span>Coupon ("+(o.couponCode||"OFF")+")</span><span>-₹"+o.discount+"</span></div>":"";
+    var iSub=o.itemTotal||sub,del=(typeof o.deliveryCharge==="number")?o.deliveryCharge:30;
+    var payLbl=o.paymentMethod||"COD";
+    return"<div class='box'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:2px'><b>#"+o.id.slice(0,6).toUpperCase()+"</b><span class='pill'>"+(o.status||"Placed")+"</span></div><div style='font-size:11px;color:#64748B;margin-bottom:4px'>🕒 "+formatTime(o.createdAt)+"</div>"+trk+"<div class='ibox2'>"+rows+discRow+"<div class='irow' style='border-top:1px dashed #CBD5E1;margin-top:4px;padding-top:4px'><span>Delivery Charge</span><span>₹"+del+"</span></div><div class='irow' style='font-weight:900;color:#16A34A'><span>Grand Total ("+payLbl+")</span><span>₹"+o.total+"</span></div></div><div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px'><div style='font-size:12px;color:#64748B;flex:1;padding-right:8px'>📍 "+(o.address||"")+"</div><button onclick=\"reorderItems('"+o.id+"')\" style='background:#DCFCE7;color:#15803D;border:1px solid #16A34A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0'>🔄 Reorder</button></div></div>";
   }).join("");
 }
 
@@ -592,6 +705,12 @@ try{
   });
   db.collection("settings").doc("categories").onSnapshot(function(s){
     if(s.exists&&Array.isArray(s.data().list)&&s.data().list.length){catList=s.data().list;renderCategories()}
+  });
+  db.collection("settings").doc("payments").onSnapshot(function(s){
+    if(s.exists){upiConfig=s.data();if(document.getElementById("cartModal").style.display==="flex")renderCart()}
+  });
+  db.collection("settings").doc("coupons").onSnapshot(function(s){
+    coupons=(s.exists&&Array.isArray(s.data().list))?s.data().list:[];
   });
   db.collection("menu").onSnapshot(function(s){
     items=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});
