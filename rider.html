@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F172A">
+<title>GO-GROC Rider</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#0F172A;color:#F8FAFC;padding-bottom:75px}
+  #loginScreen{position:fixed;inset:0;background:#090D16;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+  .lcard{background:#1E293B;border:1px solid #334155;border-radius:16px;padding:24px;width:100%;max-width:350px;text-align:center}
+  .inp{width:100%;background:#0F172A;border:1px solid #334155;color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;font-size:14px;outline:none}
+  .btn-green{width:100%;background:#22C55E;color:#000;border:none;padding:13px;border-radius:10px;font-weight:900;font-size:15px;cursor:pointer}
+  header{background:#1E293B;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;position:sticky;top:0;z-index:50}
+  .logo{color:#22C55E;font-size:19px;font-weight:900}
+  .duty-btn{border:none;padding:8px 14px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+  .sbox{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:10px 8px;text-align:center}
+  .slbl{font-size:10px;color:#94A3B8;font-weight:700}
+  .sval{font-size:16px;font-weight:900;color:#22C55E;margin-top:3px}
+  .tabs{display:flex;background:#1E293B;margin:0 12px 12px;border-radius:10px;padding:4px;border:1px solid #334155}
+  .tab{flex:1;text-align:center;padding:9px 4px;font-size:12px;font-weight:800;color:#94A3B8;border-radius:8px;cursor:pointer}
+  .tab.active{background:#22C55E;color:#000}
+  .card{background:#1E293B;border:1px solid #334155;border-radius:14px;padding:14px;margin:0 12px 12px}
+  .top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800}
+  .cash-box{background:#0F172A;border:1.5px dashed #F59E0B;border-radius:10px;padding:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+  .items-box{background:#0F172A;border-radius:8px;padding:8px 10px;font-size:12px;color:#CBD5E1;margin-bottom:10px}
+  .act-row{display:flex;gap:8px;margin-top:8px}
+  .btn-call{background:#FACC15;color:#000;text-decoration:none;padding:11px 14px;border-radius:10px;font-weight:900;font-size:13px;text-align:center}
+  .btn-act{flex:1;background:#22C55E;color:#000;border:none;padding:11px;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer}
+  .alert-bar{display:none;background:#DC2626;color:#fff;text-align:center;padding:10px;font-weight:900;font-size:13px}
+</style>
+</head>
+<body onclick="unlockAudio()">
+
+<!-- Rider Login Screen -->
+<div id="loginScreen">
+  <div class="lcard">
+    <div style="font-size:38px;margin-bottom:6px">🛵</div>
+    <div class="logo">GO-GROC RIDER</div>
+    <div style="font-size:12px;color:#94A3B8;margin:4px 0 14px">Makrana Delivery Partner Login</div>
+    <input type="text" id="rNameInp" class="inp" placeholder="Your Full Name (e.g. Raza) *">
+    <input type="tel" id="rPhoneInp" class="inp" maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number *">
+    <button class="btn-green" onclick="riderLogin()">Start Delivering →</button>
+  </div>
+</div>
+
+<div id="newAlert" class="alert-bar" onclick="this.style.display='none'">🚨 NEW DELIVERY AVAILABLE! (Tap to dismiss)</div>
+
+<header>
+  <div>
+    <div class="logo">GO-GROC RIDER 🛵</div>
+    <div id="riderSub" style="font-size:11px;color:#94A3B8">Partner</div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button id="dutyBtn" class="duty-btn" style="background:#22C55E;color:#000" onclick="toggleDuty()">🟢 ONLINE</button>
+    <button onclick="riderLogout()" style="background:#334155;color:#CBD5E1;border:none;padding:7px 9px;border-radius:8px;font-size:11px;font-weight:700">Exit</button>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="sbox">
+    <div class="slbl">TODAY TRIPS</div>
+    <div id="stTrips" class="sval">0</div>
+  </div>
+  <div class="sbox">
+    <div class="slbl">MY EARNING</div>
+    <div id="stEarn" class="sval">₹0</div>
+  </div>
+  <div class="sbox">
+    <div class="slbl">CASH IN HAND</div>
+    <div id="stCash" class="sval" style="color:#FACC15">₹0</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div id="tNew" class="tab active" onclick="setTab('new')">🔔 Available (<span id="cNew">0</span>)</div>
+  <div id="tMy" class="tab" onclick="setTab('my')">🔥 My Active (<span id="cMy">0</span>)</div>
+  <div id="tDone" class="tab" onclick="setTab('done')">✅ Done (<span id="cDone">0</span>)</div>
+</div>
+
+<div id="ordersBox"><p style="text-align:center;color:#64748B;padding:30px">Loading deliveries...</p></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({ projectId: "go-groc-f488d" });
+var db = firebase.firestore();
+
+var rider = null;
+try { rider = JSON.parse(localStorage.getItem("gg_rider_prof") || "null"); } catch(e) {}
+var isOnline = true;
+var curTab = "new";
+var allOrders = [];
+var audioCtx = null;
+var initLoaded = false;
+var seenIds = {};
+
+function unlockAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function ringAlert() {
+  unlockAudio();
+  if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 500]);
+  if (!audioCtx) return;
+  var now = audioCtx.currentTime;
+  [880, 1174, 880, 1318].forEach(function(f, idx) {
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(f, now + idx * 0.2);
+    g.gain.setValueAtTime(0.01, now + idx * 0.2);
+    g.gain.exponentialRampToValueAtTime(0.8, now + idx * 0.2 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.2 + 0.19);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now + idx * 0.2); o.stop(now + idx * 0.2 + 0.2);
+  });
+}
+
+function syncRiderPresence() {
+  if (!rider) return;
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("riderSub").textContent = rider.name + " • " + rider.phone;
+  var btn = document.getElementById("dutyBtn");
+  btn.textContent = isOnline ? "🟢 ONLINE" : "🔴 OFFLINE";
+  btn.style.background = isOnline ? "#22C55E" : "#EF4444";
+  btn.style.color = isOnline ? "#000" : "#fff";
+  db.collection("riders").doc(rider.phone).set({
+    name: rider.name,
+    phone: rider.phone,
+    online: isOnline,
+    lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true });
+}
+
+function riderLogin() {
+  var name = document.getElementById("rNameInp").value.trim();
+  var phone = document.getElementById("rPhoneInp").value.replace(/\D/g, "").slice(-10);
+  if (!name || phone.length < 10) { alert("Enter valid name and 10-digit mobile!"); return; }
+  rider = { name: name, phone: phone };
+  localStorage.setItem("gg_rider_prof", JSON.stringify(rider));
+  unlockAudio();
+  syncRiderPresence();
+  renderAll();
+}
+
+function riderLogout() {
+  if (!confirm("Logout from Rider App?")) return;
+  if (rider) db.collection("riders").doc(rider.phone).set({ online: false }, { merge: true });
+  localStorage.removeItem("gg_rider_prof");
+  location.reload();
+}
+
+function toggleDuty() {
+  isOnline = !isOnline;
+  syncRiderPresence();
+}
+
+if (rider && rider.phone) syncRiderPresence();
+
+function setTab(t) {
+  curTab = t;
+  document.getElementById("tNew").className = t === "new" ? "tab active" : "tab";
+  document.getElementById("tMy").className = t === "my" ? "tab active" : "tab";
+  document.getElementById("tDone").className = t === "done" ? "tab active" : "tab";
+  renderAll();
+}
+
+function acceptOrder(oid) {
+  if (!rider) return;
+  var ref = db.collection("orders").doc(oid);
+  db.runTransaction(function(tx) {
+    return tx.get(ref).then(function(doc) {
+      if (!doc.exists) throw "Order not found";
+      var d = doc.data();
+      if (d.riderPhone && d.riderPhone !== rider.phone) throw "Already accepted by " + d.riderName;
+      tx.update(ref, {
+        riderPhone: rider.phone,
+        riderName: rider.name,
+        status: d.status === "Placed" ? "Preparing" : d.status
+      });
+    });
+  }).then(function() {
+    setTab("my");
+  }).catch(function(err) {
+    alert(err);
+  });
+}
+
+function markOutForDelivery(oid) {
+  db.collection("orders").doc(oid).update({ status: "Out for Delivery" });
+}
+
+function markDelivered(oid) {
+  if (!confirm("Confirm order delivered & payment collected?")) return;
+  db.collection("orders").doc(oid).update({
+    status: "Completed",
+    deliveredAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+function renderAll() {
+  if (!rider) return;
+  var todayStr = new Date().toDateString();
+  var trips = 0, earn = 0, cashInHand = 0;
+  var newList = [], myList = [], doneList = [];
+
+  allOrders.forEach(function(o) {
+    var st = o.status || "Placed";
+    if (st === "Cancelled") return;
+    var isMine = o.riderPhone === rider.phone;
+    var isOpenForAll = !o.riderPhone;
+
+    if (isMine && st === "Completed") {
+      doneList.push(o);
+      var delFee = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
+      var isToday = o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr;
+      if (isToday) {
+        trips++;
+        earn += delFee;
+      }
+      if (!o.riderSettled && (o.paymentMethod || "COD") === "COD") {
+        cashInHand += Number(o.total) || 0;
+      }
+    } else if (isMine && st !== "Completed") {
+      myList.push(o);
+    } else if (isOpenForAll && st !== "Completed") {
+      newList.push(o);
+    }
+  });
+
+  document.getElementById("stTrips").textContent = trips;
+  document.getElementById("stEarn").textContent = "₹" + earn;
+  document.getElementById("stCash").textContent = "₹" + cashInHand;
+  document.getElementById("cNew").textContent = newList.length;
+  document.getElementById("cMy").textContent = myList.length;
+  document.getElementById("cDone").textContent = doneList.length;
+
+  var list = curTab === "new" ? newList : (curTab === "my" ? myList : doneList);
+  var box = document.getElementById("ordersBox");
+  if (!list.length) {
+    box.innerHTML = '<p style="text-align:center;color:#64748B;padding:40px">No deliveries in this tab.</p>';
+    return;
+  }
+
+  box.innerHTML = list.map(function(o) {
+    var isCod = (o.paymentMethod || "COD") === "COD";
+    var itemsTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(", ");
+    var delFee = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
+    var badgeClr = o.status === "Completed" ? "#22C55E" : (o.status === "Out for Delivery" ? "#3B82F6" : "#F59E0B");
+
+    var actionBtn = "";
+    if (curTab === "new") {
+      actionBtn = '<button class="btn-act" onclick="acceptOrder(\'' + o.id + '\')">✅ Accept Delivery (Earn ₹' + delFee + ')</button>';
+    } else if (curTab === "my") {
+      if (o.status !== "Out for Delivery") {
+        actionBtn = '<button class="btn-act" style="background:#3B82F6;color:#fff" onclick="markOutForDelivery(\'' + o.id + '\')">🛵 Picked Up (Out for Delivery)</button>';
+      } else {
+        actionBtn = '<button class="btn-act" onclick="markDelivered(\'' + o.id + '\')">✅ Mark Delivered</button>';
+      }
+    }
+
+    return '<div class="card">' +
+      '<div class="top-row"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span class="badge" style="background:' + badgeClr + ';color:#000">' + (o.status || "Placed") + '</span></div>' +
+      '<div style="font-size:15px;font-weight:800;margin-bottom:3px">' + o.customerName + '</div>' +
+      '<div style="font-size:13px;color:#CBD5E1;margin-bottom:8px">📍 ' + o.address + '</div>' +
+      '<div class="items-box"><b>Items:</b> ' + itemsTxt + (o.note ? '<br><span style="color:#FACC15">📝 Note: ' + o.note + '</span>' : '') + '</div>' +
+      '<div class="cash-box">' +
+        '<div><div style="font-size:11px;color:#94A3B8">' + (isCod ? 'COLLECT CASH (COD)' : 'PAID ONLINE (UPI)') + '</div><div style="font-size:18px;font-weight:900;color:' + (isCod ? '#FACC15' : '#22C55E') + '">' + (isCod ? '₹' + o.total : '₹0 (Paid)') + '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:10px;color:#94A3B8">YOUR FEE</div><div style="font-size:15px;font-weight:900;color:#22C55E">₹' + delFee + '</div></div>' +
+      '</div>' +
+      (curTab !== "done" ? '<div class="act-row"><a href="tel:' + o.phone + '" class="btn-call">📞 Call</a>' + actionBtn + '</div>' : '<div style="font-size:11px;color:#94A3B8;text-align:right">' + (o.riderSettled ? '✓ Cash Settled with Admin' : '⏳ Cash Pending Settlement') + '</div>') +
+    '</div>';
+  }).join("");
+}
+
+db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snap) {
+  var notify = false;
+  snap.docs.forEach(function(d) {
+    var data = d.data();
+    if (!seenIds[d.id]) {
+      seenIds[d.id] = true;
+      if (initLoaded && isOnline && rider && (!data.riderPhone || data.riderPhone === rider.phone)) {
+        notify = true;
+      }
+    }
+  });
+  initLoaded = true;
+  if (notify) {
+    ringAlert();
+    document.getElementById("newAlert").style.display = "block";
+  }
+  allOrders = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+  renderAll();
+});
+</script>
+</body>
+</html>
