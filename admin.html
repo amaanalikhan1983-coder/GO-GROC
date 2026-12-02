@@ -7,17 +7,28 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #121212; color: #fff; padding-bottom: 40px; }
+  #pinLock { position: fixed; inset: 0; background: #0D0D0D; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .pin-card { background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 16px; padding: 24px; width: 100%; max-width: 340px; text-align: center; }
+  .pin-inp { width: 100%; background: #262626; border: 1px solid #3A3A3A; color: #fff; padding: 14px; border-radius: 10px; font-size: 22px; text-align: center; letter-spacing: 8px; margin: 14px 0; outline: none; }
   header { background: #1A1A1A; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2A2A2A; gap: 8px; }
   .logo { color: #2ECC71; font-size: 20px; font-weight: 800; }
   .hdr-btns { display: flex; gap: 6px; align-items: center; }
   .tabs { display: flex; background: #1A1A1A; border-bottom: 1px solid #2A2A2A; }
-  .tab { flex: 1; text-align: center; padding: 12px; font-weight: 700; font-size: 14px; color: #888; cursor: pointer; border-bottom: 3px solid transparent; }
+  .tab { flex: 1; text-align: center; padding: 12px; font-weight: 700; font-size: 13px; color: #888; cursor: pointer; border-bottom: 3px solid transparent; }
   .tab.active { color: #2ECC71; border-bottom-color: #2ECC71; }
   .section { padding: 14px; display: none; }
   .section.active { display: block; }
   .card { background: #1E1E1E; border: 1px solid #2E2E2E; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-box { background: #1A1A1A; border: 1px solid #2C2C2C; border-radius: 12px; padding: 12px; }
+  .stat-lbl { font-size: 11px; color: #999; font-weight: 700; }
+  .stat-val { font-size: 20px; font-weight: 900; color: #2ECC71; margin-top: 2px; }
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .sub-tab { flex: 1; background: #1E1E1E; border: 1px solid #333; color: #aaa; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; }
+  .sub-tab.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
+  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+  .pay-badge { background: #1E3A8A; color: #93C5FD; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; margin-left: 6px; }
   .status-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
   .st-btn { background: #2A2A2A; color: #ccc; border: 1px solid #3A3A3A; padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .st-btn.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
@@ -43,6 +54,18 @@
 </head>
 <body onclick="unlockAudio()">
 
+<!-- Admin PIN Lock Screen -->
+<div id="pinLock">
+  <div class="pin-card">
+    <div style="font-size:32px;margin-bottom:6px;">🔐</div>
+    <div class="logo">GO-GROC ADMIN</div>
+    <div style="font-size:12px;color:#999;margin-top:4px;">Enter 4-Digit Admin PIN</div>
+    <input type="password" id="pinInp" class="pin-inp" maxlength="6" inputmode="numeric" placeholder="••••" onkeyup="if(event.key==='Enter')checkPin()">
+    <button class="btn-primary" onclick="checkPin()">Unlock Panel</button>
+    <div id="pinErr" style="color:#E74C3C;font-size:12px;margin-top:8px;display:none;">Wrong PIN! Try again.</div>
+  </div>
+</div>
+
 <div id="newOrderBanner" class="alert-banner" onclick="this.style.display='none'">🚨 NEW ORDER RECEIVED! (Tap to dismiss)</div>
 
 <header>
@@ -57,26 +80,42 @@
 </header>
 
 <div class="tabs">
-  <div id="tabOrders" class="tab active" onclick="switchTab('orders')">LIVE ORDERS</div>
-  <div id="tabMenu" class="tab" onclick="switchTab('menu')">MENU MANAGER</div>
+  <div id="tabOrders" class="tab active" onclick="switchTab('orders')">ORDERS</div>
+  <div id="tabMenu" class="tab" onclick="switchTab('menu')">MENU</div>
+  <div id="tabSettings" class="tab" onclick="switchTab('settings')">UPI & OFFERS</div>
 </div>
 
+<!-- ORDERS SECTION -->
 <div id="ordersSection" class="section active">
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-lbl">TODAY'S ORDERS</div>
+      <div id="statTodayCount" class="stat-val">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-lbl">TODAY'S SALES</div>
+      <div id="statTodaySales" class="stat-val">₹0</div>
+    </div>
+  </div>
+  <div class="sub-tabs">
+    <div id="subActive" class="sub-tab active" onclick="setOrderFilter('active')">🔥 Active Orders (<span id="cntActive">0</span>)</div>
+    <div id="subDone" class="sub-tab" onclick="setOrderFilter('completed')">✅ Completed (<span id="cntDone">0</span>)</div>
+  </div>
   <div id="ordersList"><p style="text-align:center;color:#777;padding:30px;">Loading orders...</p></div>
 </div>
 
+<!-- MENU SECTION -->
 <div id="menuSection" class="section">
-  <!-- Top Store Tabs Manager Card -->
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h3 style="font-size:15px;">🏪 Manage Top Store Tabs</h3>
-      <span onclick="toggleBox('tabManagerBody', this)" style="font-size:12px;color:#2ECC71;font-weight:700;cursor:pointer;">Hide ▴</span>
+      <span onclick="toggleBox('tabManagerBody', this)" style="font-size:12px;color:#2ECC71;font-weight:700;cursor:pointer;">Show ▾</span>
     </div>
-    <div id="tabManagerBody">
+    <div id="tabManagerBody" style="display:none;">
       <input type="hidden" id="editStoreTabIdx" value="-1">
       <div style="display:flex;gap:6px;margin-bottom:8px;">
         <input type="text" id="stTabIcon" class="input-box" placeholder="⚡" style="width:52px;text-align:center;margin-bottom:0;">
-        <input type="text" id="stTabName" class="input-box" placeholder="Tab Name (e.g. Quick / Fast Food)" style="flex:1;margin-bottom:0;">
+        <input type="text" id="stTabName" class="input-box" placeholder="Tab Name" style="flex:1;margin-bottom:0;">
         <select id="stTabTheme" class="input-box" style="width:105px;margin-bottom:0;padding:8px;">
           <option value="green">🟢 Green</option>
           <option value="yellow">🟡 Yellow</option>
@@ -89,7 +128,6 @@
     </div>
   </div>
 
-  <!-- Category Manager Card -->
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h3 style="font-size:15px;">📁 Manage Categories</h3>
@@ -106,7 +144,6 @@
     </div>
   </div>
 
-  <!-- Add / Edit Item Card -->
   <div class="card">
     <h3 id="formTitle" style="margin-bottom:10px;font-size:16px;">Add New Item</h3>
     <input type="hidden" id="editItemId" value="">
@@ -140,18 +177,76 @@
   <div id="menuList"></div>
 </div>
 
+<!-- SETTINGS: UPI, PROMO CODES & ADMIN PIN -->
+<div id="settingsSection" class="section">
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:8px;">💳 UPI Payment Settings</h3>
+    <div style="font-size:12px;color:#999;margin-bottom:8px;">Enter your UPI ID so customers can pay online via GPay / PhonePe / Paytm:</div>
+    <input type="text" id="upiIdInp" class="input-box" placeholder="e.g. 7014338008@ybl or merchant@upi">
+    <input type="text" id="upiNameInp" class="input-box" placeholder="Merchant / Shop Name (e.g. GO-GROC Makrana)">
+    <button class="btn-primary" onclick="saveUpiSettings()">Save UPI Details</button>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:8px;">🎟️ Promo / Discount Coupons</h3>
+    <div style="font-size:12px;color:#999;margin-bottom:8px;">Create item discount codes (₹30 delivery charge stays fixed):</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input type="text" id="cpCodeInp" class="input-box" placeholder="CODE (e.g. SAVE20)" style="flex:1.4;margin-bottom:0;text-transform:uppercase;">
+      <input type="number" id="cpOffInp" class="input-box" placeholder="Off ₹" style="flex:1;margin-bottom:0;">
+      <input type="number" id="cpMinInp" class="input-box" placeholder="Min ₹" style="flex:1;margin-bottom:0;">
+      <button onclick="addCoupon()" style="background:#2ECC71;color:#000;border:none;padding:0 12px;border-radius:8px;font-weight:800;cursor:pointer;">Add</button>
+    </div>
+    <div id="couponsAdminList"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:8px;">🔐 Change Admin PIN</h3>
+    <input type="text" id="newPinInp" class="input-box" maxlength="6" inputmode="numeric" placeholder="New 4-Digit PIN (Default: 1234)">
+    <button class="btn-primary" style="background:#3B82F6;color:#fff;" onclick="saveNewPin()">Update Admin PIN</button>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
 
+  var adminPin = "1234";
+  if (sessionStorage.getItem("gg_admin_ok") === "1") {
+    document.getElementById("pinLock").style.display = "none";
+  }
+
+  function checkPin() {
+    var val = document.getElementById("pinInp").value.trim();
+    if (val === adminPin) {
+      sessionStorage.setItem("gg_admin_ok", "1");
+      document.getElementById("pinLock").style.display = "none";
+      unlockAudio();
+    } else {
+      document.getElementById("pinErr").style.display = "block";
+    }
+  }
+
+  db.collection("settings").doc("security").onSnapshot(function(snap) {
+    if (snap.exists && snap.data().pin) adminPin = String(snap.data().pin);
+  });
+
+  function saveNewPin() {
+    var np = document.getElementById("newPinInp").value.trim();
+    if (np.length < 4) { alert("Enter at least 4 digits!"); return; }
+    db.collection("settings").doc("security").set({ pin: np }).then(function() {
+      adminPin = np;
+      document.getElementById("newPinInp").value = "";
+      alert("Admin PIN updated!");
+    });
+  }
+
   var DEFAULT_TABS = [
     { name: "Quick", icon: "⚡", theme: "yellow" },
     { name: "Fast Food", icon: "🍔", theme: "pink" },
     { name: "ShopAll", icon: "🛒", theme: "green" }
   ];
-
   var DEFAULT_CATS = [
     { name: "Vegetables & Fruits", icon: "🥦" },
     { name: "Dairy & Bread", icon: "🥛" },
@@ -163,7 +258,10 @@
 
   var storeTabsList = DEFAULT_TABS.slice();
   var categoriesList = DEFAULT_CATS.slice();
+  var couponsList = [];
   var storeOpen = true;
+  var orderFilter = "active";
+  var allOrdersDocs = [];
   var compressedBase64 = "";
   var currentEmoji = "";
   var allMenuDocs = [];
@@ -217,7 +315,56 @@
     else { box.style.display = "none"; el.textContent = "Show ▾"; }
   }
 
-  // --- TOP STORE TABS MANAGEMENT ---
+  // --- UPI & COUPONS ---
+  db.collection("settings").doc("payments").onSnapshot(function(snap) {
+    if (snap.exists) {
+      document.getElementById("upiIdInp").value = snap.data().upiId || "";
+      document.getElementById("upiNameInp").value = snap.data().upiName || "";
+    }
+  });
+
+  function saveUpiSettings() {
+    var upiId = document.getElementById("upiIdInp").value.trim();
+    var upiName = document.getElementById("upiNameInp").value.trim() || "GO-GROC";
+    db.collection("settings").doc("payments").set({ upiId: upiId, upiName: upiName }).then(function() {
+      alert("UPI Settings Saved!");
+    });
+  }
+
+  function renderCouponsAdmin() {
+    document.getElementById("couponsAdminList").innerHTML = couponsList.map(function(c, idx) {
+      return '<div class="cat-pill-row">' +
+        '<div><b style="color:#2ECC71;">' + c.code + '</b> <span style="font-size:12px;color:#ccc;">(₹' + c.off + ' off on min ₹' + (c.min || 99) + ')</span></div>' +
+        '<button class="toggle-btn" style="background:#3A1E1E;color:#E74C3C;" onclick="deleteCoupon(' + idx + ')">Del</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function addCoupon() {
+    var code = document.getElementById("cpCodeInp").value.trim().toUpperCase();
+    var off = Number(document.getElementById("cpOffInp").value);
+    var min = Number(document.getElementById("cpMinInp").value) || 99;
+    if (!code || !off) { alert("Enter coupon code and discount amount!"); return; }
+    var updated = couponsList.filter(function(c) { return c.code !== code; });
+    updated.push({ code: code, off: off, min: min });
+    db.collection("settings").doc("coupons").set({ list: updated }).then(function() {
+      document.getElementById("cpCodeInp").value = "";
+      document.getElementById("cpOffInp").value = "";
+      document.getElementById("cpMinInp").value = "";
+    });
+  }
+
+  function deleteCoupon(idx) {
+    var updated = couponsList.filter(function(_, i) { return i !== idx; });
+    db.collection("settings").doc("coupons").set({ list: updated });
+  }
+
+  db.collection("settings").doc("coupons").onSnapshot(function(snap) {
+    couponsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : [];
+    renderCouponsAdmin();
+  });
+
+  // --- TOP STORE TABS ---
   function renderStoreTabsUI() {
     var sel = document.getElementById("itemStoreTab");
     var prev = sel.value;
@@ -254,22 +401,14 @@
     var name = document.getElementById("stTabName").value.trim();
     var theme = document.getElementById("stTabTheme").value;
     if (!name) { alert("Enter Top Tab name!"); return; }
-
     var updated = storeTabsList.slice();
     var oldName = "";
-    if (idx >= 0 && updated[idx]) {
-      oldName = updated[idx].name;
-      updated[idx] = { name: name, icon: icon, theme: theme };
-    } else {
-      updated.push({ name: name, icon: icon, theme: theme });
-    }
-
+    if (idx >= 0 && updated[idx]) { oldName = updated[idx].name; updated[idx] = { name: name, icon: icon, theme: theme }; }
+    else { updated.push({ name: name, icon: icon, theme: theme }); }
     db.collection("settings").doc("storeTabs").set({ list: updated }).then(function() {
       if (oldName && oldName !== name) {
         var batch = db.batch();
-        allMenuDocs.forEach(function(m) {
-          if (m.storeTab === oldName) batch.update(db.collection("menu").doc(m.id), { storeTab: name });
-        });
+        allMenuDocs.forEach(function(m) { if (m.storeTab === oldName) batch.update(db.collection("menu").doc(m.id), { storeTab: name }); });
         batch.commit();
       }
       document.getElementById("editStoreTabIdx").value = "-1";
@@ -283,21 +422,16 @@
     if (storeTabsList.length <= 1) { alert("At least 1 top tab is required!"); return; }
     var t = storeTabsList[idx];
     if (!confirm("Delete top tab '" + t.name + "'?")) return;
-    var updated = storeTabsList.filter(function(_, i) { return i !== idx; });
-    db.collection("settings").doc("storeTabs").set({ list: updated });
+    db.collection("settings").doc("storeTabs").set({ list: storeTabsList.filter(function(_, i) { return i !== idx; }) });
   }
 
   db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
-    if (snap.exists && Array.isArray(snap.data().list) && snap.data().list.length) {
-      storeTabsList = snap.data().list;
-    } else {
-      storeTabsList = DEFAULT_TABS.slice();
-      db.collection("settings").doc("storeTabs").set({ list: storeTabsList });
-    }
+    if (snap.exists && Array.isArray(snap.data().list) && snap.data().list.length) storeTabsList = snap.data().list;
+    else { storeTabsList = DEFAULT_TABS.slice(); db.collection("settings").doc("storeTabs").set({ list: storeTabsList }); }
     renderStoreTabsUI();
   });
 
-  // --- DYNAMIC CATEGORY MANAGEMENT ---
+  // --- CATEGORIES ---
   function renderCategoryUI() {
     var sel = document.getElementById("itemCategory");
     var prevVal = sel.value;
@@ -331,22 +465,14 @@
     var icon = document.getElementById("catEmojiInp").value.trim() || "📦";
     var name = document.getElementById("catNameInp").value.trim();
     if (!name) { alert("Enter category name!"); return; }
-
     var updated = categoriesList.slice();
     var oldName = "";
-    if (idx >= 0 && updated[idx]) {
-      oldName = updated[idx].name;
-      updated[idx] = { name: name, icon: icon };
-    } else {
-      updated.push({ name: name, icon: icon });
-    }
-
+    if (idx >= 0 && updated[idx]) { oldName = updated[idx].name; updated[idx] = { name: name, icon: icon }; }
+    else { updated.push({ name: name, icon: icon }); }
     db.collection("settings").doc("categories").set({ list: updated }).then(function() {
       if (oldName && oldName !== name) {
         var batch = db.batch();
-        allMenuDocs.forEach(function(m) {
-          if (m.category === oldName) batch.update(db.collection("menu").doc(m.id), { category: name });
-        });
+        allMenuDocs.forEach(function(m) { if (m.category === oldName) batch.update(db.collection("menu").doc(m.id), { category: name }); });
         batch.commit();
       }
       document.getElementById("editCatIdx").value = "-1";
@@ -360,17 +486,12 @@
     if (categoriesList.length <= 1) { alert("At least 1 category is required!"); return; }
     var c = categoriesList[idx];
     if (!confirm("Delete category '" + c.name + "'?")) return;
-    var updated = categoriesList.filter(function(_, i) { return i !== idx; });
-    db.collection("settings").doc("categories").set({ list: updated });
+    db.collection("settings").doc("categories").set({ list: categoriesList.filter(function(_, i) { return i !== idx; }) });
   }
 
   db.collection("settings").doc("categories").onSnapshot(function(snap) {
-    if (snap.exists && Array.isArray(snap.data().list) && snap.data().list.length) {
-      categoriesList = snap.data().list;
-    } else {
-      categoriesList = DEFAULT_CATS.slice();
-      db.collection("settings").doc("categories").set({ list: categoriesList });
-    }
+    if (snap.exists && Array.isArray(snap.data().list) && snap.data().list.length) categoriesList = snap.data().list;
+    else { categoriesList = DEFAULT_CATS.slice(); db.collection("settings").doc("categories").set({ list: categoriesList }); }
     renderCategoryUI();
   });
 
@@ -408,8 +529,10 @@
   function switchTab(t) {
     document.getElementById("tabOrders").className = t === "orders" ? "tab active" : "tab";
     document.getElementById("tabMenu").className = t === "menu" ? "tab active" : "tab";
+    document.getElementById("tabSettings").className = t === "settings" ? "tab active" : "tab";
     document.getElementById("ordersSection").className = t === "orders" ? "section active" : "section";
     document.getElementById("menuSection").className = t === "menu" ? "section active" : "section";
+    document.getElementById("settingsSection").className = t === "settings" ? "section active" : "section";
   }
 
   db.collection("settings").doc("store").onSnapshot(function(snap) {
@@ -421,6 +544,72 @@
   });
 
   function toggleStore() { db.collection("settings").doc("store").set({ isOpen: !storeOpen }, { merge: true }); }
+
+  function formatTime(ts) {
+    if (!ts || !ts.seconds) return "Just now";
+    var d = new Date(ts.seconds * 1000);
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + ", " + d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function setOrderFilter(f) {
+    orderFilter = f;
+    document.getElementById("subActive").className = f === "active" ? "sub-tab active" : "sub-tab";
+    document.getElementById("subDone").className = f === "completed" ? "sub-tab active" : "sub-tab";
+    renderOrdersAdmin();
+  }
+
+  function renderOrdersAdmin() {
+    var todayStr = new Date().toDateString();
+    var todayCount = 0, todaySales = 0;
+    var activeList = [], doneList = [];
+
+    allOrdersDocs.forEach(function(o) {
+      if (o.createdAt && o.createdAt.seconds) {
+        var od = new Date(o.createdAt.seconds * 1000);
+        if (od.toDateString() === todayStr) {
+          todayCount++;
+          todaySales += Number(o.total) || 0;
+        }
+      }
+      if ((o.status || "") === "Completed") doneList.push(o);
+      else activeList.push(o);
+    });
+
+    document.getElementById("statTodayCount").textContent = todayCount;
+    document.getElementById("statTodaySales").textContent = "₹" + todaySales;
+    document.getElementById("cntActive").textContent = activeList.length;
+    document.getElementById("cntDone").textContent = doneList.length;
+
+    var list = orderFilter === "active" ? activeList : doneList;
+    var container = document.getElementById("ordersList");
+    if (!list.length) {
+      container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No ' + orderFilter + ' orders.</p>';
+      return;
+    }
+
+    container.innerHTML = list.map(function(o) {
+      var itemsHtml = (o.items || []).map(function(i) {
+        return '<div class="inv-line"><span>' + i.qty + 'x ' + i.name + ' (₹' + i.price + ')</span><b>₹' + (i.price * i.qty) + '</b></div>';
+      }).join("");
+      var discHtml = o.discount > 0 ? '<div class="inv-line" style="color:#2ECC71;"><span>Coupon (' + (o.couponCode || "OFF") + ')</span><span>-₹' + o.discount + '</span></div>' : '';
+      var delFee = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
+      var delHtml = '<div class="inv-line" style="color:#aaa;border-top:1px dashed #333;margin-top:4px;padding-top:4px;"><span>Delivery Charge</span><span>₹' + delFee + '</span></div>';
+      var payTag = o.paymentMethod === "UPI" ? '<span class="pay-badge">UPI' + (o.upiTxn ? ' • ' + o.upiTxn : '') + '</span>' : '<span class="pay-badge" style="background:#374151;color:#E5E7EB;">COD</span>';
+      var noteHtml = o.note ? '<div style="background:#2A220E;border:1px solid #854D0E;color:#FDE047;font-size:12px;padding:6px 10px;border-radius:8px;margin-bottom:8px;">📝 Note: ' + o.note + '</div>' : '';
+      var statuses = ["Placed", "Preparing", "Out for Delivery", "Completed"];
+      return '<div class="card">' +
+        '<div class="order-top"><div><b>#' + o.id.slice(0,6).toUpperCase() + '</b>' + payTag + '</div><span class="badge">' + (o.status || "Placed") + '</span></div>' +
+        '<div style="font-size:11px;color:#888;margin-bottom:6px;">🕒 ' + formatTime(o.createdAt) + '</div>' +
+        '<div style="font-size:14px;margin-bottom:4px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
+        '<div style="font-size:12px;color:#aaa;margin-bottom:8px;">📍 ' + o.address + '</div>' +
+        noteHtml +
+        '<div style="background:#161616;padding:10px;border-radius:8px;margin-bottom:8px;">' + itemsHtml + discHtml + delHtml + '</div>' +
+        '<div style="font-size:16px;font-weight:800;color:#2ECC71;text-align:right;">Grand Total: ₹' + o.total + '</div>' +
+        '<div class="status-btns">' + statuses.map(function(s) { return '<button class="st-btn ' + (o.status === s ? 'active' : '') + '" onclick="setOrderStatus(\'' + o.id + '\',\'' + s + '\')">' + s + '</button>'; }).join("") + '</div>' +
+        '<div class="action-row"><a href="tel:' + o.phone + '" class="btn-call">CALL CUSTOMER</a><button class="btn-del" onclick="removeOrder(\'' + o.id + '\')">DELETE</button></div>' +
+      '</div>';
+    }).join("");
+  }
 
   db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snap) {
     var hasNewOrder = false;
@@ -435,27 +624,10 @@
       playLoudOrderBuzzer();
       document.getElementById("newOrderBanner").style.display = "block";
       switchTab("orders");
+      setOrderFilter("active");
     }
-    var container = document.getElementById("ordersList");
-    if (snap.empty) { container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No orders yet.</p>'; return; }
-    container.innerHTML = snap.docs.map(function(d) {
-      var o = d.data();
-      var itemsHtml = (o.items || []).map(function(i) {
-        return '<div class="inv-line"><span>' + i.qty + 'x ' + i.name + ' (₹' + i.price + ')</span><b>₹' + (i.price * i.qty) + '</b></div>';
-      }).join("");
-      var delFee = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 0;
-      var delHtml = delFee > 0 ? '<div class="inv-line" style="color:#aaa;border-top:1px dashed #333;margin-top:4px;padding-top:4px;"><span>Delivery Charge</span><span>₹' + delFee + '</span></div>' : '';
-      var statuses = ["Placed", "Preparing", "Out for Delivery", "Completed"];
-      return '<div class="card">' +
-        '<div class="order-top"><b>#' + d.id.slice(0,6).toUpperCase() + '</b><span class="badge">' + (o.status || "Placed") + '</span></div>' +
-        '<div style="font-size:14px;margin-bottom:4px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
-        '<div style="font-size:12px;color:#aaa;margin-bottom:10px;">📍 ' + o.address + '</div>' +
-        '<div style="background:#161616;padding:10px;border-radius:8px;margin-bottom:8px;">' + itemsHtml + delHtml + '</div>' +
-        '<div style="font-size:16px;font-weight:800;color:#2ECC71;text-align:right;">Grand Total: ₹' + o.total + '</div>' +
-        '<div class="status-btns">' + statuses.map(function(s) { return '<button class="st-btn ' + (o.status === s ? 'active' : '') + '" onclick="setOrderStatus(\'' + d.id + '\',\'' + s + '\')">' + s + '</button>'; }).join("") + '</div>' +
-        '<div class="action-row"><a href="tel:' + o.phone + '" class="btn-call">CALL CUSTOMER</a><button class="btn-del" onclick="removeOrder(\'' + d.id + '\')">DELETE</button></div>' +
-      '</div>';
-    }).join("");
+    allOrdersDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    renderOrdersAdmin();
   });
 
   function setOrderStatus(id, status) { db.collection("orders").doc(id).update({ status: status }); }
