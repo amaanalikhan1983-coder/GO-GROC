@@ -216,8 +216,27 @@
   <div id="menuList"></div>
 </div>
 
-<!-- SETTINGS -->
+<!-- SETTINGS: CUSTOMER PUSH, RIDER PUSH, TIMING, DELIVERY, UPI, COUPONS & PIN -->
 <div id="settingsSection" class="section">
+  <!-- 1. Customer Push Notification -->
+  <div class="card" style="border-color:#F59E0B;">
+    <h3 style="font-size:15px;margin-bottom:4px;color:#FBBF24;">📢 Customer Offer Notification (Free)</h3>
+    <div style="font-size:11px;color:#999;margin-bottom:8px;">Sends a banner pop-up to all customers who installed GO-GROC App.</div>
+    <input type="text" id="custBcTitle" class="input-box" placeholder="Offer Title (e.g. 🔥 Sunday Special Offer!)">
+    <input type="text" id="custBcMsg" class="input-box" placeholder="Offer Message (e.g. Flat ₹20 OFF on Momos! Code: SUNDAY20)">
+    <input type="text" id="custBcImg" class="input-box" placeholder="Banner Image Link (Optional - https://...)">
+    <button class="btn-primary" style="background:#F59E0B;color:#000;" onclick="sendCustomerNotification()">🚀 Send to All Customers</button>
+  </div>
+
+  <!-- 2. Rider Push Notification -->
+  <div class="card" style="border-color:#3B82F6;">
+    <h3 style="font-size:15px;margin-bottom:4px;color:#60A5FA;">🛵 Rider Alert / Message Notification (Free)</h3>
+    <div style="font-size:11px;color:#999;margin-bottom:8px;">Sends a direct alert pop-up to your 8–9 delivery riders' phones.</div>
+    <input type="text" id="riderBcTitle" class="input-box" placeholder="Rider Alert Title (e.g. ⚡ Rush Hour Alert / Bonus)">
+    <input type="text" id="riderBcMsg" class="input-box" placeholder="Message (e.g. All riders come online, 5 orders pending!)">
+    <button class="btn-primary" style="background:#3B82F6;color:#fff;" onclick="sendRiderNotification()">📣 Send to All Riders</button>
+  </div>
+
   <div class="card">
     <h3 style="font-size:15px;margin-bottom:8px;">⏰ Store Operating Hours (Auto Open/Close)</h3>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer;">
@@ -305,6 +324,40 @@
     if (np.length < 4) { alert("Enter at least 4 digits!"); return; }
     db.collection("settings").doc("security").set({ pin: np }).then(function() {
       adminPin = np; document.getElementById("newPinInp").value = ""; alert("Admin PIN updated!");
+    });
+  }
+
+  // --- SEPARATE CUSTOMER & RIDER PUSH NOTIFICATIONS ---
+  function sendCustomerNotification() {
+    var title = document.getElementById("custBcTitle").value.trim();
+    var msg = document.getElementById("custBcMsg").value.trim();
+    var img = document.getElementById("custBcImg").value.trim();
+    if (!title || !msg) { alert("Enter Offer Title and Message!"); return; }
+    db.collection("settings").doc("broadcast_customer").set({
+      id: String(Date.now()),
+      title: title,
+      message: msg,
+      image: img
+    }).then(function() {
+      document.getElementById("custBcTitle").value = "";
+      document.getElementById("custBcMsg").value = "";
+      document.getElementById("custBcImg").value = "";
+      alert("✅ Offer Notification sent to all Customers!");
+    });
+  }
+
+  function sendRiderNotification() {
+    var title = document.getElementById("riderBcTitle").value.trim();
+    var msg = document.getElementById("riderBcMsg").value.trim();
+    if (!title || !msg) { alert("Enter Rider Alert Title and Message!"); return; }
+    db.collection("settings").doc("broadcast_rider").set({
+      id: String(Date.now()),
+      title: title,
+      message: msg
+    }).then(function() {
+      document.getElementById("riderBcTitle").value = "";
+      document.getElementById("riderBcMsg").value = "";
+      alert("✅ Alert Notification sent to all Riders!");
     });
   }
 
@@ -481,7 +534,6 @@
     else { box.style.display = "none"; el.textContent = "Show ▾"; }
   }
 
-  // --- RIDERS LIVE SYNC ---
   db.collection("riders").onSnapshot(function(snap) {
     allRidersList = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     var onlineCount = allRidersList.filter(function(r) { return r.online; }).length;
@@ -512,7 +564,6 @@
     batch.commit();
   }
 
-  // --- STORE RULES, SCHEDULE, UPI & COUPONS ---
   db.collection("settings").doc("store").onSnapshot(function(snap) {
     if (snap.exists) {
       var d = snap.data();
@@ -721,7 +772,7 @@
 
     var list = Object.keys(rMap).map(function(k) { return rMap[k]; });
     if (!list.length) {
-      container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No riders logged in yet. Share rider.html with your friends!</p>';
+      container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No riders logged in yet. Share Rider App with your friends!</p>';
       return;
     }
     container.innerHTML = list.map(function(r) {
