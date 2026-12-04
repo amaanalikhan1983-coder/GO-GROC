@@ -17,7 +17,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Build Customer, Admin & Rider APKs
+      - name: Build Customer, Admin & Rider APKs with Notifications
         run: |
           mkdir -p app_src/src/main/java/com/gogroc/app
           mkdir -p app_src/src/main/res/mipmap-xxxhdpi
@@ -52,8 +52,8 @@ jobs:
               applicationId "com.gogroc.app"
               minSdk 23
               targetSdk 34
-              versionCode 1
-              versionName "1.0"
+              versionCode 2
+              versionName "2.0"
             }
             flavorDimensions "role"
             productFlavors {
@@ -62,18 +62,21 @@ jobs:
                 applicationIdSuffix ".customer"
                 resValue "string", "app_name", "GO-GROC"
                 buildConfigField "String", "START_URL", "\"https://amaanalikhan1983-coder.github.io/GO-GROC/\""
+                buildConfigField "String", "APP_ROLE", "\"customer\""
               }
               admin {
                 dimension "role"
                 applicationIdSuffix ".admin"
                 resValue "string", "app_name", "GO-GROC Admin"
                 buildConfigField "String", "START_URL", "\"https://amaanalikhan1983-coder.github.io/GO-GROC/admin.html\""
+                buildConfigField "String", "APP_ROLE", "\"admin\""
               }
               rider {
                 dimension "role"
                 applicationIdSuffix ".rider"
                 resValue "string", "app_name", "GO-GROC Rider"
                 buildConfigField "String", "START_URL", "\"https://amaanalikhan1983-coder.github.io/GO-GROC/rider.html\""
+                buildConfigField "String", "APP_ROLE", "\"rider\""
               }
             }
             buildFeatures { buildConfig true }
@@ -89,35 +92,200 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.CAMERA"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
             <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true">
-              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize">
+              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:configChanges="orientation|screenSize">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
                   <category android:name="android.intent.category.LAUNCHER"/>
                 </intent-filter>
               </activity>
+              <service android:name=".AlertService" android:exported="false" android:foregroundServiceType="dataSync"/>
             </application>
           </manifest>
+          EOF
+
+          cat << 'EOF' > app_src/src/main/java/com/gogroc/app/AlertService.java
+          package com.gogroc.app;
+          import android.app.*;
+          import android.content.*;
+          import android.graphics.*;
+          import android.os.*;
+          import org.json.*;
+          import java.io.*;
+          import java.net.*;
+          import java.util.*;
+
+          public class AlertService extends Service {
+            private Handler handler = new Handler(Looper.getMainLooper());
+            private boolean running = false;
+            private Set<String> seen = new HashSet<>();
+            private boolean firstRun = true;
+
+            private Runnable poller = new Runnable() {
+              @Override
+              public void run() {
+                if (!running) return;
+                new Thread(() -> checkFirestoreUpdates()).start();
+                handler.postDelayed(this, 12000);
+              }
+            };
+
+            @Override
+            public void onCreate() {
+              super.onCreate();
+              createChannel();
+              Notification n = buildNotification(getString(R.string.app_name), "Live updates active", null, 1);
+              startForeground(1, n);
+              running = true;
+              handler.post(poller);
+            }
+
+            private void createChannel() {
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                NotificationChannel ch = new NotificationChannel("gogroc_alerts", "GO-GROC Alerts", NotificationManager.IMPORTANCE_HIGH);
+                ch.enableVibration(true);
+                nm.createNotificationChannel(ch);
+              }
+            }
+
+            private Notification buildNotification(String title, String body, Bitmap img, int id) {
+              Intent intent = new Intent(this, MainActivity.class);
+              PendingIntent pi = PendingIntent.getActivity(this, id, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                ? new Notification.Builder(this, "gogroc_alerts")
+                : new Notification.Builder(this);
+              b.setSmallIcon(R.mipmap.ic_launcher)
+               .setContentTitle(title)
+               .setContentText(body)
+               .setContentIntent(pi)
+               .setAutoCancel(true);
+              if (img != null) {
+                b.setStyle(new Notification.BigPictureStyle().bigPicture(img).setSummaryText(body));
+              }
+              return b.build();
+            }
+
+            private void showPop(String title, String body, String imgUrl) {
+              Bitmap bmp = null;
+              if (imgUrl != null && imgUrl.startsWith("http")) {
+                try {
+                  HttpURLConnection c = (HttpURLConnection) new URL(imgUrl).openConnection();
+                  c.setConnectTimeout(4000);
+                  bmp = BitmapFactory.decodeStream(c.getInputStream());
+                } catch (Exception ignored) {}
+              }
+              int nid = (int) (System.currentTimeMillis() % 100000);
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              nm.notify(nid, buildNotification(title, body, bmp, nid));
+            }
+
+            private String httpGet(String urlStr) throws Exception {
+              HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
+              c.setConnectTimeout(5000);
+              c.setReadTimeout(5000);
+              BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream()));
+              StringBuilder sb = new StringBuilder();
+              String line;
+              while ((line = br.readLine()) != null) sb.append(line);
+              br.close();
+              return sb.toString();
+            }
+
+            private void checkFirestoreUpdates() {
+              try {
+                String role = BuildConfig.APP_ROLE;
+                if ("customer".equals(role) || "rider".equals(role)) {
+                  String docPath = "customer".equals(role) ? "broadcast_customer" : "broadcast_rider";
+                  String raw = httpGet("https://firestore.googleapis.com/v1/projects/go-groc-f488d/databases/(default)/documents/settings/" + docPath);
+                  JSONObject fields = new JSONObject(raw).optJSONObject("fields");
+                  if (fields != null) {
+                    String bid = fields.optJSONObject("id") != null ? fields.getJSONObject("id").optString("stringValue") : "";
+                    String title = fields.optJSONObject("title") != null ? fields.getJSONObject("title").optString("stringValue") : "GO-GROC";
+                    String msg = fields.optJSONObject("message") != null ? fields.getJSONObject("message").optString("stringValue") : "";
+                    String img = fields.optJSONObject("image") != null ? fields.getJSONObject("image").optString("stringValue") : "";
+                    if (!bid.isEmpty() && !seen.contains("bc_" + bid)) {
+                      seen.add("bc_" + bid);
+                      if (!firstRun) showPop(title, msg, img);
+                    }
+                  }
+                }
+                String ordRaw = httpGet("https://firestore.googleapis.com/v1/projects/go-groc-f488d/databases/(default)/documents/orders?pageSize=15");
+                JSONArray docs = new JSONObject(ordRaw).optJSONArray("documents");
+                SharedPreferences sp = getSharedPreferences("gg_prefs", MODE_PRIVATE);
+                String myPhone = sp.getString("user_phone", "");
+                if (docs != null) {
+                  for (int i = 0; i < docs.length(); i++) {
+                    JSONObject doc = docs.getJSONObject(i);
+                    String name = doc.getString("name");
+                    String oid = name.substring(name.lastIndexOf("/") + 1);
+                    JSONObject f = doc.optJSONObject("fields");
+                    if (f == null) continue;
+                    String st = f.optJSONObject("status") != null ? f.getJSONObject("status").optString("stringValue") : "Placed";
+                    String ph = f.optJSONObject("phone") != null ? f.getJSONObject("phone").optString("stringValue") : "";
+                    String cname = f.optJSONObject("customerName") != null ? f.getJSONObject("customerName").optString("stringValue") : "Customer";
+                    String tot = f.optJSONObject("total") != null ? f.getJSONObject("total").optString("integerValue", f.getJSONObject("total").optString("doubleValue", "")) : "";
+                    String key = oid + "_" + st;
+                    if (!seen.contains(key)) {
+                      seen.add(key);
+                      if (!firstRun) {
+                        if (("admin".equals(role) || "rider".equals(role)) && "Placed".equals(st)) {
+                          showPop("🚨 New GO-GROC Order!", cname + " • ₹" + tot, null);
+                        } else if ("customer".equals(role) && !myPhone.isEmpty() && ph.endsWith(myPhone) && !"Placed".equals(st)) {
+                          showPop("🛵 Order #" + oid.substring(0, Math.min(6, oid.length())).toUpperCase() + " Update", "Your order is now: " + st, null);
+                        }
+                      }
+                    }
+                  }
+                }
+                firstRun = false;
+              } catch (Exception ignored) {}
+            }
+
+            @Override
+            public void onDestroy() { running = false; super.onDestroy(); }
+            @Override
+            public IBinder onBind(Intent intent) { return null; }
+          }
           EOF
 
           cat << 'EOF' > app_src/src/main/java/com/gogroc/app/MainActivity.java
           package com.gogroc.app;
           import android.Manifest;
           import android.app.Activity;
-          import android.content.Intent;
+          import android.content.*;
           import android.content.pm.PackageManager;
           import android.net.Uri;
-          import android.os.Bundle;
+          import android.os.*;
           import android.webkit.*;
+          import java.util.*;
 
           public class MainActivity extends Activity {
             private ValueCallback<Uri[]> fileCallback;
+            public class Bridge {
+              @JavascriptInterface
+              public void savePhone(String phone) {
+                if (phone == null) return;
+                String clean = phone.replaceAll("\\D", "");
+                if (clean.length() > 10) clean = clean.substring(clean.length() - 10);
+                getSharedPreferences("gg_prefs", MODE_PRIVATE).edit().putString("user_phone", clean).apply();
+              }
+            }
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.CAMERA}, 101);
-              }
+              List<String> perms = new ArrayList<>();
+              if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) perms.add(Manifest.permission.CAMERA);
+              if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) perms.add(Manifest.permission.POST_NOTIFICATIONS);
+              if (!perms.isEmpty()) requestPermissions(perms.toArray(new String[0]), 101);
+
+              Intent svc = new Intent(this, AlertService.class);
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(svc);
+              else startService(svc);
+
               WebView wv = new WebView(this);
               setContentView(wv);
               WebSettings s = wv.getSettings();
@@ -125,6 +293,7 @@ jobs:
               s.setDomStorageEnabled(true);
               s.setAllowFileAccess(true);
               s.setMediaPlaybackRequiresUserGesture(false);
+              wv.addJavascriptInterface(new Bridge(), "GoGrocNative");
               wv.setWebViewClient(new WebViewClient() {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -138,9 +307,7 @@ jobs:
               });
               wv.setWebChromeClient(new WebChromeClient() {
                 @Override
-                public void onPermissionRequest(PermissionRequest request) {
-                  request.grant(request.getResources());
-                }
+                public void onPermissionRequest(PermissionRequest request) { request.grant(request.getResources()); }
                 @Override
                 public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
                   fileCallback = filePathCallback;
