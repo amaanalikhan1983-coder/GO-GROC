@@ -9,7 +9,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: #F4F6F9; color: #111827; padding-bottom: 84px; }
 
-  /* TOP STORE TABS (DARK BLENDED HEADER) */
   .top-wrap { background: #121212; color: #fff; padding: 8px 10px 12px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 100; }
   .store-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
   .store-tabs::-webkit-scrollbar { display: none; }
@@ -28,13 +27,11 @@
   .addr-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #E5E7EB; flex: 1; margin-right: 8px; }
   .search-inp { width: 100%; background: #fff; border: none; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #111; outline: none; }
 
-  /* OCCASION BANNER (ON/OFF FROM ADMIN) */
   .occasion-wrap { padding: 12px 12px 2px; display: none; }
   .occasion-banner { width: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; background: #111; }
   .occasion-banner img { width: 100%; max-height: 165px; object-fit: cover; display: block; }
-  .occasion-cap { position: absolute; bottom: 0; inset-x: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 800; }
+  .occasion-cap { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 800; }
 
-  /* SPECIAL COLLECTION CARD (INSTAMART STYLE - ON/OFF FROM ADMIN) */
   .coll-wrap { padding: 12px 12px 2px; display: none; }
   .coll-card { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); border: 1px solid #86EFAC; border-radius: 16px; padding: 12px; }
   .coll-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -45,7 +42,6 @@
   .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #F3F4F6; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; }
   .coll-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-  /* 4-COLUMN CATEGORY GRID */
   .sec-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 8px; }
   .sec-title { font-size: 16px; font-weight: 900; color: #111827; }
   .cat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px; }
@@ -55,7 +51,6 @@
   .cat-icon-box img { width: 100%; height: 100%; object-fit: cover; }
   .cat-lbl { font-size: 11px; font-weight: 800; color: #1F2937; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* PRODUCTS GRID */
   .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
   .p-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
   .disc-tag { position: absolute; top: 8px; left: 8px; background: #2563EB; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; z-index: 2; }
@@ -72,20 +67,16 @@
   .qty-box button { background: transparent; border: none; color: #fff; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
   .qty-box span { font-size: 12px; font-weight: 800; padding: 0 4px; }
 
-  /* SHIMMER SKELETON (PREVENTS OLD FLASH) */
   .skel { background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 10px; }
   @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-  /* FLOATING CART BAR */
   .cart-bar { position: fixed; bottom: 64px; left: 12px; right: 12px; background: #16A34A; color: #fff; padding: 12px 16px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(22,163,74,0.35); z-index: 95; cursor: pointer; }
 
-  /* BOTTOM NAV */
   .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB; display: flex; height: 58px; z-index: 100; }
   .b-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #6B7280; cursor: pointer; }
   .b-item.active { color: #16A34A; font-weight: 900; }
   .b-ico { font-size: 18px; margin-bottom: 2px; }
 
-  /* PAGES & MODALS */
   .view-sec { display: none; }
   .view-sec.active { display: block; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
@@ -97,7 +88,6 @@
 </head>
 <body>
 
-<!-- TOP HEADER -->
 <div class="top-wrap">
   <div id="storeTabsRow" class="store-tabs"></div>
   <div class="brand-row">
@@ -111,9 +101,7 @@
   <input type="text" id="searchInp" class="search-inp" placeholder="🔍 Search groceries, sabzi, fast food..." oninput="renderHome()">
 </div>
 
-<!-- HOME VIEW -->
 <div id="homeView" class="view-sec active">
-  <!-- OCCASION GALLERY BANNER (ON/OFF FROM ADMIN) -->
   <div id="occasionWrap" class="occasion-wrap">
     <div class="occasion-banner">
       <img id="occasionImg" src="" alt="Occasion Offer">
@@ -121,7 +109,6 @@
     </div>
   </div>
 
-  <!-- SPECIAL COLLECTION / MOST SHOPPED CARD (ON/OFF FROM ADMIN) -->
   <div id="collWrap" class="coll-wrap">
     <div class="coll-card">
       <div class="coll-hdr">
@@ -135,14 +122,12 @@
     </div>
   </div>
 
-  <!-- 4-COLUMN CATEGORY GRID -->
   <div class="sec-hdr">
     <div class="sec-title">Shop by Category</div>
     <div onclick="switchView('cats')" style="font-size:12px;font-weight:800;color:#16A34A;cursor:pointer;">See all →</div>
   </div>
   <div id="homeCatGrid" class="cat-grid-4"></div>
 
-  <!-- PRODUCTS LIST -->
   <div class="sec-hdr">
     <div id="prodSecTitle" class="sec-title">Fresh & Popular Items</div>
     <div id="clearCatBtn" onclick="selectCat('ALL')" style="display:none;font-size:12px;font-weight:800;color:#DC2626;cursor:pointer;">Show All ✕</div>
@@ -150,25 +135,21 @@
   <div id="homeProdGrid" class="prod-grid"></div>
 </div>
 
-<!-- ALL CATEGORIES VIEW -->
 <div id="catsView" class="view-sec">
   <div class="sec-hdr"><div class="sec-title">All Categories</div></div>
   <div id="allCatGrid" class="cat-grid-4"></div>
 </div>
 
-<!-- WISHLIST VIEW -->
 <div id="wishView" class="view-sec">
   <div class="sec-hdr"><div class="sec-title">❤️ Saved Wishlist</div></div>
   <div id="wishProdGrid" class="prod-grid"></div>
 </div>
 
-<!-- ORDERS VIEW -->
 <div id="ordersView" class="view-sec">
   <div class="sec-hdr"><div class="sec-title">🛵 My Orders</div></div>
   <div id="myOrdersList"></div>
 </div>
 
-<!-- FLOATING CART BAR -->
 <div id="cartBar" class="cart-bar" onclick="openCartModal()">
   <div>
     <div id="cartCountTxt" style="font-size:12px;font-weight:700;">1 Item</div>
@@ -177,7 +158,6 @@
   <div style="font-weight:900;font-size:14px;">View Cart →</div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
 <div class="b-nav">
   <div id="navHome" class="b-item active" onclick="switchView('home')"><div class="b-ico">🏠</div>Home</div>
   <div id="navCats" class="b-item" onclick="switchView('cats')"><div class="b-ico">📦</div>Categories</div>
@@ -185,7 +165,6 @@
   <div id="navOrders" class="b-item" onclick="switchView('orders')"><div class="b-ico">🛵</div>Orders</div>
 </div>
 
-<!-- VARIANT SELECTOR MODAL -->
 <div id="varModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -196,7 +175,6 @@
   </div>
 </div>
 
-<!-- SINGLE-CATEGORY CART LOCK WARNING MODAL -->
 <div id="lockModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet" style="text-align:center;">
     <div style="font-size:34px;margin-bottom:6px;">🛍️</div>
@@ -209,7 +187,6 @@
   </div>
 </div>
 
-<!-- CART & CHECKOUT MODAL -->
 <div id="cartModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -236,7 +213,7 @@
       <label style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
         <input type="radio" name="payMode" value="COD" checked> 💵 Cash on Delivery
       </label>
-      <label id="upiRadioWrap" style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
+      <label style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
         <input type="radio" name="payMode" value="UPI"> 📱 Pay via UPI
       </label>
     </div>
@@ -244,7 +221,6 @@
   </div>
 </div>
 
-<!-- ADDRESS & PROFILE MODAL -->
 <div id="addrModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -264,19 +240,21 @@
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
 
-  // INSTANT CACHE LOAD (ELIMINATES OLD HARDCODED FLASH)
-  var cacheTabs = JSON.parse(localStorage.getItem("gg_cache_tabs") || "null");
-  var cacheCats = JSON.parse(localStorage.getItem("gg_cache_cats") || "null");
-  var cacheMenu = JSON.parse(localStorage.getItem("gg_cache_menu") || "null");
+  function safeGet(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+  var cacheTabs = safeGet("gg_cache_tabs");
+  var cacheCats = safeGet("gg_cache_cats");
+  var cacheMenu = safeGet("gg_cache_menu");
 
   var storeTabs = cacheTabs || [];
   var categories = cacheCats || [];
   var menuItems = cacheMenu || [];
   var activeTab = storeTabs.length ? storeTabs[0].name : "ALL";
   var activeCat = "ALL";
-  var cart = JSON.parse(localStorage.getItem("gg_cart") || "[]");
-  var wishlist = JSON.parse(localStorage.getItem("gg_wish") || "[]");
-  var prof = JSON.parse(localStorage.getItem("gg_prof") || "null");
+  var cart = safeGet("gg_cart") || [];
+  var wishlist = safeGet("gg_wish") || [];
+  var prof = safeGet("gg_prof");
 
   var storeCfg = { isOpen: true, deliveryCharge: 30, minOrder: 99, singleCatLock: true };
   var occasionCfg = { enabled: false, image: "", caption: "" };
@@ -288,10 +266,15 @@
 
   function syncProf() {
     if (prof) {
-      document.getElementById("addrDisplay").textContent = "📍 " + prof.name + " • " + prof.address;
+      var addrTxt = prof.address || prof.addr || (Array.isArray(prof.addresses) && prof.addresses[0] ? prof.addresses[0].text : "");
+      if (prof.name && addrTxt) {
+        document.getElementById("addrDisplay").textContent = "📍 " + prof.name + " • " + addrTxt;
+      } else if (prof.name) {
+        document.getElementById("addrDisplay").textContent = "📍 " + prof.name + " • Tap to add address";
+      }
       document.getElementById("profName").value = prof.name || "";
       document.getElementById("profPhone").value = prof.phone || "";
-      document.getElementById("profAddr").value = prof.address || "";
+      document.getElementById("profAddr").value = addrTxt || "";
       if (prof.phone && window.GoGrocNative && window.GoGrocNative.savePhone) {
         window.GoGrocNative.savePhone(prof.phone);
       }
@@ -305,14 +288,13 @@
     var address = document.getElementById("profAddr").value.trim();
     if (!name || phone.length < 10 || !address) { alert("Please fill Name, 10-digit Phone & Address!"); return; }
     prof = { name: name, phone: phone.slice(-10), address: address };
-    localStorage.setItem("gg_prof", JSON.stringify(prof));
+    safeSet("gg_prof", prof);
     syncProf();
     document.getElementById("addrModal").style.display = "none";
     loadMyOrders();
   }
   function openAddrModal() { document.getElementById("addrModal").style.display = "flex"; }
 
-  // INITIAL SHIMMER IF FIRST TIME USER (NO CACHE YET)
   if (!cacheTabs) {
     document.getElementById("storeTabsRow").innerHTML = '<div class="skel" style="height:34px;flex:1;"></div><div class="skel" style="height:34px;flex:1;"></div><div class="skel" style="height:34px;flex:1;"></div>';
   }
@@ -323,11 +305,10 @@
     document.getElementById("homeProdGrid").innerHTML = [1,2,3,4].map(function() { return '<div class="skel" style="height:185px;"></div>'; }).join("");
   }
 
-  // FIRESTORE LISTENERS
   db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
     if (snap.exists && Array.isArray(snap.data().list)) {
       storeTabs = snap.data().list;
-      localStorage.setItem("gg_cache_tabs", JSON.stringify(storeTabs));
+      safeSet("gg_cache_tabs", storeTabs);
       if (activeTab !== "ALL" && !storeTabs.some(function(t) { return t.name === activeTab; })) {
         activeTab = storeTabs.length ? storeTabs[0].name : "ALL";
       }
@@ -339,14 +320,18 @@
   db.collection("settings").doc("categories").onSnapshot(function(snap) {
     if (snap.exists && Array.isArray(snap.data().list)) {
       categories = snap.data().list;
-      localStorage.setItem("gg_cache_cats", JSON.stringify(categories));
+      safeSet("gg_cache_cats", categories);
       renderCategories();
     }
   });
 
   db.collection("menu").onSnapshot(function(snap) {
     menuItems = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-    localStorage.setItem("gg_cache_menu", JSON.stringify(menuItems));
+    // Light cache without heavy Base64 images so 178+ items never exceed 5MB localStorage limit
+    var lightMenu = menuItems.map(function(m) {
+      return { id: m.id, name: m.name, storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants };
+    });
+    safeSet("gg_cache_menu", lightMenu);
     renderCategories();
     renderCollectionCard();
     renderHome();
@@ -477,7 +462,7 @@
       (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
       '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
       '<div>' +
-        '<div class="p-img">' + (m.image ? '<img src="' + m.image + '">' : (m.emoji || "🛒")) + '</div>' +
+        '<div class="p-img">' + (m.image ? '<img loading="lazy" src="' + m.image + '">' : (m.emoji || "🛒")) + '</div>' +
         '<div class="p-name">' + m.name + '</div>' +
         '<div class="p-var">' + (hasVars ? m.variants.length + ' options' : (m.desc || m.category || '')) + '</div>' +
       '</div>' +
@@ -501,7 +486,6 @@
     if (filtered.length) grid.innerHTML = filtered.map(productCardHtml).join("");
   }
 
-  // CART & SINGLE-CATEGORY LOCK LOGIC
   function getItemBucket(m) {
     if (m.storeTab && m.storeTab !== "ALL") return m.storeTab;
     return m.category || "General";
@@ -568,7 +552,7 @@
   }
 
   function saveCart() {
-    localStorage.setItem("gg_cart", JSON.stringify(cart));
+    safeSet("gg_cart", cart);
     var totalQty = cart.reduce(function(s, i) { return s + i.qty; }, 0);
     var subTotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
     var bar = document.getElementById("cartBar");
@@ -619,7 +603,8 @@
 
   function placeOrder() {
     if (!storeCfg.isOpen) { alert("Sorry! Store is currently closed."); return; }
-    if (!prof || !prof.phone || !prof.address) { openAddrModal(); return; }
+    var addrTxt = prof ? (prof.address || prof.addr || "") : "";
+    if (!prof || !prof.phone || !addrTxt) { openAddrModal(); return; }
     var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
     if (sub < storeCfg.minOrder) { alert("Minimum item total is ₹" + storeCfg.minOrder); return; }
     var disc = (appliedCoupon && sub >= (appliedCoupon.min || 99)) ? appliedCoupon.off : 0;
@@ -632,7 +617,7 @@
     db.collection("orders").add({
       customerName: prof.name,
       phone: prof.phone,
-      address: prof.address,
+      address: addrTxt,
       items: cart,
       subtotal: sub,
       discount: disc,
@@ -661,7 +646,7 @@
   function toggleWish(id) {
     var idx = wishlist.indexOf(id);
     if (idx === -1) wishlist.push(id); else wishlist.splice(idx, 1);
-    localStorage.setItem("gg_wish", JSON.stringify(wishlist));
+    safeSet("gg_wish", wishlist);
     renderHome(); renderWish();
   }
 
