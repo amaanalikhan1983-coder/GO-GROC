@@ -384,13 +384,32 @@
     if (snap.exists) upiCfg = snap.data();
   });
 
+  function belongsToTab(m, tabName) {
+    if (!tabName || tabName === "ALL") return true;
+    var t = tabName.toLowerCase();
+    var st = (m.storeTab || "").toLowerCase();
+    var cat = (m.category || "").toLowerCase();
+
+    if (st && st !== "all" && st === t) return true;
+
+    if (t.indexOf("veg") !== -1 || t.indexOf("fruit") !== -1 || t.indexOf("sabzi") !== -1) {
+      return /veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak/i.test(cat + " " + st);
+    }
+    if (t.indexOf("fast") !== -1 || t.indexOf("food") !== -1) {
+      return /fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted/i.test(cat + " " + st);
+    }
+    if (t.indexOf("groc") !== -1 || t.indexOf("kirana") !== -1 || t.indexOf("shop") !== -1) {
+      return /groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate/i.test(cat + " " + st);
+    }
+    return st === t;
+  }
+
   function isSectionClosedForItem(m) {
     if (!m) return false;
     var tabKey = (m.storeTab && m.storeTab !== "ALL") ? m.storeTab : "";
     if (tabKey && sectionStates[tabKey] === false) return tabKey;
-    var catKey = (m.category || "").toLowerCase();
     for (var k in sectionStates) {
-      if (sectionStates[k] === false && k.toLowerCase() === catKey) return k;
+      if (sectionStates[k] === false && belongsToTab(m, k)) return k;
     }
     return false;
   }
@@ -415,7 +434,13 @@
   }
 
   function renderCategories() {
-    var html = categories.slice(0, 8).map(function(c) {
+    var visibleCats = categories.filter(function(c) {
+      if (activeTab === "ALL") return true;
+      return menuItems.some(function(m) { return m.category === c.name && belongsToTab(m, activeTab); });
+    });
+    if (!visibleCats.length) visibleCats = categories;
+
+    var html = visibleCats.slice(0, 8).map(function(c) {
       var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
       var visual = sample ? '<img src="' + sample.image + '">' : esc(c.icon || "📦");
       var act = activeCat === c.name ? " active" : "";
@@ -433,7 +458,7 @@
   function selectCat(catName) {
     activeCat = catName;
     document.getElementById("clearCatBtn").style.display = catName === "ALL" ? "none" : "block";
-    document.getElementById("prodSecTitle").textContent = catName === "ALL" ? "All Fresh & Popular Items" : catName;
+    document.getElementById("prodSecTitle").textContent = catName === "ALL" ? (activeTab === "ALL" ? "All Fresh & Popular Items" : activeTab + " Items") : catName;
     renderCategories();
     renderHome();
   }
@@ -503,27 +528,22 @@
       if (!m || !m.name) return false;
       if (q) return (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.category || "").toLowerCase().indexOf(q) !== -1;
       if (activeCat !== "ALL") return (m.category || "").toLowerCase() === activeCat.toLowerCase();
-      if (activeTab && activeTab !== "ALL") {
-        if (m.storeTab && m.storeTab !== "ALL") return m.storeTab.toLowerCase() === activeTab.toLowerCase();
-        return false;
-      }
-      return true;
+      return belongsToTab(m, activeTab);
     });
-
-    if (!q && activeCat === "ALL" && activeTab !== "ALL" && filtered.length === 0 && menuItems.length > 0) {
-      filtered = menuItems;
-    }
 
     var grid = document.getElementById("homeProdGrid");
     if (!menuItems.length) return;
     if (!filtered.length) {
-      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:24px;">No items found.</p>';
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:24px;">No items in this section yet.</p>';
       return;
     }
     grid.innerHTML = filtered.map(productCardHtml).join("");
   }
 
   function getItemBucket(m) {
+    if (belongsToTab(m, "Fast Food")) return "Fast Food";
+    if (belongsToTab(m, "Fruits & Veg")) return "Fruits & Veg";
+    if (belongsToTab(m, "Grocery")) return "Grocery";
     if (m.storeTab && m.storeTab !== "ALL") return m.storeTab;
     return m.category || "General";
   }
