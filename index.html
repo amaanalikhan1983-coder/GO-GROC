@@ -69,7 +69,6 @@
   .qty-box button { background: transparent; border: none; color: #fff; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
   .qty-box span { font-size: 12px; font-weight: 800; padding: 0 4px; }
 
-  /* FULL PRODUCT DETAIL PAGE (BLINKIT / INSTAMART STYLE) */
   .pd-page { position: fixed; inset: 0; background: #F4F6F9; z-index: 250; display: none; flex-direction: column; }
   .pd-scroll { flex: 1; overflow-y: auto; padding-bottom: 86px; }
   .pd-hero { background: #fff; padding: 14px; position: relative; border-bottom: 1px solid #E5E7EB; }
@@ -101,7 +100,11 @@
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
   .modal-sheet { background: #fff; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px; max-height: 88vh; overflow-y: auto; }
   .inp { width: 100%; border: 1px solid #D1D5DB; border-radius: 10px; padding: 11px; font-size: 14px; margin-bottom: 10px; outline: none; }
-  .btn-main { width: 100%; background: #16A34A; color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; }
+  .btn-main { width: 100%; background: #16A34A; color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; transition: 0.15s; }
+  .btn-main.locked { background: #9CA3AF; color: #fff; }
+  .min-ord-banner { padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; margin-bottom: 12px; text-align: center; }
+  .min-ord-banner.warn { background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; }
+  .min-ord-banner.ok { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
   .ord-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; margin: 10px 12px; }
 </style>
 </head>
@@ -169,7 +172,6 @@
   <div id="myOrdersList"></div>
 </div>
 
-<!-- FULL PRODUCT DETAIL PAGE -->
 <div id="productDetailPage" class="pd-page">
   <div class="pd-scroll">
     <div class="pd-hero">
@@ -233,16 +235,6 @@
   <div id="navOrders" class="b-item" onclick="switchView('orders')"><div class="b-ico">🛵</div>Orders</div>
 </div>
 
-<div id="varModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <b id="varItemName" style="font-size:16px;">Select Option</b>
-      <button onclick="document.getElementById('varModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
-    </div>
-    <div id="varOptionsList"></div>
-  </div>
-</div>
-
 <div id="lockModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet" style="text-align:center;">
     <div style="font-size:34px;margin-bottom:6px;">🛍️</div>
@@ -257,10 +249,14 @@
 
 <div id="cartModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <b style="font-size:17px;">🛒 Your Basket</b>
       <button onclick="document.getElementById('cartModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
     </div>
+
+    <!-- LIVE MINIMUM ORDER STATUS BANNER -->
+    <div id="minOrdBanner" class="min-ord-banner warn"></div>
+
     <div id="cartItemsList" style="margin-bottom:12px;"></div>
 
     <div style="display:flex;gap:6px;margin-bottom:12px;">
@@ -416,12 +412,13 @@
     if (snap.exists) {
       var d = snap.data();
       storeCfg.isOpen = d.isOpen !== false;
-      storeCfg.deliveryCharge = typeof d.deliveryCharge === "number" ? d.deliveryCharge : 30;
-      storeCfg.minOrder = typeof d.minOrder === "number" ? d.minOrder : 99;
+      storeCfg.deliveryCharge = (d.deliveryCharge !== undefined && d.deliveryCharge !== "") ? Number(d.deliveryCharge) : 30;
+      storeCfg.minOrder = (d.minOrder !== undefined && d.minOrder !== "") ? Number(d.minOrder) : 99;
       storeCfg.singleCatLock = d.singleCatLock !== false;
       var pill = document.getElementById("storeStatusPill");
       pill.textContent = storeCfg.isOpen ? "• OPEN" : "• CLOSED";
       pill.className = storeCfg.isOpen ? "open-pill" : "open-pill closed";
+      if (document.getElementById("cartModal").style.display === "flex") renderCartModal();
     }
   });
 
@@ -590,7 +587,6 @@
     }
   }
 
-  // --- FULL PRODUCT DETAIL PAGE LOGIC ---
   function openProductDetail(id) {
     pdProductId = id;
     pdSelectedVarIdx = 0;
@@ -804,6 +800,24 @@
     var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
     var disc = (appliedCoupon && sub >= (appliedCoupon.min || 99)) ? appliedCoupon.off : 0;
     var del = storeCfg.deliveryCharge;
+    var minReq = storeCfg.minOrder || 99;
+    var diff = minReq - sub;
+
+    // LIVE MINIMUM ORDER BANNER + BUTTON LOCK
+    var banner = document.getElementById("minOrdBanner");
+    var btn = document.getElementById("placeOrdBtn");
+    if (diff > 0) {
+      banner.className = "min-ord-banner warn";
+      banner.innerHTML = "⚠️ Minimum order is <b>₹" + minReq + "</b> — Add <b>₹" + diff + "</b> more items!";
+      btn.className = "btn-main locked";
+      btn.textContent = "Add ₹" + diff + " More (Min ₹" + minReq + ")";
+    } else {
+      banner.className = "min-ord-banner ok";
+      banner.innerHTML = "✅ Minimum order <b>₹" + minReq + "</b> unlocked! Ready to place order.";
+      btn.className = "btn-main";
+      btn.textContent = "Place Order Now";
+    }
+
     document.getElementById("billSub").textContent = "₹" + sub;
     document.getElementById("billDel").textContent = "₹" + del;
     var dRow = document.getElementById("billDiscRow");
@@ -814,10 +828,14 @@
 
   function placeOrder() {
     if (!storeCfg.isOpen) { alert("Sorry! Store is currently closed."); return; }
+    var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
+    var minReq = storeCfg.minOrder || 99;
+    if (sub < minReq) {
+      alert("⚠️ Minimum order value is ₹" + minReq + ". Please add ₹" + (minReq - sub) + " more items!");
+      return;
+    }
     var addrTxt = prof ? (prof.address || prof.addr || "") : "";
     if (!prof || !prof.phone || !addrTxt) { openAddrModal(); return; }
-    var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-    if (sub < storeCfg.minOrder) { alert("Minimum item total is ₹" + storeCfg.minOrder); return; }
     var disc = (appliedCoupon && sub >= (appliedCoupon.min || 99)) ? appliedCoupon.off : 0;
     var del = storeCfg.deliveryCharge;
     var grand = Math.max(0, sub - disc + del);
