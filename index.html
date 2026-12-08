@@ -40,24 +40,25 @@
   .coll-sub { font-size: 11px; font-weight: 700; color: #166534; }
   .coll-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; gap: 8px; }
   .coll-row:last-child { margin-bottom: 0; }
-  .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #F3F4F6; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; }
-  .coll-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #F8FAFC; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; padding: 2px; }
+  .coll-thumb img { width: 100%; height: 100%; object-fit: contain; }
 
   .sec-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 8px; }
   .sec-title { font-size: 16px; font-weight: 900; color: #111827; }
   .cat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px; }
   .cat-tile { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; }
   .cat-tile.active { border: 2px solid #16A34A; background: #F0FDF4; }
-  .cat-icon-box { width: 54px; height: 54px; margin: 0 auto 5px; background: #F8FAFC; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }
-  .cat-icon-box img { width: 100%; height: 100%; object-fit: cover; }
+  .cat-icon-box { width: 54px; height: 54px; margin: 0 auto 5px; background: #F8FAFC; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; padding: 3px; }
+  .cat-icon-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
   .cat-lbl { font-size: 11px; font-weight: 800; color: #1F2937; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
   .p-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
   .disc-tag { position: absolute; top: 8px; left: 8px; background: #2563EB; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; z-index: 2; }
-  .wish-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.9); border: 1px solid #E5E7EB; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; z-index: 2; }
-  .p-img { width: 100%; height: 105px; background: #F9FAFB; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 44px; overflow: hidden; margin-bottom: 8px; }
-  .p-img img { width: 100%; height: 100%; object-fit: cover; }
+  .wish-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.92); border: 1px solid #E5E7EB; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; z-index: 2; }
+  .p-click-area { cursor: pointer; }
+  .p-img { width: 100%; height: 118px; background: #F8FAFC; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 44px; overflow: hidden; margin-bottom: 8px; padding: 5px; }
+  .p-img img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
   .p-name { font-size: 13px; font-weight: 800; color: #111827; line-height: 1.25; margin-bottom: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .p-var { font-size: 11px; color: #6B7280; margin-bottom: 6px; }
   .p-bot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
@@ -67,6 +68,23 @@
   .qty-box { display: flex; align-items: center; background: #16A34A; color: #fff; border-radius: 8px; overflow: hidden; }
   .qty-box button { background: transparent; border: none; color: #fff; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
   .qty-box span { font-size: 12px; font-weight: 800; padding: 0 4px; }
+
+  /* FULL PRODUCT DETAIL PAGE (BLINKIT / INSTAMART STYLE) */
+  .pd-page { position: fixed; inset: 0; background: #F4F6F9; z-index: 250; display: none; flex-direction: column; }
+  .pd-scroll { flex: 1; overflow-y: auto; padding-bottom: 86px; }
+  .pd-hero { background: #fff; padding: 14px; position: relative; border-bottom: 1px solid #E5E7EB; }
+  .pd-top-btns { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pd-circle-btn { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.08); cursor: pointer; }
+  .pd-hero-img { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+  .pd-hero-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+  .pd-meta-strip { background: #F8FAFC; padding: 9px 14px; font-size: 12px; font-weight: 700; color: #16A34A; display: flex; gap: 14px; border-bottom: 1px solid #E5E7EB; }
+  .pd-card { background: #fff; margin: 10px 12px; border-radius: 14px; padding: 14px; border: 1px solid #E5E7EB; }
+  .pd-var-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .pd-var-pill { border: 1.5px solid #D1D5DB; border-radius: 12px; padding: 10px 8px; cursor: pointer; background: #fff; }
+  .pd-var-pill.active { border-color: #16A34A; background: #F0FDF4; }
+  .pd-trust-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 12px; }
+  .pd-trust-box { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #374151; }
+  .pd-bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 260; }
 
   .skel { background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 10px; }
   @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
@@ -80,7 +98,7 @@
 
   .view-sec { display: none; }
   .view-sec.active { display: block; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
   .modal-sheet { background: #fff; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px; max-height: 88vh; overflow-y: auto; }
   .inp { width: 100%; border: 1px solid #D1D5DB; border-radius: 10px; padding: 11px; font-size: 14px; margin-bottom: 10px; outline: none; }
   .btn-main { width: 100%; background: #16A34A; color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; }
@@ -149,6 +167,55 @@
 <div id="ordersView" class="view-sec">
   <div class="sec-hdr"><div class="sec-title">🛵 My Orders</div></div>
   <div id="myOrdersList"></div>
+</div>
+
+<!-- FULL PRODUCT DETAIL PAGE -->
+<div id="productDetailPage" class="pd-page">
+  <div class="pd-scroll">
+    <div class="pd-hero">
+      <div class="pd-top-btns">
+        <div class="pd-circle-btn" onclick="closeProductDetail()">⌄</div>
+        <div style="display:flex;gap:8px;">
+          <div id="pdWishBtn" class="pd-circle-btn" onclick="togglePdWish()">🤍</div>
+          <div class="pd-circle-btn" onclick="shareCurrentProduct()">📤</div>
+        </div>
+      </div>
+      <div id="pdHeroImg" class="pd-hero-img"></div>
+    </div>
+    <div class="pd-meta-strip">
+      <span>⚡ Fast Delivery in Makrana</span>
+      <span style="color:#D97706;">★ 4.8 (Freshly Packed)</span>
+    </div>
+    <div class="pd-card">
+      <div id="pdExploreLink" style="font-size:12px;font-weight:800;color:#16A34A;margin-bottom:4px;cursor:pointer;">Explore all ›</div>
+      <h2 id="pdTitle" style="font-size:20px;font-weight:900;color:#111827;margin-bottom:4px;"></h2>
+      <div id="pdSelectedLbl" style="font-size:12px;color:#6B7280;margin-bottom:6px;"></div>
+      <div style="display:flex;align-items:baseline;gap:8px;">
+        <span id="pdPrice" style="font-size:22px;font-weight:900;color:#111827;">₹0</span>
+        <span id="pdMrp" style="font-size:14px;color:#9CA3AF;text-decoration:line-through;"></span>
+      </div>
+      <div id="pdVariantsSec" style="margin-top:14px;border-top:1px solid #F3F4F6;padding-top:12px;display:none;">
+        <div style="font-size:13px;font-weight:800;color:#111827;">Select Option / Size:</div>
+        <div id="pdVarGrid" class="pd-var-grid"></div>
+      </div>
+    </div>
+    <div class="pd-card">
+      <div style="font-size:14px;font-weight:900;margin-bottom:6px;">Product Details</div>
+      <p id="pdDesc" style="font-size:13px;color:#4B5563;line-height:1.45;"></p>
+    </div>
+    <div class="pd-trust-row">
+      <div class="pd-trust-box"><div style="font-size:18px;margin-bottom:4px;">✨</div>100% Fresh</div>
+      <div class="pd-trust-box"><div style="font-size:18px;margin-bottom:4px;">🛵</div>Fast Delivery</div>
+      <div class="pd-trust-box"><div style="font-size:18px;margin-bottom:4px;">💵</div>COD & UPI</div>
+    </div>
+  </div>
+  <div class="pd-bot-bar">
+    <div>
+      <div id="pdBotSub" style="font-size:11px;color:#6B7280;font-weight:700;">Unit</div>
+      <div id="pdBotPrice" style="font-size:19px;font-weight:900;color:#111827;">₹0</div>
+    </div>
+    <div id="pdBotAction"></div>
+  </div>
 </div>
 
 <div id="cartBar" class="cart-bar" onclick="openCartModal()">
@@ -266,6 +333,8 @@
   var appliedCoupon = null;
   var upiCfg = { upiId: "", upiName: "GO-GROC" };
   var pendingCartItem = null;
+  var pdProductId = null;
+  var pdSelectedVarIdx = 0;
 
   function syncProf() {
     if (prof) {
@@ -340,6 +409,7 @@
     renderCategories();
     renderCollectionCard();
     renderHome();
+    if (pdProductId) renderProductDetail();
   });
 
   db.collection("settings").doc("store").onSnapshot(function(snap) {
@@ -474,8 +544,8 @@
     document.getElementById("collItemsBox").innerHTML = picks.map(function(m) {
       var thumb = m.image ? '<img src="' + m.image + '">' : esc(m.emoji || "🛒");
       return '<div class="coll-row">' +
-        '<div class="coll-thumb">' + thumb + '</div>' +
-        '<div style="flex:1;min-width:0;">' +
+        '<div class="coll-thumb" onclick="openProductDetail(\'' + m.id + '\')">' + thumb + '</div>' +
+        '<div style="flex:1;min-width:0;cursor:pointer;" onclick="openProductDetail(\'' + m.id + '\')">' +
           '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div>' +
           '<div style="font-size:12px;font-weight:900;color:#16A34A;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#9CA3AF;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div>' +
         '</div>' +
@@ -501,14 +571,14 @@
       var btnHtml = "";
       if (closedSec) btnHtml = '<span style="font-size:10px;color:#DC2626;font-weight:800;">Closed</span>';
       else if (!inStock) btnHtml = '<span style="font-size:11px;color:#DC2626;font-weight:800;">Out</span>';
-      else if (hasVars) btnHtml = '<button class="add-btn" onclick="openVarModal(\'' + m.id + '\')">Select</button>';
+      else if (hasVars) btnHtml = '<button class="add-btn" onclick="openProductDetail(\'' + m.id + '\')">Select</button>';
       else if (inCart) btnHtml = '<div class="qty-box"><button onclick="changeQty(\'' + key + '\',-1)">-</button><span>' + inCart.qty + '</span><button onclick="changeQty(\'' + key + '\',1)">+</button></div>';
       else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">ADD</button>';
 
       return '<div class="p-card" style="' + (closedSec ? 'opacity:0.7;' : '') + '">' +
         (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
         '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
-        '<div>' +
+        '<div class="p-click-area" onclick="openProductDetail(\'' + m.id + '\')">' +
           '<div class="p-img">' + (m.image ? '<img loading="lazy" src="' + m.image + '">' : esc(m.emoji || "🛒")) + '</div>' +
           '<div class="p-name">' + esc(m.name) + '</div>' +
           '<div class="p-var">' + (hasVars ? m.variants.length + ' options' : esc(m.desc || m.category || '')) + '</div>' +
@@ -517,6 +587,110 @@
       '</div>';
     } catch (err) {
       return "";
+    }
+  }
+
+  // --- FULL PRODUCT DETAIL PAGE LOGIC ---
+  function openProductDetail(id) {
+    pdProductId = id;
+    pdSelectedVarIdx = 0;
+    renderProductDetail();
+    document.getElementById("productDetailPage").style.display = "flex";
+  }
+
+  function closeProductDetail() {
+    pdProductId = null;
+    document.getElementById("productDetailPage").style.display = "none";
+  }
+
+  function selectPdVariant(idx) {
+    pdSelectedVarIdx = idx;
+    renderProductDetail();
+  }
+
+  function togglePdWish() {
+    if (!pdProductId) return;
+    toggleWish(pdProductId);
+    renderProductDetail();
+  }
+
+  function shareCurrentProduct() {
+    var m = menuItems.find(function(x) { return x.id === pdProductId; });
+    if (!m) return;
+    var txt = "Order " + m.name + " (₹" + m.price + ") on GO-GROC Makrana: https://amaanalikhan1983-coder.github.io/GO-GROC/";
+    if (navigator.share) navigator.share({ title: m.name, text: txt }).catch(function(){});
+    else alert(txt);
+  }
+
+  function renderProductDetail() {
+    var m = menuItems.find(function(x) { return x.id === pdProductId; });
+    if (!m) return;
+    document.getElementById("pdWishBtn").textContent = wishlist.indexOf(m.id) !== -1 ? "❤️" : "🤍";
+    document.getElementById("pdHeroImg").innerHTML = m.image ? '<img src="' + m.image + '">' : esc(m.emoji || "🛒");
+    var exp = document.getElementById("pdExploreLink");
+    exp.textContent = "Explore all " + (m.category || "Items") + " ›";
+    exp.onclick = function() { closeProductDetail(); selectCat(m.category || "ALL"); switchView("home"); };
+
+    document.getElementById("pdTitle").textContent = m.name;
+    document.getElementById("pdDesc").textContent = m.desc || ("Freshly packed and delivered fast to your doorstep in Makrana.");
+
+    var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
+    var activePrice = Number(m.price) || 0;
+    var activeMrp = Number(m.mrp) || 0;
+    var unitLbl = "1 Pack / Unit";
+    var cartKey = m.id + "::base";
+    var closedSec = isSectionClosedForItem(m);
+    var isAvailable = (m.inStock !== false) && !closedSec;
+
+    if (hasVars) {
+      var v = m.variants[pdSelectedVarIdx] || m.variants[0];
+      activePrice = Number(v.price) || 0;
+      activeMrp = Number(v.mrp) || 0;
+      unitLbl = v.label;
+      cartKey = m.id + "::" + v.label;
+      isAvailable = isAvailable && (v.inStock !== false);
+
+      document.getElementById("pdVariantsSec").style.display = "block";
+      document.getElementById("pdSelectedLbl").textContent = "Selected: " + v.label;
+      document.getElementById("pdVarGrid").innerHTML = m.variants.map(function(vr, idx) {
+        var act = idx === pdSelectedVarIdx ? " active" : "";
+        return '<div class="pd-var-pill' + act + '" onclick="selectPdVariant(' + idx + ')">' +
+          '<div style="font-size:12px;font-weight:800;color:#111827;">' + esc(vr.label) + '</div>' +
+          '<div style="font-size:13px;font-weight:900;color:#16A34A;margin-top:2px;">₹' + (Number(vr.price)||0) + '</div>' +
+        '</div>';
+      }).join("");
+    } else {
+      document.getElementById("pdVariantsSec").style.display = "none";
+      document.getElementById("pdSelectedLbl").textContent = m.category || "";
+    }
+
+    document.getElementById("pdPrice").textContent = "₹" + activePrice;
+    document.getElementById("pdMrp").textContent = activeMrp > activePrice ? ("₹" + activeMrp) : "";
+    document.getElementById("pdBotSub").textContent = unitLbl;
+    document.getElementById("pdBotPrice").textContent = "₹" + activePrice;
+
+    var inCart = cart.find(function(c) { return c.key === cartKey; });
+    var actBox = document.getElementById("pdBotAction");
+    if (closedSec) {
+      actBox.innerHTML = '<span style="background:#FEE2E2;color:#DC2626;padding:10px 18px;border-radius:10px;font-weight:900;font-size:13px;">Section Closed</span>';
+    } else if (!isAvailable) {
+      actBox.innerHTML = '<span style="background:#F3F4F6;color:#6B7280;padding:10px 18px;border-radius:10px;font-weight:900;font-size:13px;">Out of Stock</span>';
+    } else if (inCart) {
+      actBox.innerHTML = '<div class="qty-box" style="padding:4px 6px;"><button onclick="changeQty(\'' + cartKey + '\',-1)">-</button><span style="padding:0 10px;font-size:15px;">' + inCart.qty + '</span><button onclick="changeQty(\'' + cartKey + '\',1)">+</button></div>';
+    } else {
+      actBox.innerHTML = '<button onclick="addFromProductDetail()" style="background:#16A34A;color:#fff;border:none;padding:11px 28px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">ADD</button>';
+    }
+  }
+
+  function addFromProductDetail() {
+    var m = menuItems.find(function(x) { return x.id === pdProductId; });
+    if (!m) return;
+    var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
+    if (hasVars) {
+      var v = m.variants[pdSelectedVarIdx] || m.variants[0];
+      attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", price: Number(v.price) || 0, bucket: getItemBucket(m) });
+    } else {
+      attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
     }
   }
 
@@ -575,31 +749,8 @@
     var m = menuItems.find(function(x) { return x.id === id; }); if (!m) return;
     var closedSec = isSectionClosedForItem(m);
     if (closedSec) { alert("⏰ " + closedSec + " is currently closed!"); return; }
-    if (Array.isArray(m.variants) && m.variants.length > 0) { openVarModal(id); return; }
+    if (Array.isArray(m.variants) && m.variants.length > 0) { openProductDetail(id); return; }
     attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
-  }
-
-  function openVarModal(id) {
-    var m = menuItems.find(function(x) { return x.id === id; }); if (!m) return;
-    var closedSec = isSectionClosedForItem(m);
-    if (closedSec) { alert("⏰ " + closedSec + " is currently closed!"); return; }
-    document.getElementById("varItemName").textContent = m.name;
-    document.getElementById("varOptionsList").innerHTML = (m.variants || []).map(function(v, idx) {
-      var ok = v.inStock !== false;
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:8px;">' +
-        '<div><b>' + esc(v.label) + '</b><div style="font-size:13px;color:#16A34A;font-weight:800;">₹' + (Number(v.price)||0) + '</div></div>' +
-        (ok ? '<button class="add-btn" onclick="addVariantToCart(\'' + m.id + '\',' + idx + ')">ADD</button>' : '<span style="color:#DC2626;font-size:12px;font-weight:800;">Out</span>') +
-      '</div>';
-    }).join("");
-    document.getElementById("varModal").style.display = "flex";
-  }
-
-  function addVariantToCart(id, idx) {
-    var m = menuItems.find(function(x) { return x.id === id; });
-    var v = m && m.variants ? m.variants[idx] : null;
-    if (!m || !v) return;
-    document.getElementById("varModal").style.display = "none";
-    attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", price: Number(v.price) || 0, bucket: getItemBucket(m) });
   }
 
   function changeQty(key, delta) {
@@ -624,6 +775,7 @@
       document.getElementById("cartModal").style.display = "none";
     }
     renderHome();
+    if (pdProductId) renderProductDetail();
     if (document.getElementById("cartModal").style.display === "flex") renderCartModal();
   }
 
