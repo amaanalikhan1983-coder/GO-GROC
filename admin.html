@@ -28,7 +28,6 @@
   .sub-tab.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
-  .pay-badge { background: #1E3A8A; color: #93C5FD; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; margin-left: 6px; }
   .status-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
   .st-btn { background: #2A2A2A; color: #ccc; border: 1px solid #3A3A3A; padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .st-btn.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
@@ -53,7 +52,7 @@
   .q-chip { background: #262626; color: #93C5FD; border: 1px solid #3B82F6; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .cat-pill-row { display: flex; justify-content: space-between; align-items: center; background: #161616; border: 1px solid #2C2C2C; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; }
   .rider-assign-bar { display: flex; align-items: center; gap: 6px; background: #161616; border: 1px solid #2E2E2E; padding: 7px 10px; border-radius: 8px; margin-top: 8px; }
-  .chk-row { display: flex; align-items: center; justify-content: space-between; background: #161616; border: 1px solid #2E2E2E; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; }
+  .chk-row { display: flex; align-items: center; justify-content: space-between; background: #161616; border: 1px solid #2E2E2E; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
   .coll-pick-list { max-height: 165px; overflow-y: auto; background: #161616; border: 1px solid #2E2E2E; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
   .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #222; }
 </style>
@@ -195,6 +194,13 @@
 
 <!-- SETTINGS & OFFERS SECTION -->
 <div id="settingsSection" class="section">
+  <!-- 0. DAY / NIGHT SECTION ON-OFF SWITCHES (FAST FOOD VS VEGGIES & KIRANA) -->
+  <div class="card" style="border-color:#2ECC71;">
+    <h3 style="font-size:15px;margin-bottom:4px;color:#2ECC71;">🕒 Day / Night Section Control (On/Off)</h3>
+    <div style="font-size:11px;color:#999;margin-bottom:10px;">Turn OFF Fast Food in the morning and turn it ON at night with 1 tap:</div>
+    <div id="sectionTogglesList"></div>
+  </div>
+
   <!-- 1. OCCASION HOME BANNER (GALLERY + ON/OFF) -->
   <div class="card" style="border-color:#10B981;">
     <h3 style="font-size:15px;margin-bottom:6px;color:#34D399;">🎉 Occasion Home Banner (Gallery + On/Off)</h3>
@@ -315,6 +321,36 @@
     db.collection("settings").doc("security").set({ pin: np }).then(function() {
       adminPin = np; document.getElementById("newPinInp").value = ""; alert("Admin PIN updated!");
     });
+  }
+
+  // --- DAY/NIGHT SECTION TOGGLES (FAST FOOD / VEGGIES & KIRANA) ---
+  var sectionStates = {};
+  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) {
+    sectionStates = snap.exists ? snap.data() : {};
+    renderSectionToggles();
+  });
+
+  function toggleSectionState(tabName) {
+    var curOpen = sectionStates[tabName] !== false;
+    var upd = {};
+    upd[tabName] = !curOpen;
+    db.collection("settings").doc("sectionStates").set(upd, { merge: true });
+  }
+
+  function renderSectionToggles() {
+    var box = document.getElementById("sectionTogglesList");
+    if (!box) return;
+    if (!storeTabsList.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#888;">Loading sections...</div>';
+      return;
+    }
+    box.innerHTML = storeTabsList.map(function(t) {
+      var isOpen = sectionStates[t.name] !== false;
+      return '<div class="chk-row">' +
+        '<div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#2ECC71' : '#F87171') + ';">' + (isOpen ? 'OPEN for Orders' : 'CLOSED (Hidden from ordering)') + '</div></div>' +
+        '<button onclick="toggleSectionState(\'' + t.name.replace(/'/g, "\\'") + '\')" style="background:' + (isOpen ? '#2ECC71' : '#EF4444') + ';color:' + (isOpen ? '#000' : '#fff') + ';border:none;padding:8px 16px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer;">' + (isOpen ? 'ON (OPEN)' : 'OFF (CLOSED)') + '</button>' +
+      '</div>';
+    }).join("");
   }
 
   // --- OCCASION GALLERY BANNER (ON/OFF) ---
@@ -497,7 +533,6 @@
     else { box.style.display = "none"; el.textContent = "Show ▾"; }
   }
 
-  // RIDERS LIST + DELETE RIDER
   db.collection("riders").onSnapshot(function(snap) {
     allRidersList = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     document.getElementById("cntRiders").textContent = allRidersList.filter(function(r) { return r.online; }).length;
@@ -584,7 +619,6 @@
     couponsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : []; renderCouponsAdmin();
   });
 
-  // STORE TABS & CATEGORIES
   function renderStoreTabsUI() {
     var sel = document.getElementById("itemStoreTab"), prev = sel.value;
     sel.innerHTML = '<option value="ALL">🌐 All Top Tabs</option>' + storeTabsList.map(function(t) { return '<option value="' + t.name + '">' + t.icon + ' ' + t.name + '</option>'; }).join("");
@@ -592,6 +626,7 @@
     document.getElementById("storeTabsAdminList").innerHTML = storeTabsList.map(function(t, idx) {
       return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + t.icon + ' ' + t.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editStoreTab(' + idx + ')">Edit</button><button class="toggle-btn" style="background:#3A1E1E;color:#E74C3C;" onclick="deleteStoreTab(' + idx + ')">Del</button></div></div>';
     }).join("");
+    renderSectionToggles();
   }
   function editStoreTab(idx) {
     var t = storeTabsList[idx]; if (!t) return;
@@ -680,12 +715,6 @@
     document.getElementById("ordersSection").className = t === "orders" ? "section active" : "section";
     document.getElementById("menuSection").className = t === "menu" ? "section active" : "section";
     document.getElementById("settingsSection").className = t === "settings" ? "section active" : "section";
-  }
-
-  function formatTime(ts) {
-    if (!ts || !ts.seconds) return "Just now";
-    var d = new Date(ts.seconds * 1000);
-    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + ", " + d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
   }
 
   function setOrderFilter(f) {
