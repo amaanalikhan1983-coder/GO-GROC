@@ -12,7 +12,7 @@
   .top-wrap { background: #121212; color: #fff; padding: 8px 10px 12px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 100; }
   .store-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
   .store-tabs::-webkit-scrollbar { display: none; }
-  .s-tab { flex: 1; min-width: 95px; padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #2C2C2C; background: #1E1E1E; color: #D1D5DB; white-space: nowrap; transition: 0.15s; }
+  .s-tab { flex: 1; min-width: 88px; padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #2C2C2C; background: #1E1E1E; color: #D1D5DB; white-space: nowrap; transition: 0.15s; }
   .s-tab.active.green { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .s-tab.active.yellow { background: #FACC15; color: #000; border-color: #FACC15; }
   .s-tab.active.pink { background: #F43F5E; color: #fff; border-color: #F43F5E; }
@@ -129,7 +129,7 @@
   <div id="homeCatGrid" class="cat-grid-4"></div>
 
   <div class="sec-hdr">
-    <div id="prodSecTitle" class="sec-title">Fresh & Popular Items</div>
+    <div id="prodSecTitle" class="sec-title">All Fresh & Popular Items</div>
     <div id="clearCatBtn" onclick="selectCat('ALL')" style="display:none;font-size:12px;font-weight:800;color:#DC2626;cursor:pointer;">Show All ✕</div>
   </div>
   <div id="homeProdGrid" class="prod-grid"></div>
@@ -250,7 +250,7 @@
   var storeTabs = cacheTabs || [];
   var categories = cacheCats || [];
   var menuItems = cacheMenu || [];
-  var activeTab = storeTabs.length ? storeTabs[0].name : "ALL";
+  var activeTab = "ALL";
   var activeCat = "ALL";
   var cart = safeGet("gg_cart") || [];
   var wishlist = safeGet("gg_wish") || [];
@@ -309,9 +309,6 @@
     if (snap.exists && Array.isArray(snap.data().list)) {
       storeTabs = snap.data().list;
       safeSet("gg_cache_tabs", storeTabs);
-      if (activeTab !== "ALL" && !storeTabs.some(function(t) { return t.name === activeTab; })) {
-        activeTab = storeTabs.length ? storeTabs[0].name : "ALL";
-      }
       renderStoreTabs();
       renderHome();
     }
@@ -327,7 +324,6 @@
 
   db.collection("menu").onSnapshot(function(snap) {
     menuItems = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-    // Light cache without heavy Base64 images so 178+ items never exceed 5MB localStorage limit
     var lightMenu = menuItems.map(function(m) {
       return { id: m.id, name: m.name, storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants };
     });
@@ -380,7 +376,8 @@
   });
 
   function renderStoreTabs() {
-    document.getElementById("storeTabsRow").innerHTML = storeTabs.map(function(t) {
+    var allBtn = '<div class="s-tab' + (activeTab === "ALL" ? ' active green' : '') + '" onclick="selectStoreTab(\'ALL\')">🌐 All</div>';
+    document.getElementById("storeTabsRow").innerHTML = allBtn + storeTabs.map(function(t) {
       var act = (activeTab === t.name) ? (" active " + (t.theme || "green")) : "";
       return '<div class="s-tab' + act + '" onclick="selectStoreTab(\'' + t.name.replace(/'/g, "\\'") + '\')">' + t.icon + ' ' + t.name + '</div>';
     }).join("");
@@ -390,7 +387,7 @@
     activeTab = name;
     activeCat = "ALL";
     document.getElementById("clearCatBtn").style.display = "none";
-    document.getElementById("prodSecTitle").textContent = name + " Items";
+    document.getElementById("prodSecTitle").textContent = name === "ALL" ? "All Fresh & Popular Items" : (name + " Items");
     renderStoreTabs();
     renderCategories();
     renderHome();
@@ -415,7 +412,7 @@
   function selectCat(catName) {
     activeCat = catName;
     document.getElementById("clearCatBtn").style.display = catName === "ALL" ? "none" : "block";
-    document.getElementById("prodSecTitle").textContent = catName === "ALL" ? "Fresh & Popular Items" : catName;
+    document.getElementById("prodSecTitle").textContent = catName === "ALL" ? "All Fresh & Popular Items" : catName;
     renderCategories();
     renderHome();
   }
@@ -475,15 +472,24 @@
     var filtered = menuItems.filter(function(m) {
       if (q) return (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.category || "").toLowerCase().indexOf(q) !== -1;
       if (activeCat !== "ALL") return m.category === activeCat;
-      if (activeTab && activeTab !== "ALL" && m.storeTab && m.storeTab !== "ALL") return m.storeTab === activeTab;
+      if (activeTab && activeTab !== "ALL") {
+        if (m.storeTab && m.storeTab !== "ALL") return m.storeTab.toLowerCase() === activeTab.toLowerCase();
+        return false;
+      }
       return true;
     });
+
+    if (!q && activeCat === "ALL" && activeTab !== "ALL" && filtered.length === 0 && menuItems.length > 0) {
+      filtered = menuItems;
+    }
+
     var grid = document.getElementById("homeProdGrid");
-    if (!filtered.length && menuItems.length) {
-      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:24px;">No items in this section yet.</p>';
+    if (!menuItems.length) return;
+    if (!filtered.length) {
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:24px;">No items found.</p>';
       return;
     }
-    if (filtered.length) grid.innerHTML = filtered.map(productCardHtml).join("");
+    grid.innerHTML = filtered.map(productCardHtml).join("");
   }
 
   function getItemBucket(m) {
