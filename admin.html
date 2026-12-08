@@ -55,6 +55,7 @@
   .chk-row { display: flex; align-items: center; justify-content: space-between; background: #161616; border: 1px solid #2E2E2E; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
   .coll-pick-list { max-height: 165px; overflow-y: auto; background: #161616; border: 1px solid #2E2E2E; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
   .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #222; }
+  .gal-pick-btn { width: 100%; background: #262626; border: 1px dashed #666; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
 </style>
 </head>
 <body onclick="unlockAudio()">
@@ -194,7 +195,7 @@
 
 <!-- SETTINGS & OFFERS SECTION -->
 <div id="settingsSection" class="section">
-  <!-- 0. DAY / NIGHT SECTION ON-OFF SWITCHES (FAST FOOD VS VEGGIES & KIRANA) -->
+  <!-- 0. DAY / NIGHT SECTION ON-OFF SWITCHES -->
   <div class="card" style="border-color:#2ECC71;">
     <h3 style="font-size:15px;margin-bottom:4px;color:#2ECC71;">🕒 Day / Night Section Control (On/Off)</h3>
     <div style="font-size:11px;color:#999;margin-bottom:10px;">Turn OFF Fast Food in the morning and turn it ON at night with 1 tap:</div>
@@ -209,7 +210,8 @@
       <input type="checkbox" id="occEnableChk" style="width:20px;height:20px;">
     </div>
     <input type="text" id="occCapInp" class="input-box" placeholder="Banner Caption (Optional - e.g. Eid / Launch Special!)">
-    <input type="file" id="occFileInp" accept="image/*" class="input-box" onchange="compressOccasionImg(event)">
+    <input type="file" id="occFileInp" accept="image/*" style="display:none;" onchange="compressGalleryBanner(event, 'occ')">
+    <button type="button" class="gal-pick-btn" onclick="document.getElementById('occFileInp').click()">🖼️ Choose Occasion Banner from Gallery</button>
     <img id="occPreviewImg" style="width:100%;max-height:130px;object-fit:cover;border-radius:8px;display:none;margin-bottom:10px;border:1px solid #10B981;">
     <button id="saveOccBtn" class="btn-primary" onclick="saveOccasionBanner()">Save Occasion Banner</button>
   </div>
@@ -228,20 +230,31 @@
     <button class="btn-primary" style="background:#A855F7;color:#fff;" onclick="saveCollectionCard()">Save Collection Card</button>
   </div>
 
-  <!-- 3. CUSTOMER PUSH NOTIFICATION -->
+  <!-- 3. CUSTOMER PUSH NOTIFICATION (DIRECT GALLERY UPLOAD) -->
   <div class="card" style="border-color:#F59E0B;">
     <h3 style="font-size:15px;margin-bottom:4px;color:#FBBF24;">📢 Customer Offer Notification (Free)</h3>
     <input type="text" id="custBcTitle" class="input-box" placeholder="Offer Title (e.g. 🔥 Sunday Special Offer!)">
     <input type="text" id="custBcMsg" class="input-box" placeholder="Offer Message (e.g. Flat ₹20 OFF on Momos!)">
-    <input type="text" id="custBcImg" class="input-box" placeholder="Banner Image Link (Optional - https://...)">
+    <input type="file" id="custNotifFile" accept="image/*" style="display:none;" onchange="compressGalleryBanner(event, 'custNotif')">
+    <button type="button" class="gal-pick-btn" style="border-color:#F59E0B;color:#FDE68A;" onclick="document.getElementById('custNotifFile').click()">🖼️ Choose Notification Photo from Gallery (Optional)</button>
+    <div id="custNotifPrevWrap" style="display:none;position:relative;margin-bottom:10px;">
+      <img id="custNotifPrevImg" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px;border:1px solid #F59E0B;">
+      <button type="button" onclick="clearNotifImg('custNotif')" style="position:absolute;top:6px;right:6px;background:#DC2626;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;">✕ Remove</button>
+    </div>
     <button class="btn-primary" style="background:#F59E0B;color:#000;" onclick="sendCustomerNotification()">🚀 Send to All Customers</button>
   </div>
 
-  <!-- 4. RIDER PUSH NOTIFICATION -->
+  <!-- 4. RIDER PUSH NOTIFICATION (DIRECT GALLERY UPLOAD) -->
   <div class="card" style="border-color:#3B82F6;">
     <h3 style="font-size:15px;margin-bottom:4px;color:#60A5FA;">🛵 Rider Alert / Message Notification (Free)</h3>
     <input type="text" id="riderBcTitle" class="input-box" placeholder="Rider Alert Title (e.g. ⚡ Rush Hour Alert)">
     <input type="text" id="riderBcMsg" class="input-box" placeholder="Message (e.g. All riders come online!)">
+    <input type="file" id="riderNotifFile" accept="image/*" style="display:none;" onchange="compressGalleryBanner(event, 'riderNotif')">
+    <button type="button" class="gal-pick-btn" style="border-color:#3B82F6;color:#93C5FD;" onclick="document.getElementById('riderNotifFile').click()">🖼️ Choose Rider Alert Photo from Gallery (Optional)</button>
+    <div id="riderNotifPrevWrap" style="display:none;position:relative;margin-bottom:10px;">
+      <img id="riderNotifPrevImg" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px;border:1px solid #3B82F6;">
+      <button type="button" onclick="clearNotifImg('riderNotif')" style="position:absolute;top:6px;right:6px;background:#DC2626;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;">✕ Remove</button>
+    </div>
     <button class="btn-primary" style="background:#3B82F6;color:#fff;" onclick="sendRiderNotification()">📣 Send to All Riders</button>
   </div>
 
@@ -323,7 +336,7 @@
     });
   }
 
-  // --- DAY/NIGHT SECTION TOGGLES (FAST FOOD / VEGGIES & KIRANA) ---
+  // --- DAY/NIGHT SECTION TOGGLES ---
   var sectionStates = {};
   db.collection("settings").doc("sectionStates").onSnapshot(function(snap) {
     sectionStates = snap.exists ? snap.data() : {};
@@ -340,10 +353,7 @@
   function renderSectionToggles() {
     var box = document.getElementById("sectionTogglesList");
     if (!box) return;
-    if (!storeTabsList.length) {
-      box.innerHTML = '<div style="font-size:12px;color:#888;">Loading sections...</div>';
-      return;
-    }
+    if (!storeTabsList.length) { box.innerHTML = '<div style="font-size:12px;color:#888;">Loading sections...</div>'; return; }
     box.innerHTML = storeTabsList.map(function(t) {
       var isOpen = sectionStates[t.name] !== false;
       return '<div class="chk-row">' +
@@ -353,24 +363,52 @@
     }).join("");
   }
 
-  // --- OCCASION GALLERY BANNER (ON/OFF) ---
+  // --- UNIVERSAL GALLERY BANNER COMPRESSOR (OCCASION + CUSTOMER NOTIF + RIDER NOTIF) ---
   var occBannerBase64 = "";
-  function compressOccasionImg(event) {
+  var custNotifBase64 = "";
+  var riderNotifBase64 = "";
+
+  function compressGalleryBanner(event, target) {
     var file = event.target.files[0]; if (!file) return;
     var reader = new FileReader();
     reader.onload = function(e) {
       var img = new Image();
       img.onload = function() {
-        var canvas = document.createElement("canvas"), maxW = 680, scale = img.width > maxW ? (maxW / img.width) : 1;
+        var canvas = document.createElement("canvas");
+        var maxW = (target === "occ") ? 680 : 520;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
         canvas.width = img.width * scale; canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        occBannerBase64 = canvas.toDataURL("image/jpeg", 0.72);
-        var prev = document.getElementById("occPreviewImg");
-        prev.src = occBannerBase64; prev.style.display = "block";
+        var b64 = canvas.toDataURL("image/jpeg", 0.68);
+        if (target === "occ") {
+          occBannerBase64 = b64;
+          var prev = document.getElementById("occPreviewImg");
+          prev.src = b64; prev.style.display = "block";
+        } else if (target === "custNotif") {
+          custNotifBase64 = b64;
+          document.getElementById("custNotifPrevImg").src = b64;
+          document.getElementById("custNotifPrevWrap").style.display = "block";
+        } else if (target === "riderNotif") {
+          riderNotifBase64 = b64;
+          document.getElementById("riderNotifPrevImg").src = b64;
+          document.getElementById("riderNotifPrevWrap").style.display = "block";
+        }
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function clearNotifImg(target) {
+    if (target === "custNotif") {
+      custNotifBase64 = "";
+      document.getElementById("custNotifFile").value = "";
+      document.getElementById("custNotifPrevWrap").style.display = "none";
+    } else if (target === "riderNotif") {
+      riderNotifBase64 = "";
+      document.getElementById("riderNotifFile").value = "";
+      document.getElementById("riderNotifPrevWrap").style.display = "none";
+    }
   }
 
   db.collection("settings").doc("occasion").onSnapshot(function(snap) {
@@ -393,9 +431,7 @@
     var btn = document.getElementById("saveOccBtn");
     btn.disabled = true; btn.textContent = "Saving...";
     db.collection("settings").doc("occasion").set({
-      enabled: enabled,
-      caption: caption,
-      image: occBannerBase64
+      enabled: enabled, caption: caption, image: occBannerBase64
     }).then(function() {
       btn.disabled = false; btn.textContent = "Save Occasion Banner";
       alert("Occasion Banner updated (" + (enabled ? "ON" : "OFF") + ")!");
@@ -431,27 +467,23 @@
     var ids = [];
     document.querySelectorAll(".coll-chk:checked").forEach(function(el) { ids.push(el.value); });
     db.collection("settings").doc("collection").set({
-      enabled: enabled,
-      title: title,
-      subtitle: subtitle,
-      itemIds: ids
+      enabled: enabled, title: title, subtitle: subtitle, itemIds: ids
     }).then(function() {
       alert("Special Collection Card updated (" + (enabled ? "ON" : "OFF") + ")!");
     });
   }
 
-  // --- PUSH NOTIFICATIONS ---
+  // --- PUSH NOTIFICATIONS (WITH GALLERY PHOTO) ---
   function sendCustomerNotification() {
     var title = document.getElementById("custBcTitle").value.trim();
     var msg = document.getElementById("custBcMsg").value.trim();
-    var img = document.getElementById("custBcImg").value.trim();
     if (!title || !msg) { alert("Enter Offer Title and Message!"); return; }
     db.collection("settings").doc("broadcast_customer").set({
-      id: String(Date.now()), title: title, message: msg, image: img
+      id: String(Date.now()), title: title, message: msg, image: custNotifBase64
     }).then(function() {
       document.getElementById("custBcTitle").value = "";
       document.getElementById("custBcMsg").value = "";
-      document.getElementById("custBcImg").value = "";
+      clearNotifImg("custNotif");
       alert("✅ Offer Notification sent to all Customers!");
     });
   }
@@ -461,10 +493,11 @@
     var msg = document.getElementById("riderBcMsg").value.trim();
     if (!title || !msg) { alert("Enter Rider Alert Title and Message!"); return; }
     db.collection("settings").doc("broadcast_rider").set({
-      id: String(Date.now()), title: title, message: msg
+      id: String(Date.now()), title: title, message: msg, image: riderNotifBase64
     }).then(function() {
       document.getElementById("riderBcTitle").value = "";
       document.getElementById("riderBcMsg").value = "";
+      clearNotifImg("riderNotif");
       alert("✅ Alert Notification sent to all Riders!");
     });
   }
