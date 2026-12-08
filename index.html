@@ -387,21 +387,19 @@
   function belongsToTab(m, tabName) {
     if (!tabName || tabName === "ALL") return true;
     var t = tabName.toLowerCase();
-    var st = (m.storeTab || "").toLowerCase();
     var cat = (m.category || "").toLowerCase();
-
-    if (st && st !== "all" && st === t) return true;
+    var st = (m.storeTab || "").toLowerCase();
 
     if (t.indexOf("veg") !== -1 || t.indexOf("fruit") !== -1 || t.indexOf("sabzi") !== -1) {
-      return /veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak/i.test(cat + " " + st);
+      return /veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak/i.test(cat);
     }
     if (t.indexOf("fast") !== -1 || t.indexOf("food") !== -1) {
-      return /fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted/i.test(cat + " " + st);
+      return /fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted/i.test(cat);
     }
     if (t.indexOf("groc") !== -1 || t.indexOf("kirana") !== -1 || t.indexOf("shop") !== -1) {
-      return /groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate/i.test(cat + " " + st);
+      return /groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate/i.test(cat);
     }
-    return st === t;
+    return st === t || cat === t;
   }
 
   function isSectionClosedForItem(m) {
