@@ -17,6 +17,7 @@
   .s-tab.active.yellow { background: #FACC15; color: #000; border-color: #FACC15; }
   .s-tab.active.pink { background: #F43F5E; color: #fff; border-color: #F43F5E; }
   .s-tab.active.blue { background: #3B82F6; color: #fff; border-color: #3B82F6; }
+  .closed-tag { background: #DC2626; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 6px; margin-left: 4px; }
 
   .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .brand-title { font-size: 20px; font-weight: 900; color: #2ECC71; letter-spacing: 0.3px; }
@@ -242,6 +243,7 @@
 
   function safeGet(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
   function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+  function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   var cacheTabs = safeGet("gg_cache_tabs");
   var cacheCats = safeGet("gg_cache_cats");
@@ -250,6 +252,7 @@
   var storeTabs = cacheTabs || [];
   var categories = cacheCats || [];
   var menuItems = cacheMenu || [];
+  var sectionStates = {};
   var activeTab = "ALL";
   var activeCat = "ALL";
   var cart = safeGet("gg_cart") || [];
@@ -304,6 +307,12 @@
   if (!cacheMenu) {
     document.getElementById("homeProdGrid").innerHTML = [1,2,3,4].map(function() { return '<div class="skel" style="height:185px;"></div>'; }).join("");
   }
+
+  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) {
+    sectionStates = snap.exists ? snap.data() : {};
+    renderStoreTabs();
+    renderHome();
+  });
 
   db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
     if (snap.exists && Array.isArray(snap.data().list)) {
@@ -375,11 +384,23 @@
     if (snap.exists) upiCfg = snap.data();
   });
 
+  function isSectionClosedForItem(m) {
+    if (!m) return false;
+    var tabKey = (m.storeTab && m.storeTab !== "ALL") ? m.storeTab : "";
+    if (tabKey && sectionStates[tabKey] === false) return tabKey;
+    var catKey = (m.category || "").toLowerCase();
+    for (var k in sectionStates) {
+      if (sectionStates[k] === false && k.toLowerCase() === catKey) return k;
+    }
+    return false;
+  }
+
   function renderStoreTabs() {
     var allBtn = '<div class="s-tab' + (activeTab === "ALL" ? ' active green' : '') + '" onclick="selectStoreTab(\'ALL\')">🌐 All</div>';
     document.getElementById("storeTabsRow").innerHTML = allBtn + storeTabs.map(function(t) {
       var act = (activeTab === t.name) ? (" active " + (t.theme || "green")) : "";
-      return '<div class="s-tab' + act + '" onclick="selectStoreTab(\'' + t.name.replace(/'/g, "\\'") + '\')">' + t.icon + ' ' + t.name + '</div>';
+      var closedBadge = sectionStates[t.name] === false ? '<span class="closed-tag">CLOSED</span>' : '';
+      return '<div class="s-tab' + act + '" onclick="selectStoreTab(\'' + t.name.replace(/'/g, "\\'") + '\')">' + esc(t.icon) + ' ' + esc(t.name) + closedBadge + '</div>';
     }).join("");
   }
 
@@ -396,16 +417,16 @@
   function renderCategories() {
     var html = categories.slice(0, 8).map(function(c) {
       var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
-      var visual = sample ? '<img src="' + sample.image + '">' : (c.icon || "📦");
+      var visual = sample ? '<img src="' + sample.image + '">' : esc(c.icon || "📦");
       var act = activeCat === c.name ? " active" : "";
-      return '<div class="cat-tile' + act + '" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + c.name + '</div></div>';
+      return '<div class="cat-tile' + act + '" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + esc(c.name) + '</div></div>';
     }).join("");
     document.getElementById("homeCatGrid").innerHTML = html;
 
     document.getElementById("allCatGrid").innerHTML = categories.map(function(c) {
       var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
-      var visual = sample ? '<img src="' + sample.image + '">' : (c.icon || "📦");
-      return '<div class="cat-tile" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\');switchView(\'home\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + c.name + '</div></div>';
+      var visual = sample ? '<img src="' + sample.image + '">' : esc(c.icon || "📦");
+      return '<div class="cat-tile" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\');switchView(\'home\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + esc(c.name) + '</div></div>';
     }).join("");
   }
 
@@ -428,12 +449,12 @@
     document.getElementById("collTitle").textContent = collectionCfg.title || "🔥 Most shopped near you";
     document.getElementById("collSub").textContent = collectionCfg.subtitle || "Fast delivery in Makrana";
     document.getElementById("collItemsBox").innerHTML = picks.map(function(m) {
-      var thumb = m.image ? '<img src="' + m.image + '">' : (m.emoji || "🛒");
+      var thumb = m.image ? '<img src="' + m.image + '">' : esc(m.emoji || "🛒");
       return '<div class="coll-row">' +
         '<div class="coll-thumb">' + thumb + '</div>' +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.name + '</div>' +
-          '<div style="font-size:12px;font-weight:900;color:#16A34A;">₹' + m.price + (m.mrp > m.price ? ' <span style="color:#9CA3AF;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div>' +
+          '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div>' +
+          '<div style="font-size:12px;font-weight:900;color:#16A34A;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#9CA3AF;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div>' +
         '</div>' +
         '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">ADD</button>' +
       '</div>';
@@ -442,36 +463,46 @@
   }
 
   function productCardHtml(m) {
-    var inStock = m.inStock !== false;
-    var disc = (m.mrp && m.mrp > m.price) ? Math.round(((m.mrp - m.price) / m.mrp) * 100) : 0;
-    var isWished = wishlist.indexOf(m.id) !== -1;
-    var key = m.id + "::base";
-    var inCart = cart.find(function(c) { return c.key === key; });
-    var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
+    try {
+      if (!m || !m.name) return "";
+      var closedSec = isSectionClosedForItem(m);
+      var inStock = (m.inStock !== false) && !closedSec;
+      var price = Number(m.price) || 0;
+      var mrp = Number(m.mrp) || 0;
+      var disc = (mrp > price) ? Math.round(((mrp - price) / mrp) * 100) : 0;
+      var isWished = wishlist.indexOf(m.id) !== -1;
+      var key = m.id + "::base";
+      var inCart = cart.find(function(c) { return c.key === key; });
+      var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
 
-    var btnHtml = "";
-    if (!inStock) btnHtml = '<span style="font-size:11px;color:#DC2626;font-weight:800;">Out</span>';
-    else if (hasVars) btnHtml = '<button class="add-btn" onclick="openVarModal(\'' + m.id + '\')">Select</button>';
-    else if (inCart) btnHtml = '<div class="qty-box"><button onclick="changeQty(\'' + key + '\',-1)">-</button><span>' + inCart.qty + '</span><button onclick="changeQty(\'' + key + '\',1)">+</button></div>';
-    else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">ADD</button>';
+      var btnHtml = "";
+      if (closedSec) btnHtml = '<span style="font-size:10px;color:#DC2626;font-weight:800;">Closed</span>';
+      else if (!inStock) btnHtml = '<span style="font-size:11px;color:#DC2626;font-weight:800;">Out</span>';
+      else if (hasVars) btnHtml = '<button class="add-btn" onclick="openVarModal(\'' + m.id + '\')">Select</button>';
+      else if (inCart) btnHtml = '<div class="qty-box"><button onclick="changeQty(\'' + key + '\',-1)">-</button><span>' + inCart.qty + '</span><button onclick="changeQty(\'' + key + '\',1)">+</button></div>';
+      else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">ADD</button>';
 
-    return '<div class="p-card">' +
-      (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
-      '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
-      '<div>' +
-        '<div class="p-img">' + (m.image ? '<img loading="lazy" src="' + m.image + '">' : (m.emoji || "🛒")) + '</div>' +
-        '<div class="p-name">' + m.name + '</div>' +
-        '<div class="p-var">' + (hasVars ? m.variants.length + ' options' : (m.desc || m.category || '')) + '</div>' +
-      '</div>' +
-      '<div class="p-bot"><div><span class="p-price">₹' + m.price + '</span>' + (m.mrp > m.price ? '<span class="p-mrp">₹' + m.mrp + '</span>' : '') + '</div>' + btnHtml + '</div>' +
-    '</div>';
+      return '<div class="p-card" style="' + (closedSec ? 'opacity:0.7;' : '') + '">' +
+        (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
+        '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
+        '<div>' +
+          '<div class="p-img">' + (m.image ? '<img loading="lazy" src="' + m.image + '">' : esc(m.emoji || "🛒")) + '</div>' +
+          '<div class="p-name">' + esc(m.name) + '</div>' +
+          '<div class="p-var">' + (hasVars ? m.variants.length + ' options' : esc(m.desc || m.category || '')) + '</div>' +
+        '</div>' +
+        '<div class="p-bot"><div><span class="p-price">₹' + price + '</span>' + (mrp > price ? '<span class="p-mrp">₹' + mrp + '</span>' : '') + '</div>' + btnHtml + '</div>' +
+      '</div>';
+    } catch (err) {
+      return "";
+    }
   }
 
   function renderHome() {
     var q = (document.getElementById("searchInp").value || "").toLowerCase().trim();
     var filtered = menuItems.filter(function(m) {
+      if (!m || !m.name) return false;
       if (q) return (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.category || "").toLowerCase().indexOf(q) !== -1;
-      if (activeCat !== "ALL") return m.category === activeCat;
+      if (activeCat !== "ALL") return (m.category || "").toLowerCase() === activeCat.toLowerCase();
       if (activeTab && activeTab !== "ALL") {
         if (m.storeTab && m.storeTab !== "ALL") return m.storeTab.toLowerCase() === activeTab.toLowerCase();
         return false;
@@ -502,7 +533,7 @@
       var existingBucket = cart[0].bucket || "General";
       if (existingBucket !== itemObj.bucket) {
         pendingCartItem = itemObj;
-        document.getElementById("lockModalMsg").innerHTML = 'Your basket currently has items from <b>' + existingBucket + '</b>. You can only order from one category/store at a time (Grocery, Sabzi, or Fast Food). Replace basket with <b>' + itemObj.name + '</b>?';
+        document.getElementById("lockModalMsg").innerHTML = 'Your basket currently has items from <b>' + esc(existingBucket) + '</b>. You can only order from one category/store at a time (Grocery, Sabzi, or Fast Food). Replace basket with <b>' + esc(itemObj.name) + '</b>?';
         document.getElementById("lockModal").style.display = "flex";
         return;
       }
@@ -524,17 +555,21 @@
 
   function handleAddClick(id) {
     var m = menuItems.find(function(x) { return x.id === id; }); if (!m) return;
+    var closedSec = isSectionClosedForItem(m);
+    if (closedSec) { alert("⏰ " + closedSec + " is currently closed!"); return; }
     if (Array.isArray(m.variants) && m.variants.length > 0) { openVarModal(id); return; }
-    attemptAddToCart({ key: m.id + "::base", name: m.name, price: m.price, bucket: getItemBucket(m) });
+    attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
   }
 
   function openVarModal(id) {
     var m = menuItems.find(function(x) { return x.id === id; }); if (!m) return;
+    var closedSec = isSectionClosedForItem(m);
+    if (closedSec) { alert("⏰ " + closedSec + " is currently closed!"); return; }
     document.getElementById("varItemName").textContent = m.name;
     document.getElementById("varOptionsList").innerHTML = (m.variants || []).map(function(v, idx) {
       var ok = v.inStock !== false;
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:8px;">' +
-        '<div><b>' + v.label + '</b><div style="font-size:13px;color:#16A34A;font-weight:800;">₹' + v.price + '</div></div>' +
+        '<div><b>' + esc(v.label) + '</b><div style="font-size:13px;color:#16A34A;font-weight:800;">₹' + (Number(v.price)||0) + '</div></div>' +
         (ok ? '<button class="add-btn" onclick="addVariantToCart(\'' + m.id + '\',' + idx + ')">ADD</button>' : '<span style="color:#DC2626;font-size:12px;font-weight:800;">Out</span>') +
       '</div>';
     }).join("");
@@ -546,7 +581,7 @@
     var v = m && m.variants ? m.variants[idx] : null;
     if (!m || !v) return;
     document.getElementById("varModal").style.display = "none";
-    attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", price: v.price, bucket: getItemBucket(m) });
+    attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", price: Number(v.price) || 0, bucket: getItemBucket(m) });
   }
 
   function changeQty(key, delta) {
@@ -592,7 +627,7 @@
   function renderCartModal() {
     document.getElementById("cartItemsList").innerHTML = cart.map(function(c) {
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;">' +
-        '<div style="flex:1;padding-right:8px;"><div style="font-size:13px;font-weight:800;">' + c.name + '</div><div style="font-size:12px;color:#6B7280;">₹' + c.price + ' each</div></div>' +
+        '<div style="flex:1;padding-right:8px;"><div style="font-size:13px;font-weight:800;">' + esc(c.name) + '</div><div style="font-size:12px;color:#6B7280;">₹' + c.price + ' each</div></div>' +
         '<div class="qty-box"><button onclick="changeQty(\'' + c.key + '\',-1)">-</button><span>' + c.qty + '</span><button onclick="changeQty(\'' + c.key + '\',1)">+</button></div>' +
       '</div>';
     }).join("");
@@ -672,9 +707,9 @@
       document.getElementById("myOrdersList").innerHTML = list.length ? list.map(function(o) {
         var itTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(", ");
         return '<div class="ord-card">' +
-          '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;">' + (o.status || "Placed") + '</span></div>' +
-          '<div style="font-size:12px;color:#4B5563;margin-bottom:6px;">' + itTxt + '</div>' +
-          '<div style="font-size:14px;font-weight:900;color:#16A34A;">Total: ₹' + o.total + ' (' + (o.paymentMethod || "COD") + ')</div>' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span></div>' +
+          '<div style="font-size:12px;color:#4B5563;margin-bottom:6px;">' + esc(itTxt) + '</div>' +
+          '<div style="font-size:14px;font-weight:900;color:#16A34A;">Total: ₹' + o.total + ' (' + esc(o.paymentMethod || "COD") + ')</div>' +
         '</div>';
       }).join("") : '<p style="text-align:center;color:#6B7280;padding:30px;">No orders yet.</p>';
     });
