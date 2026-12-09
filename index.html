@@ -114,7 +114,6 @@
   .min-ord-banner.ok { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
   .ord-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; margin: 10px 12px; }
 
-  /* BRANDED IN-APP POPUP (REPLACES BROWSER ALERT URL) */
   .gg-popup-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
   .gg-popup-card { background: #fff; width: 100%; max-width: 340px; border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.25); animation: popIn 0.18s ease-out; }
   @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -326,7 +325,6 @@
   </div>
 </div>
 
-<!-- BRANDED IN-APP POPUP MODAL (NO URL SHOWN) -->
 <div id="ggPopupBg" class="gg-popup-bg" onclick="if(event.target===this)closeGgPopup()">
   <div class="gg-popup-card">
     <div style="font-size:13px;font-weight:900;color:#16A34A;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
@@ -376,6 +374,7 @@
   var savedAddresses = safeGet("gg_saved_addrs") || [];
   var selectedAddrType = "House";
   var usedCouponsLocal = safeGet("gg_used_coupons") || [];
+  var hiddenOrdersLocal = safeGet("gg_hidden_orders") || [];
   var userOrderHistory = [];
 
   var storeCfg = { isOpen: true, deliveryCharge: 30, minOrder: 99, singleCatLock: true };
@@ -1059,21 +1058,74 @@
     document.getElementById("wishProdGrid").innerHTML = list.length ? list.map(productCardHtml).join("") : '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:30px;">No saved items yet.</p>';
   }
 
+  function hideMyOrder(oid) {
+    if (hiddenOrdersLocal.indexOf(oid) === -1) {
+      hiddenOrdersLocal.push(oid);
+      safeSet("gg_hidden_orders", hiddenOrdersLocal);
+    }
+    loadMyOrders();
+  }
+
+  function reorderItems(oid) {
+    var ord = userOrderHistory.find(function(x) { return x.id === oid; });
+    if (!ord || !Array.isArray(ord.items) || !ord.items.length) return;
+    if (!storeCfg.isOpen) { showGgPopup("🛑", "Store Closed", "Sorry! Store is currently closed."); return; }
+
+    var addedCount = 0;
+    ord.items.forEach(function(it) {
+      var baseId = (it.key || "").split("::")[0];
+      var m = menuItems.find(function(x) { return x.id === baseId || x.name === it.name; });
+      var unitPrice = m ? (Number(m.price) || Number(it.price) || 0) : (Number(it.price) || 0);
+      var bucket = m ? getItemBucket(m) : "General";
+
+      if (storeCfg.singleCatLock && cart.length > 0 && cart[0].bucket !== bucket) {
+        return;
+      }
+      var itemKey = it.key || (baseId + "::base");
+      var ex = cart.find(function(c) { return c.key === itemKey; });
+      if (ex) ex.qty += (Number(it.qty) || 1);
+      else cart.push({ key: itemKey, name: it.name, price: unitPrice, qty: Number(it.qty) || 1, bucket: bucket });
+      addedCount++;
+    });
+
+    if (addedCount > 0) {
+      saveCart();
+      openCartModal();
+    } else {
+      showGgPopup("🛍️", "Different Category", "Please clear your current basket first to reorder items from a different category.");
+    }
+  }
+
   function loadMyOrders() {
     if (!prof || !prof.phone) {
       document.getElementById("myOrdersList").innerHTML = '<p style="text-align:center;color:#6B7280;padding:30px;">Set your mobile number in Address to view orders.</p>';
       return;
     }
     db.collection("orders").where("phone", "==", prof.phone).onSnapshot(function(snap) {
-      var list = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-      userOrderHistory = list;
+      var rawList = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+      userOrderHistory = rawList;
+
+      var list = rawList.filter(function(o) {
+        if (hiddenOrdersLocal.indexOf(o.id) !== -1) return false;
+        if (o.deleted === true) return false;
+        var amt = (o.total !== undefined && o.total !== null) ? o.total : o.grandTotal;
+        return amt !== undefined && amt !== null && !isNaN(Number(amt));
+      });
+
       list.sort(function(a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
       document.getElementById("myOrdersList").innerHTML = list.length ? list.map(function(o) {
         var itTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(", ");
+        var showAmt = (o.total !== undefined && o.total !== null) ? o.total : o.grandTotal;
         return '<div class="ord-card">' +
-          '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span></div>' +
-          '<div style="font-size:12px;color:#4B5563;margin-bottom:6px;">' + esc(itTxt) + '</div>' +
-          '<div style="font-size:14px;font-weight:900;color:#16A34A;">Total: ₹' + o.total + ' (' + esc(o.paymentMethod || "COD") + ')</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span></div>' +
+          '<div style="font-size:12px;color:#4B5563;margin-bottom:8px;">' + esc(itTxt) + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F3F4F6;padding-top:8px;">' +
+            '<div style="font-size:14px;font-weight:900;color:#16A34A;">Total: ₹' + showAmt + ' (' + esc(o.paymentMethod || "COD") + ')</div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button onclick="hideMyOrder(\'' + o.id + '\')" style="background:#FEE2E2;color:#DC2626;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">Remove</button>' +
+              '<button onclick="reorderItems(\'' + o.id + '\')" style="background:#16A34A;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">🔄 Reorder</button>' +
+            '</div>' +
+          '</div>' +
         '</div>';
       }).join("") : '<p style="text-align:center;color:#6B7280;padding:30px;">No orders yet.</p>';
     });
