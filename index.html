@@ -85,7 +85,6 @@
   .pd-trust-box { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #374151; }
   .pd-bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 260; }
 
-  /* BLINKIT-STYLE STRUCTURED ADDRESS SHEET */
   .addr-type-row { display: flex; gap: 8px; background: #F3F4F6; padding: 4px; border-radius: 24px; margin-bottom: 14px; }
   .atype-pill { flex: 1; text-align: center; padding: 8px 6px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #4B5563; cursor: pointer; transition: 0.15s; }
   .atype-pill.active { background: #111827; color: #fff; }
@@ -114,6 +113,11 @@
   .min-ord-banner.warn { background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; }
   .min-ord-banner.ok { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
   .ord-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; margin: 10px 12px; }
+
+  /* BRANDED IN-APP POPUP (REPLACES BROWSER ALERT URL) */
+  .gg-popup-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .gg-popup-card { background: #fff; width: 100%; max-width: 340px; border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.25); animation: popIn 0.18s ease-out; }
+  @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
 </head>
 <body>
@@ -292,7 +296,6 @@
   </div>
 </div>
 
-<!-- BLINKIT-STYLE LOCATION & RECEIVER DETAILS MODAL -->
 <div id="addrModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -323,11 +326,35 @@
   </div>
 </div>
 
+<!-- BRANDED IN-APP POPUP MODAL (NO URL SHOWN) -->
+<div id="ggPopupBg" class="gg-popup-bg" onclick="if(event.target===this)closeGgPopup()">
+  <div class="gg-popup-card">
+    <div style="font-size:13px;font-weight:900;color:#16A34A;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
+    <div id="ggPopupIcon" style="font-size:38px;margin-bottom:8px;">🎉</div>
+    <h3 id="ggPopupTitle" style="font-size:18px;font-weight:900;color:#111827;margin-bottom:6px;">Order Placed!</h3>
+    <p id="ggPopupMsg" style="font-size:14px;color:#374151;line-height:1.45;margin-bottom:18px;"></p>
+    <button onclick="closeGgPopup()" style="width:100%;background:#16A34A;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">OK</button>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
+
+  var popupCallback = null;
+  function showGgPopup(icon, title, msg, cb) {
+    document.getElementById("ggPopupIcon").textContent = icon || "⚡";
+    document.getElementById("ggPopupTitle").textContent = title || "GO-GROC";
+    document.getElementById("ggPopupMsg").innerHTML = msg || "";
+    popupCallback = cb || null;
+    document.getElementById("ggPopupBg").style.display = "flex";
+  }
+  function closeGgPopup() {
+    document.getElementById("ggPopupBg").style.display = "none";
+    if (popupCallback) { var fn = popupCallback; popupCallback = null; fn(); }
+  }
 
   function safeGet(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
   function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
@@ -369,7 +396,7 @@
   }
 
   function fillCurrentGps() {
-    if (!navigator.geolocation) { alert("GPS not supported on this browser."); return; }
+    if (!navigator.geolocation) { showGgPopup("📡", "GPS Unavailable", "GPS is not supported on this device."); return; }
     var btn = document.querySelector(".gps-btn");
     btn.textContent = "⏳ Getting GPS coordinates...";
     navigator.geolocation.getCurrentPosition(function(pos) {
@@ -381,7 +408,7 @@
       btn.textContent = "✅ GPS Location Attached";
     }, function() {
       btn.textContent = "📡 Detect Current Area via GPS";
-      alert("Please turn on Location/GPS in phone settings.");
+      showGgPopup("📍", "Location Off", "Please turn on Location/GPS in your phone settings.");
     });
   }
 
@@ -444,7 +471,7 @@
     var instr = document.getElementById("addrInstr").value.trim();
 
     if (!house || !area || !name || phone.length < 10) {
-      alert("Please fill House/Flat No., Area/Locality, Receiver Name & 10-digit Mobile Number!");
+      showGgPopup("📍", "Incomplete Details", "Please fill House/Flat No., Area/Locality, Receiver Name & 10-digit Mobile Number!");
       return;
     }
     var parts = [house];
@@ -723,9 +750,9 @@
   function shareCurrentProduct() {
     var m = menuItems.find(function(x) { return x.id === pdProductId; });
     if (!m) return;
-    var txt = "Order " + m.name + " (₹" + m.price + ") on GO-GROC Makrana: https://amaanalikhan1983-coder.github.io/GO-GROC/";
+    var txt = "Order " + m.name + " (₹" + m.price + ") on GO-GROC Makrana!";
     if (navigator.share) navigator.share({ title: m.name, text: txt }).catch(function(){});
-    else alert(txt);
+    else showGgPopup("📤", m.name, txt);
   }
 
   function renderProductDetail() {
@@ -854,7 +881,7 @@
   function handleAddClick(id) {
     var m = menuItems.find(function(x) { return x.id === id; }); if (!m) return;
     var closedSec = isSectionClosedForItem(m);
-    if (closedSec) { alert("⏰ " + closedSec + " is currently closed!"); return; }
+    if (closedSec) { showGgPopup("⏰", "Section Closed", "<b>" + esc(closedSec) + "</b> is currently closed!"); return; }
     if (Array.isArray(m.variants) && m.variants.length > 0) { openProductDetail(id); return; }
     attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
   }
@@ -887,7 +914,6 @@
 
   function openCartModal() { renderCartModal(); document.getElementById("cartModal").style.display = "flex"; }
 
-  // STRICT 1-TIME COUPON CHECKER (CHECKS PHONE ORDER HISTORY + LOCAL STORAGE)
   function isCouponAlreadyUsed(code) {
     if (usedCouponsLocal.indexOf(code) !== -1) return true;
     return userOrderHistory.some(function(o) {
@@ -954,11 +980,11 @@
   }
 
   function placeOrder() {
-    if (!storeCfg.isOpen) { alert("Sorry! Store is currently closed."); return; }
+    if (!storeCfg.isOpen) { showGgPopup("🛑", "Store Closed", "Sorry! Store is currently closed."); return; }
     var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
     var minReq = storeCfg.minOrder || 99;
     if (sub < minReq) {
-      alert("⚠️ Minimum order value is ₹" + minReq + ". Please add ₹" + (minReq - sub) + " more items!");
+      showGgPopup("⚠️", "Minimum Order ₹" + minReq, "Please add <b>₹" + (minReq - sub) + "</b> more items to place your order!");
       return;
     }
     var addrTxt = prof ? (prof.address || prof.addr || "") : "";
@@ -968,7 +994,7 @@
     if (appliedCoupon && sub >= (appliedCoupon.min || 99)) {
       var isOneTime = (appliedCoupon.oneTime === true) || /welcome|first|new/i.test(appliedCoupon.code);
       if (isOneTime && isCouponAlreadyUsed(appliedCoupon.code)) {
-        alert("⚠️ Coupon " + appliedCoupon.code + " has already been used on this number!");
+        showGgPopup("⚠️", "Coupon Already Used", "Coupon <b>" + esc(appliedCoupon.code) + "</b> has already been used on this number!");
         appliedCoupon = null;
         renderCartModal();
         return;
@@ -1006,16 +1032,18 @@
         var upiUrl = "upi://pay?pa=" + encodeURIComponent(upiCfg.upiId) + "&pn=" + encodeURIComponent(upiCfg.upiName || "GO-GROC") + "&am=" + grand + "&cu=INR";
         window.location.href = upiUrl;
       }
+      var shortId = docRef.id.slice(0,6).toUpperCase();
       cart = []; appliedCoupon = null;
       document.getElementById("couponInp").value = "";
       document.getElementById("couponStatus").textContent = "";
       saveCart();
       btn.disabled = false; btn.textContent = "Place Order Now";
-      alert("🎉 Order Placed! ID: #" + docRef.id.slice(0,6).toUpperCase());
-      switchView("orders");
+      showGgPopup("🎉", "Order Placed!", "Your order <b>#" + shortId + "</b> has been confirmed and will be delivered soon in Makrana.", function() {
+        switchView("orders");
+      });
     }).catch(function(e) {
       btn.disabled = false; btn.textContent = "Place Order Now";
-      alert("Error: " + e.message);
+      showGgPopup("❌", "Order Failed", esc(e.message));
     });
   }
 
