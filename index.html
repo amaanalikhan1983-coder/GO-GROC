@@ -85,6 +85,13 @@
   .pd-trust-box { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #374151; }
   .pd-bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 260; }
 
+  /* BLINKIT-STYLE STRUCTURED ADDRESS SHEET */
+  .addr-type-row { display: flex; gap: 8px; background: #F3F4F6; padding: 4px; border-radius: 24px; margin-bottom: 14px; }
+  .atype-pill { flex: 1; text-align: center; padding: 8px 6px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #4B5563; cursor: pointer; transition: 0.15s; }
+  .atype-pill.active { background: #111827; color: #fff; }
+  .saved-addr-chip { display: flex; justify-content: space-between; align-items: center; background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; }
+  .gps-btn { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 10px; }
+
   .skel { background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 10px; }
   @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
@@ -98,8 +105,9 @@
   .view-sec { display: none; }
   .view-sec.active { display: block; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
-  .modal-sheet { background: #fff; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px; max-height: 88vh; overflow-y: auto; }
-  .inp { width: 100%; border: 1px solid #D1D5DB; border-radius: 10px; padding: 11px; font-size: 14px; margin-bottom: 10px; outline: none; }
+  .modal-sheet { background: #fff; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+  .inp { width: 100%; border: 1px solid #D1D5DB; border-radius: 10px; padding: 11px; font-size: 14px; margin-bottom: 10px; outline: none; background: #F9FAFB; }
+  .inp:focus { border-color: #16A34A; background: #fff; }
   .btn-main { width: 100%; background: #16A34A; color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; transition: 0.15s; }
   .btn-main.locked { background: #9CA3AF; color: #fff; }
   .min-ord-banner { padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; margin-bottom: 12px; text-align: center; }
@@ -254,12 +262,11 @@
       <button onclick="document.getElementById('cartModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
     </div>
 
-    <!-- LIVE MINIMUM ORDER STATUS BANNER -->
     <div id="minOrdBanner" class="min-ord-banner warn"></div>
 
     <div id="cartItemsList" style="margin-bottom:12px;"></div>
 
-    <div style="display:flex;gap:6px;margin-bottom:12px;">
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
       <input type="text" id="couponInp" class="inp" placeholder="Coupon Code" style="margin-bottom:0;text-transform:uppercase;">
       <button onclick="applyCoupon()" style="background:#111827;color:#fff;border:none;padding:0 16px;border-radius:10px;font-weight:800;">Apply</button>
     </div>
@@ -285,15 +292,33 @@
   </div>
 </div>
 
+<!-- BLINKIT-STYLE LOCATION & RECEIVER DETAILS MODAL -->
 <div id="addrModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <b style="font-size:16px;">📍 Delivery Details (Makrana)</b>
+      <b style="font-size:17px;">📍 Location Details</b>
       <button onclick="document.getElementById('addrModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
     </div>
-    <input type="text" id="profName" class="inp" placeholder="Your Full Name *">
-    <input type="tel" id="profPhone" class="inp" maxlength="10" placeholder="10-Digit Mobile Number *">
-    <textarea id="profAddr" class="inp" rows="3" placeholder="Complete Address in Makrana (Colony, Landmark, Ward) *"></textarea>
+
+    <div id="savedAddrsBox" style="margin-bottom:10px;"></div>
+
+    <div class="addr-type-row">
+      <div id="atypeHouse" class="atype-pill active" onclick="setAddrType('House')">🏠 House</div>
+      <div id="atypeOffice" class="atype-pill" onclick="setAddrType('Office')">🏢 Office</div>
+      <div id="atypeOther" class="atype-pill" onclick="setAddrType('Other')">📍 Other</div>
+    </div>
+
+    <input type="text" id="addrHouse" class="inp" placeholder="House / Flat / Plot Number *">
+    <input type="text" id="addrFloor" class="inp" placeholder="Floor Number (Optional)">
+    <input type="text" id="addrStreet" class="inp" placeholder="Colony / Street / Landmark (Recommended) *">
+    <input type="text" id="addrArea" class="inp" value="Makrana, Rajasthan" placeholder="Area / Locality (e.g. Aadarsh Nagar, Makrana) *">
+    <button type="button" class="gps-btn" onclick="fillCurrentGps()">📡 Detect Current Area via GPS</button>
+
+    <div style="font-size:13px;font-weight:900;margin:8px 0;color:#111827;">Receiver Details</div>
+    <input type="text" id="profName" class="inp" placeholder="Receiver's Full Name *">
+    <input type="tel" id="profPhone" class="inp" maxlength="10" placeholder="Receiver's 10-Digit Mobile Number *">
+    <input type="text" id="addrInstr" class="inp" placeholder="Directions / Door Instructions (Optional)">
+
     <button class="btn-main" onclick="saveProfile()">Save Address</button>
   </div>
 </div>
@@ -321,6 +346,10 @@
   var cart = safeGet("gg_cart") || [];
   var wishlist = safeGet("gg_wish") || [];
   var prof = safeGet("gg_prof");
+  var savedAddresses = safeGet("gg_saved_addrs") || [];
+  var selectedAddrType = "House";
+  var usedCouponsLocal = safeGet("gg_used_coupons") || [];
+  var userOrderHistory = [];
 
   var storeCfg = { isOpen: true, deliveryCharge: 30, minOrder: 99, singleCatLock: true };
   var occasionCfg = { enabled: false, image: "", caption: "" };
@@ -332,17 +361,72 @@
   var pdProductId = null;
   var pdSelectedVarIdx = 0;
 
+  function setAddrType(t) {
+    selectedAddrType = t;
+    ["House", "Office", "Other"].forEach(function(x) {
+      document.getElementById("atype" + x).className = (x === t) ? "atype-pill active" : "atype-pill";
+    });
+  }
+
+  function fillCurrentGps() {
+    if (!navigator.geolocation) { alert("GPS not supported on this browser."); return; }
+    var btn = document.querySelector(".gps-btn");
+    btn.textContent = "⏳ Getting GPS coordinates...";
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var lat = pos.coords.latitude.toFixed(5), lng = pos.coords.longitude.toFixed(5);
+      var cur = document.getElementById("addrArea").value.trim();
+      if (cur.indexOf("GPS:") === -1) {
+        document.getElementById("addrArea").value = (cur || "Makrana") + " (GPS: " + lat + ", " + lng + ")";
+      }
+      btn.textContent = "✅ GPS Location Attached";
+    }, function() {
+      btn.textContent = "📡 Detect Current Area via GPS";
+      alert("Please turn on Location/GPS in phone settings.");
+    });
+  }
+
+  function renderSavedAddresses() {
+    var box = document.getElementById("savedAddrsBox");
+    if (!savedAddresses.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#6B7280;margin-bottom:5px;">SAVED ADDRESSES (TAP TO SELECT)</div>' +
+      savedAddresses.map(function(a, idx) {
+        var icon = a.type === "Office" ? "🏢" : (a.type === "Other" ? "📍" : "🏠");
+        return '<div class="saved-addr-chip" onclick="pickSavedAddr(' + idx + ')">' +
+          '<div style="flex:1;min-width:0;padding-right:8px;">' +
+            '<div style="font-size:12px;font-weight:900;color:#14532D;">' + icon + ' ' + esc(a.type) + ' • ' + esc(a.name) + '</div>' +
+            '<div style="font-size:11px;color:#166534;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(a.fullAddress) + '</div>' +
+          '</div>' +
+          '<span style="font-size:11px;font-weight:800;color:#16A34A;">Select ✓</span>' +
+        '</div>';
+      }).join("");
+  }
+
+  function pickSavedAddr(idx) {
+    var a = savedAddresses[idx]; if (!a) return;
+    prof = { name: a.name, phone: a.phone, address: a.fullAddress, type: a.type, house: a.house, floor: a.floor, street: a.street, area: a.area, instr: a.instr };
+    safeSet("gg_prof", prof);
+    syncProf();
+    document.getElementById("addrModal").style.display = "none";
+    loadMyOrders();
+  }
+
   function syncProf() {
     if (prof) {
-      var addrTxt = prof.address || prof.addr || (Array.isArray(prof.addresses) && prof.addresses[0] ? prof.addresses[0].text : "");
+      var addrTxt = prof.address || prof.addr || "";
+      var tag = prof.type ? ("[" + prof.type + "] ") : "";
       if (prof.name && addrTxt) {
-        document.getElementById("addrDisplay").textContent = "📍 " + prof.name + " • " + addrTxt;
+        document.getElementById("addrDisplay").textContent = "📍 " + tag + prof.name + " • " + addrTxt;
       } else if (prof.name) {
         document.getElementById("addrDisplay").textContent = "📍 " + prof.name + " • Tap to add address";
       }
       document.getElementById("profName").value = prof.name || "";
       document.getElementById("profPhone").value = prof.phone || "";
-      document.getElementById("profAddr").value = addrTxt || "";
+      document.getElementById("addrHouse").value = prof.house || "";
+      document.getElementById("addrFloor").value = prof.floor || "";
+      document.getElementById("addrStreet").value = prof.street || "";
+      document.getElementById("addrArea").value = prof.area || addrTxt || "Makrana, Rajasthan";
+      document.getElementById("addrInstr").value = prof.instr || "";
+      if (prof.type) setAddrType(prof.type);
       if (prof.phone && window.GoGrocNative && window.GoGrocNative.savePhone) {
         window.GoGrocNative.savePhone(prof.phone);
       }
@@ -351,17 +435,43 @@
   syncProf();
 
   function saveProfile() {
+    var house = document.getElementById("addrHouse").value.trim();
+    var floor = document.getElementById("addrFloor").value.trim();
+    var street = document.getElementById("addrStreet").value.trim();
+    var area = document.getElementById("addrArea").value.trim();
     var name = document.getElementById("profName").value.trim();
     var phone = document.getElementById("profPhone").value.replace(/\D/g, "");
-    var address = document.getElementById("profAddr").value.trim();
-    if (!name || phone.length < 10 || !address) { alert("Please fill Name, 10-digit Phone & Address!"); return; }
-    prof = { name: name, phone: phone.slice(-10), address: address };
+    var instr = document.getElementById("addrInstr").value.trim();
+
+    if (!house || !area || !name || phone.length < 10) {
+      alert("Please fill House/Flat No., Area/Locality, Receiver Name & 10-digit Mobile Number!");
+      return;
+    }
+    var parts = [house];
+    if (floor) parts.push("Floor " + floor);
+    if (street) parts.push(street);
+    parts.push(area);
+    if (instr) parts.push("(" + instr + ")");
+    var fullAddr = parts.join(", ");
+    var cleanPhone = phone.slice(-10);
+
+    prof = { name: name, phone: cleanPhone, address: fullAddr, type: selectedAddrType, house: house, floor: floor, street: street, area: area, instr: instr };
     safeSet("gg_prof", prof);
+
+    savedAddresses = savedAddresses.filter(function(x) { return x.fullAddress !== fullAddr; });
+    savedAddresses.unshift({ type: selectedAddrType, name: name, phone: cleanPhone, fullAddress: fullAddr, house: house, floor: floor, street: street, area: area, instr: instr });
+    if (savedAddresses.length > 4) savedAddresses = savedAddresses.slice(0, 4);
+    safeSet("gg_saved_addrs", savedAddresses);
+
     syncProf();
     document.getElementById("addrModal").style.display = "none";
     loadMyOrders();
   }
-  function openAddrModal() { document.getElementById("addrModal").style.display = "flex"; }
+
+  function openAddrModal() {
+    renderSavedAddresses();
+    document.getElementById("addrModal").style.display = "flex";
+  }
 
   if (!cacheTabs) {
     document.getElementById("storeTabsRow").innerHTML = '<div class="skel" style="height:34px;flex:1;"></div><div class="skel" style="height:34px;flex:1;"></div><div class="skel" style="height:34px;flex:1;"></div>';
@@ -777,12 +887,30 @@
 
   function openCartModal() { renderCartModal(); document.getElementById("cartModal").style.display = "flex"; }
 
+  // STRICT 1-TIME COUPON CHECKER (CHECKS PHONE ORDER HISTORY + LOCAL STORAGE)
+  function isCouponAlreadyUsed(code) {
+    if (usedCouponsLocal.indexOf(code) !== -1) return true;
+    return userOrderHistory.some(function(o) {
+      return (o.status || "") !== "Cancelled" && (o.couponCode || "").toUpperCase() === code;
+    });
+  }
+
   function applyCoupon() {
     var code = document.getElementById("couponInp").value.trim().toUpperCase();
     var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
     var cp = coupons.find(function(c) { return c.code === code; });
     var st = document.getElementById("couponStatus");
     if (!cp) { st.style.color = "#DC2626"; st.textContent = "Invalid coupon code!"; appliedCoupon = null; renderCartModal(); return; }
+
+    var isOneTime = (cp.oneTime === true) || /welcome|first|new/i.test(cp.code);
+    if (isOneTime && isCouponAlreadyUsed(cp.code)) {
+      st.style.color = "#DC2626";
+      st.textContent = "⚠️ Coupon " + cp.code + " is valid only 1 time per user (Already used)!";
+      appliedCoupon = null;
+      renderCartModal();
+      return;
+    }
+
     if (sub < (cp.min || 99)) { st.style.color = "#DC2626"; st.textContent = "Minimum order ₹" + (cp.min || 99) + " required!"; appliedCoupon = null; renderCartModal(); return; }
     appliedCoupon = cp;
     st.style.color = "#16A34A";
@@ -803,7 +931,6 @@
     var minReq = storeCfg.minOrder || 99;
     var diff = minReq - sub;
 
-    // LIVE MINIMUM ORDER BANNER + BUTTON LOCK
     var banner = document.getElementById("minOrdBanner");
     var btn = document.getElementById("placeOrdBtn");
     if (diff > 0) {
@@ -836,7 +963,20 @@
     }
     var addrTxt = prof ? (prof.address || prof.addr || "") : "";
     if (!prof || !prof.phone || !addrTxt) { openAddrModal(); return; }
-    var disc = (appliedCoupon && sub >= (appliedCoupon.min || 99)) ? appliedCoupon.off : 0;
+
+    var usedCode = "";
+    if (appliedCoupon && sub >= (appliedCoupon.min || 99)) {
+      var isOneTime = (appliedCoupon.oneTime === true) || /welcome|first|new/i.test(appliedCoupon.code);
+      if (isOneTime && isCouponAlreadyUsed(appliedCoupon.code)) {
+        alert("⚠️ Coupon " + appliedCoupon.code + " has already been used on this number!");
+        appliedCoupon = null;
+        renderCartModal();
+        return;
+      }
+      usedCode = appliedCoupon.code;
+    }
+
+    var disc = usedCode ? appliedCoupon.off : 0;
     var del = storeCfg.deliveryCharge;
     var grand = Math.max(0, sub - disc + del);
     var payMode = document.querySelector('input[name="payMode"]:checked').value;
@@ -850,7 +990,7 @@
       items: cart,
       subtotal: sub,
       discount: disc,
-      couponCode: disc > 0 ? appliedCoupon.code : "",
+      couponCode: usedCode,
       deliveryCharge: del,
       total: grand,
       paymentMethod: payMode,
@@ -858,11 +998,18 @@
       status: "Placed",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(function(docRef) {
+      if (usedCode && usedCouponsLocal.indexOf(usedCode) === -1) {
+        usedCouponsLocal.push(usedCode);
+        safeSet("gg_used_coupons", usedCouponsLocal);
+      }
       if (payMode === "UPI" && upiCfg.upiId) {
         var upiUrl = "upi://pay?pa=" + encodeURIComponent(upiCfg.upiId) + "&pn=" + encodeURIComponent(upiCfg.upiName || "GO-GROC") + "&am=" + grand + "&cu=INR";
         window.location.href = upiUrl;
       }
-      cart = []; appliedCoupon = null; saveCart();
+      cart = []; appliedCoupon = null;
+      document.getElementById("couponInp").value = "";
+      document.getElementById("couponStatus").textContent = "";
+      saveCart();
       btn.disabled = false; btn.textContent = "Place Order Now";
       alert("🎉 Order Placed! ID: #" + docRef.id.slice(0,6).toUpperCase());
       switchView("orders");
@@ -891,6 +1038,7 @@
     }
     db.collection("orders").where("phone", "==", prof.phone).onSnapshot(function(snap) {
       var list = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+      userOrderHistory = list;
       list.sort(function(a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
       document.getElementById("myOrdersList").innerHTML = list.length ? list.map(function(o) {
         var itTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(", ");
@@ -902,6 +1050,8 @@
       }).join("") : '<p style="text-align:center;color:#6B7280;padding:30px;">No orders yet.</p>';
     });
   }
+
+  if (prof && prof.phone) loadMyOrders();
 
   function switchView(v) {
     ["homeView","catsView","wishView","ordersView"].forEach(function(id) { document.getElementById(id).className = "view-sec"; });
