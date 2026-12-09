@@ -17,13 +17,77 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Build Customer, Admin & Rider APKs with Notifications
+      - name: Install Python Pillow for Logo & Notification Icon
+        run: python3 -m pip install --quiet pillow
+
+      - name: Build Customer, Admin & Rider v3.0 APKs
         run: |
           mkdir -p app_src/src/main/java/com/gogroc/app
           mkdir -p app_src/src/main/res/mipmap-xxxhdpi
+          mkdir -p app_src/src/main/res/mipmap-anydpi-v26
+          mkdir -p app_src/src/main/res/drawable
+          mkdir -p app_src/src/main/res/values
+
           if [ -f "1000146820 (1).png" ]; then
-            cp "1000146820 (1).png" app_src/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            cp "1000146820 (1).png" app_src/src/main/res/mipmap-xxxhdpi/ic_launcher_raw.png
+            python3 - << 'PYEOF'
+          from PIL import Image
+          src = Image.open("app_src/src/main/res/mipmap-xxxhdpi/ic_launcher_raw.png").convert("RGBA")
+
+          # 1. Full-bleed Adaptive Foreground (fills icon circle cleanly without tiny shrink)
+          fg = src.resize((432, 432), Image.LANCZOS)
+          fg.save("app_src/src/main/res/drawable/ic_launcher_fg.png")
+
+          # 2. Legacy launcher icon
+          src.resize((192, 192), Image.LANCZOS).save("app_src/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+
+          # 3. Transparent Alpha-Only Silhouette of GO-GROC Logo for Android Status Bar / Notification Small Icon
+          small = src.resize((96, 96), Image.LANCZOS)
+          px = small.load()
+          bg_r, bg_g, bg_b, _ = px[2, 2]
+          out = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
+          opx = out.load()
+          for y in range(96):
+              for x in range(96):
+                  r, g, b, a = px[x, y]
+                  if a < 40:
+                      continue
+                  diff = abs(r - bg_r) + abs(g - bg_g) + abs(b - bg_b)
+                  if diff > 45:
+                      opx[x, y] = (255, 255, 255, 255)
+          out.save("app_src/src/main/res/drawable/ic_notif_gogroc.png")
+          PYEOF
           fi
+
+          cat << 'EOF' > app_src/src/main/res/values/colors.xml
+          <resources>
+            <color name="ic_launcher_bg">#121212</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app_src/src/main/res/values/styles.xml
+          <resources>
+            <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+              <item name="android:windowNoTitle">true</item>
+              <item name="android:windowActionBar">false</item>
+              <item name="android:statusBarColor">#121212</item>
+            </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app_src/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_bg"/>
+            <foreground android:drawable="@drawable/ic_launcher_fg"/>
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app_src/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_bg"/>
+            <foreground android:drawable="@drawable/ic_launcher_fg"/>
+          </adaptive-icon>
+          EOF
 
           cat << 'EOF' > app_src/settings.gradle
           pluginManagement {
@@ -52,8 +116,8 @@ jobs:
               applicationId "com.gogroc.app"
               minSdk 23
               targetSdk 34
-              versionCode 2
-              versionName "2.0"
+              versionCode 3
+              versionName "3.0"
             }
             flavorDimensions "role"
             productFlavors {
@@ -90,13 +154,25 @@ jobs:
           cat << 'EOF' > app_src/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
             <uses-permission android:name="android.permission.CAMERA"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
             <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
             <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
             <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
-            <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true">
-              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:configChanges="orientation|screenSize">
+            <application
+              android:label="@string/app_name"
+              android:icon="@mipmap/ic_launcher"
+              android:roundIcon="@mipmap/ic_launcher_round"
+              android:theme="@style/AppTheme"
+              android:usesCleartextTraffic="true">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:launchMode="singleTop"
+                android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
                   <category android:name="android.intent.category.LAUNCHER"/>
@@ -113,6 +189,7 @@ jobs:
           import android.content.*;
           import android.graphics.*;
           import android.os.*;
+          import android.util.Base64;
           import org.json.*;
           import java.io.*;
           import java.net.*;
@@ -129,7 +206,7 @@ jobs:
               public void run() {
                 if (!running) return;
                 new Thread(() -> checkFirestoreUpdates()).start();
-                handler.postDelayed(this, 12000);
+                handler.postDelayed(this, 10000);
               }
             };
 
@@ -158,27 +235,42 @@ jobs:
               Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 ? new Notification.Builder(this, "gogroc_alerts")
                 : new Notification.Builder(this);
-              b.setSmallIcon(R.mipmap.ic_launcher)
+              Bitmap largeLogo = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+              b.setSmallIcon(R.drawable.ic_notif_gogroc)
+               .setLargeIcon(largeLogo)
+               .setColor(Color.parseColor("#16A34A"))
                .setContentTitle(title)
                .setContentText(body)
                .setContentIntent(pi)
                .setAutoCancel(true);
               if (img != null) {
-                b.setStyle(new Notification.BigPictureStyle().bigPicture(img).setSummaryText(body));
+                b.setStyle(new Notification.BigPictureStyle().bigPicture(img).bigLargeIcon((Bitmap) null).setSummaryText(body));
+              } else {
+                b.setStyle(new Notification.BigTextStyle().bigText(body));
               }
               return b.build();
             }
 
-            private void showPop(String title, String body, String imgUrl) {
-              Bitmap bmp = null;
-              if (imgUrl != null && imgUrl.startsWith("http")) {
-                try {
-                  HttpURLConnection c = (HttpURLConnection) new URL(imgUrl).openConnection();
-                  c.setConnectTimeout(4000);
-                  bmp = BitmapFactory.decodeStream(c.getInputStream());
-                } catch (Exception ignored) {}
-              }
-              int nid = (int) (System.currentTimeMillis() % 100000);
+            private Bitmap decodeBannerImage(String imgData) {
+              if (imgData == null || imgData.isEmpty()) return null;
+              try {
+                if (imgData.startsWith("data:image")) {
+                  String pureB64 = imgData.substring(imgData.indexOf(",") + 1);
+                  byte[] bytes = Base64.decode(pureB64, Base64.DEFAULT);
+                  return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                } else if (imgData.startsWith("http")) {
+                  HttpURLConnection c = (HttpURLConnection) new URL(imgData).openConnection();
+                  c.setConnectTimeout(4500);
+                  c.setReadTimeout(4500);
+                  return BitmapFactory.decodeStream(c.getInputStream());
+                }
+              } catch (Exception ignored) {}
+              return null;
+            }
+
+            private void showPop(String title, String body, String imgData) {
+              Bitmap bmp = decodeBannerImage(imgData);
+              int nid = (int) (System.currentTimeMillis() % 100000) + 10;
               NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
               nm.notify(nid, buildNotification(title, body, bmp, nid));
             }
@@ -256,15 +348,22 @@ jobs:
           package com.gogroc.app;
           import android.Manifest;
           import android.app.Activity;
+          import android.app.AlertDialog;
           import android.content.*;
           import android.content.pm.PackageManager;
-          import android.net.Uri;
+          import android.graphics.*;
+          import android.net.*;
           import android.os.*;
+          import android.view.*;
           import android.webkit.*;
+          import android.widget.*;
           import java.util.*;
 
           public class MainActivity extends Activity {
             private ValueCallback<Uri[]> fileCallback;
+            private WebView wv;
+            private LinearLayout offlineView;
+
             public class Bridge {
               @JavascriptInterface
               public void savePhone(String phone) {
@@ -273,12 +372,52 @@ jobs:
                 if (clean.length() > 10) clean = clean.substring(clean.length() - 10);
                 getSharedPreferences("gg_prefs", MODE_PRIVATE).edit().putString("user_phone", clean).apply();
               }
+              @JavascriptInterface
+              public void saveRiderAuth(String name, String phone) {
+                if (phone == null) return;
+                getSharedPreferences("gg_prefs", MODE_PRIVATE).edit()
+                  .putString("rider_name", name != null ? name : "")
+                  .putString("rider_phone", phone)
+                  .apply();
+              }
+              @JavascriptInterface
+              public String getRiderAuth() {
+                SharedPreferences sp = getSharedPreferences("gg_prefs", MODE_PRIVATE);
+                String n = sp.getString("rider_name", "");
+                String p = sp.getString("rider_phone", "");
+                return n + "|" + p;
+              }
+              @JavascriptInterface
+              public void clearRiderAuth() {
+                getSharedPreferences("gg_prefs", MODE_PRIVATE).edit().remove("rider_name").remove("rider_phone").apply();
+              }
             }
+
+            private boolean isNetworkAvailable() {
+              ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+              if (cm == null) return false;
+              NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+              return activeNetwork != null && activeNetwork.isConnected();
+            }
+
+            private void showOfflineScreen(boolean show) {
+              runOnUiThread(() -> {
+                if (show) {
+                  wv.setVisibility(View.GONE);
+                  offlineView.setVisibility(View.VISIBLE);
+                } else {
+                  offlineView.setVisibility(View.GONE);
+                  wv.setVisibility(View.VISIBLE);
+                }
+              });
+            }
+
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               List<String> perms = new ArrayList<>();
               if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) perms.add(Manifest.permission.CAMERA);
+              if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
               if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) perms.add(Manifest.permission.POST_NOTIFICATIONS);
               if (!perms.isEmpty()) requestPermissions(perms.toArray(new String[0]), 101);
 
@@ -286,28 +425,104 @@ jobs:
               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(svc);
               else startService(svc);
 
-              WebView wv = new WebView(this);
-              setContentView(wv);
+              FrameLayout root = new FrameLayout(this);
+              root.setBackgroundColor(Color.parseColor("#121212"));
+
+              wv = new WebView(this);
+              root.addView(wv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+              // Clean Branded Offline Screen (Hides URL & net::ERR_NAME_NOT_RESOLVED)
+              offlineView = new LinearLayout(this);
+              offlineView.setOrientation(LinearLayout.VERTICAL);
+              offlineView.setGravity(Gravity.CENTER);
+              offlineView.setBackgroundColor(Color.parseColor("#121212"));
+              offlineView.setPadding(48, 48, 48, 48);
+              offlineView.setVisibility(View.GONE);
+
+              TextView ico = new TextView(this);
+              ico.setText("📡");
+              ico.setTextSize(54);
+              ico.setGravity(Gravity.CENTER);
+              offlineView.addView(ico);
+
+              TextView title = new TextView(this);
+              title.setText("You are Offline");
+              title.setTextColor(Color.WHITE);
+              title.setTextSize(22);
+              title.setTypeface(null, Typeface.BOLD);
+              title.setGravity(Gravity.CENTER);
+              title.setPadding(0, 20, 0, 10);
+              offlineView.addView(title);
+
+              TextView sub = new TextView(this);
+              sub.setText("Please turn on Mobile Data or Wi-Fi to continue using " + getString(R.string.app_name) + ".");
+              sub.setTextColor(Color.parseColor("#9CA3AF"));
+              sub.setTextSize(14);
+              sub.setGravity(Gravity.CENTER);
+              sub.setPadding(0, 0, 0, 36);
+              offlineView.addView(sub);
+
+              Button retryBtn = new Button(this);
+              retryBtn.setText("🔄 Retry");
+              retryBtn.setTextColor(Color.BLACK);
+              retryBtn.setBackgroundColor(Color.parseColor("#2ECC71"));
+              retryBtn.setTypeface(null, Typeface.BOLD);
+              retryBtn.setPadding(64, 24, 64, 24);
+              retryBtn.setOnClickListener(v -> {
+                if (isNetworkAvailable()) {
+                  showOfflineScreen(false);
+                  wv.loadUrl(BuildConfig.START_URL);
+                }
+              });
+              offlineView.addView(retryBtn);
+
+              root.addView(offlineView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+              setContentView(root);
+
               WebSettings s = wv.getSettings();
               s.setJavaScriptEnabled(true);
               s.setDomStorageEnabled(true);
+              s.setDatabaseEnabled(true);
+              s.setCacheMode(WebSettings.LOAD_DEFAULT);
               s.setAllowFileAccess(true);
+              s.setGeolocationEnabled(true);
               s.setMediaPlaybackRequiresUserGesture(false);
+
               wv.addJavascriptInterface(new Bridge(), "GoGrocNative");
               wv.setWebViewClient(new WebViewClient() {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                   String url = req.getUrl().toString();
-                  if (url.startsWith("tel:") || url.startsWith("upi:")) {
+                  if (url.startsWith("tel:") || url.startsWith("upi:") || url.startsWith("https://wa.me")) {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                     return true;
                   }
                   return false;
                 }
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                  if (req != null && req.isForMainFrame()) {
+                    showOfflineScreen(true);
+                  }
+                }
               });
               wv.setWebChromeClient(new WebChromeClient() {
                 @Override
                 public void onPermissionRequest(PermissionRequest request) { request.grant(request.getResources()); }
+                @Override
+                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                  callback.invoke(origin, true, false);
+                }
+                @Override
+                public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                  new AlertDialog.Builder(MainActivity.this)
+                    .setTitle(getString(R.string.app_name))
+                    .setMessage(message)
+                    .setPositiveButton("OK", (d, w) -> result.confirm())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+                  return true;
+                }
                 @Override
                 public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
                   fileCallback = filePathCallback;
@@ -318,8 +533,20 @@ jobs:
                   return true;
                 }
               });
-              wv.loadUrl(BuildConfig.START_URL);
+
+              if (isNetworkAvailable()) {
+                wv.loadUrl(BuildConfig.START_URL);
+              } else {
+                showOfflineScreen(true);
+              }
             }
+
+            @Override
+            public void onBackPressed() {
+              if (wv != null && wv.canGoBack()) wv.goBack();
+              else super.onBackPressed();
+            }
+
             @Override
             protected void onActivityResult(int req, int res, Intent data) {
               if (req == 102 && fileCallback != null) {
@@ -336,5 +563,5 @@ jobs:
       - name: Upload All 3 APKs
         uses: actions/upload-artifact@v4
         with:
-          name: GO-GROC-All-APKs
+          name: GO-GROC-v3-All-APKs
           path: app_src/build/outputs/apk/*/debug/*.apk
