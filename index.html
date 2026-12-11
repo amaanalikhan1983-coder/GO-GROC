@@ -112,7 +112,18 @@
   .min-ord-banner { padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; margin-bottom: 12px; text-align: center; }
   .min-ord-banner.warn { background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; }
   .min-ord-banner.ok { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
-  .ord-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; margin: 10px 12px; }
+
+  /* LIVE ORDER TRACKING CARD */
+  .ord-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 14px; margin: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .trk-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0; }
+  .trk-step { text-align: center; }
+  .trk-bar { height: 5px; border-radius: 4px; background: #E5E7EB; margin-bottom: 4px; }
+  .trk-step.done .trk-bar { background: #16A34A; }
+  .trk-lbl { font-size: 10px; font-weight: 800; color: #9CA3AF; }
+  .trk-step.done .trk-lbl { color: #16A34A; }
+  .rider-pill { display: flex; justify-content: space-between; align-items: center; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+  .ord-bill-box { background: #F9FAFB; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; }
+  .ord-bill-line { display: flex; justify-content: space-between; padding: 2px 0; color: #4B5563; }
 
   .gg-popup-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
   .gg-popup-card { background: #fff; width: 100%; max-width: 340px; border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.25); animation: popIn 0.18s ease-out; }
@@ -179,7 +190,7 @@
 </div>
 
 <div id="ordersView" class="view-sec">
-  <div class="sec-hdr"><div class="sec-title">🛵 My Orders</div></div>
+  <div class="sec-hdr"><div class="sec-title">🛵 My Orders & Live Tracking</div></div>
   <div id="myOrdersList"></div>
 </div>
 
@@ -341,6 +352,16 @@
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
 
+  // RECORD UNIQUE APP INSTALL IN FIRESTORE
+  try {
+    if (!localStorage.getItem("gg_install_counted")) {
+      localStorage.setItem("gg_install_counted", "1");
+      db.collection("settings").doc("stats").set({
+        installs: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true });
+    }
+  } catch (e) {}
+
   var popupCallback = null;
   function showGgPopup(icon, title, msg, cb) {
     document.getElementById("ggPopupIcon").textContent = icon || "⚡";
@@ -374,7 +395,6 @@
   var savedAddresses = safeGet("gg_saved_addrs") || [];
   var selectedAddrType = "House";
   var usedCouponsLocal = safeGet("gg_used_coupons") || [];
-  var hiddenOrdersLocal = safeGet("gg_hidden_orders") || [];
   var userOrderHistory = [];
 
   var storeCfg = { isOpen: true, deliveryCharge: 30, minOrder: 99, singleCatLock: true };
@@ -1058,14 +1078,6 @@
     document.getElementById("wishProdGrid").innerHTML = list.length ? list.map(productCardHtml).join("") : '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:30px;">No saved items yet.</p>';
   }
 
-  function hideMyOrder(oid) {
-    if (hiddenOrdersLocal.indexOf(oid) === -1) {
-      hiddenOrdersLocal.push(oid);
-      safeSet("gg_hidden_orders", hiddenOrdersLocal);
-    }
-    loadMyOrders();
-  }
-
   function reorderItems(oid) {
     var ord = userOrderHistory.find(function(x) { return x.id === oid; });
     if (!ord || !Array.isArray(ord.items) || !ord.items.length) return;
@@ -1096,6 +1108,23 @@
     }
   }
 
+  function getTrackingStepsHtml(status) {
+    var st = (status || "Placed").toLowerCase();
+    if (st === "cancelled") {
+      return '<div style="background:#FEF2F2;color:#DC2626;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;margin:8px 0;">❌ Order Cancelled</div>';
+    }
+    var step = 1;
+    if (st.indexOf("prepar") !== -1 || st.indexOf("pack") !== -1) step = 2;
+    if (st.indexOf("out") !== -1 || st.indexOf("way") !== -1 || st.indexOf("transit") !== -1) step = 3;
+    if (st.indexOf("complet") !== -1 || st.indexOf("deliver") !== -1) step = 4;
+
+    var labels = ["Placed", "Preparing", "On the Way", "Delivered"];
+    return '<div class="trk-steps">' + labels.map(function(lbl, idx) {
+      var cls = (idx + 1) <= step ? "trk-step done" : "trk-step";
+      return '<div class="' + cls + '"><div class="trk-bar"></div><div class="trk-lbl">' + lbl + '</div></div>';
+    }).join("") + '</div>';
+  }
+
   function loadMyOrders() {
     if (!prof || !prof.phone) {
       document.getElementById("myOrdersList").innerHTML = '<p style="text-align:center;color:#6B7280;padding:30px;">Set your mobile number in Address to view orders.</p>';
@@ -1106,7 +1135,6 @@
       userOrderHistory = rawList;
 
       var list = rawList.filter(function(o) {
-        if (hiddenOrdersLocal.indexOf(o.id) !== -1) return false;
         if (o.deleted === true) return false;
         var amt = (o.total !== undefined && o.total !== null) ? o.total : o.grandTotal;
         return amt !== undefined && amt !== null && !isNaN(Number(amt));
@@ -1114,17 +1142,31 @@
 
       list.sort(function(a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
       document.getElementById("myOrdersList").innerHTML = list.length ? list.map(function(o) {
-        var itTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(", ");
+        var itLines = (o.items || []).map(function(i) {
+          return '<div class="ord-bill-line"><span>' + i.qty + 'x ' + esc(i.name) + '</span><span>₹' + ((Number(i.price)||0) * (Number(i.qty)||1)) + '</span></div>';
+        }).join("");
         var showAmt = (o.total !== undefined && o.total !== null) ? o.total : o.grandTotal;
+        var timeStr = (o.createdAt && o.createdAt.seconds) ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "Just now";
+        var riderHtml = o.riderPhone
+          ? '<div class="rider-pill"><span>🛵 Rider: <b>' + esc(o.riderName || "Assigned") + '</b></span><a href="tel:' + esc(o.riderPhone) + '" style="background:#2563EB;color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;font-weight:800;">📞 Call Rider</a></div>'
+          : '';
+
         return '<div class="ord-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span></div>' +
-          '<div style="font-size:12px;color:#4B5563;margin-bottom:8px;">' + esc(itTxt) + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><b>#' + o.id.slice(0,6).toUpperCase() + '</b> <span style="font-size:11px;color:#6B7280;">• ' + timeStr + '</span></div>' +
+            '<span style="background:#DCFCE7;color:#166534;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span>' +
+          '</div>' +
+          getTrackingStepsHtml(o.status) +
+          riderHtml +
+          '<div class="ord-bill-box">' +
+            itLines +
+            (Number(o.discount) > 0 ? '<div class="ord-bill-line" style="color:#16A34A;"><span>Discount (' + esc(o.couponCode || "") + ')</span><span>-₹' + o.discount + '</span></div>' : '') +
+            '<div class="ord-bill-line"><span>Delivery Fee</span><span>₹' + (typeof o.deliveryCharge === "number" ? o.deliveryCharge : 30) + '</span></div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#6B7280;margin-bottom:8px;">📍 ' + esc(o.address || "") + '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F3F4F6;padding-top:8px;">' +
-            '<div style="font-size:14px;font-weight:900;color:#16A34A;">Total: ₹' + showAmt + ' (' + esc(o.paymentMethod || "COD") + ')</div>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button onclick="hideMyOrder(\'' + o.id + '\')" style="background:#FEE2E2;color:#DC2626;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">Remove</button>' +
-              '<button onclick="reorderItems(\'' + o.id + '\')" style="background:#16A34A;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">🔄 Reorder</button>' +
-            '</div>' +
+            '<div style="font-size:15px;font-weight:900;color:#16A34A;">Total: ₹' + showAmt + ' <span style="font-size:11px;color:#4B5563;">(' + esc(o.paymentMethod || "COD") + ')</span></div>' +
+            '<button onclick="reorderItems(\'' + o.id + '\')" style="background:#16A34A;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">🔄 Reorder</button>' +
           '</div>' +
         '</div>';
       }).join("") : '<p style="text-align:center;color:#6B7280;padding:30px;">No orders yet.</p>';
