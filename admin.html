@@ -26,8 +26,8 @@
   .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; overflow-x: auto; }
   .sub-tab { flex: 1; min-width: 75px; background: #1E1E1E; border: 1px solid #333; color: #aaa; padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
   .sub-tab.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
-  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+  .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
+  .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; white-space: nowrap; }
   .status-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
   .st-btn { background: #2A2A2A; color: #ccc; border: 1px solid #3A3A3A; padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .st-btn.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
@@ -786,7 +786,7 @@
       var rec = rMap[o.riderPhone], delFee = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
       rec.allTrips++;
       if (o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr) { rec.todayTrips++; rec.todayFee += delFee; }
-      if (!o.riderSettled && (o.paymentMethod || "COD") === "COD") rec.pendingCash += Number(o.total) || 0;
+      if (!o.riderSettled && (o.paymentMethod || "COD").indexOf("COD") !== -1) rec.pendingCash += Number(o.total) || 0;
     });
     var list = Object.keys(rMap).map(function(k) { return rMap[k]; });
     if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No riders logged in yet.</p>'; return; }
@@ -808,6 +808,25 @@
     }).join("");
   }
 
+  // ACCURATE VENDOR HISAB (NORMALIZES ALL ITEMS INTO CLEAN VENDOR DEPARTMENTS + ITEM BREAKDOWN)
+  function classifyVendorDepartment(it, mDoc) {
+    if (it.bucket && /fast|veg|fruit|groc/i.test(it.bucket)) return it.bucket;
+    var cat = (mDoc && mDoc.category) ? mDoc.category.toLowerCase() : "";
+    var nm = (it.name || "").toLowerCase();
+    var st = (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab.toLowerCase() : "";
+
+    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer/i.test(cat + " " + nm + " " + st)) {
+      return "Fast Food";
+    }
+    if (/veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak|carrot|gajar|banana|ginger|adarak|apple|mango/i.test(cat + " " + nm + " " + st)) {
+      return "Fruits & Veg";
+    }
+    if (/groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate|sugar|milk|amul/i.test(cat + " " + nm + " " + st)) {
+      return "Grocery";
+    }
+    return (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab : "Grocery";
+  }
+
   function renderVendorHisab() {
     var todayStr = new Date().toDateString(), map = {};
     allOrdersDocs.forEach(function(o) {
@@ -816,15 +835,24 @@
       (o.items || []).forEach(function(it) {
         var baseId = (it.key || "").split("::")[0];
         var mDoc = allMenuDocs.find(function(x) { return x.id === baseId || x.name === it.name; });
-        var vName = (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab : "General Store";
-        if (!map[vName]) map[vName] = { todayItems: 0, allItems: 0 };
-        var amt = (Number(it.price) || 0) * (Number(it.qty) || 1);
-        map[vName].allItems += amt; if (isToday) map[vName].todayItems += amt;
+        var vName = classifyVendorDepartment(it, mDoc);
+        if (!map[vName]) map[vName] = { todayItems: 0, allItems: 0, lines: [] };
+        var qty = Number(it.qty) || 1;
+        var amt = (Number(it.price) || 0) * qty;
+        map[vName].allItems += amt;
+        if (isToday) map[vName].todayItems += amt;
+        map[vName].lines.push(qty + "x " + it.name + " (₹" + amt + ")");
       });
     });
     var keys = Object.keys(map), container = document.getElementById("ordersList");
     container.innerHTML = keys.length ? keys.map(function(v) {
-      return '<div class="card"><b style="color:#FBBF24;">🏪 ' + v + '</b><div class="inv-line" style="margin-top:6px;"><span>Today Item Sales</span><b style="color:#2ECC71;">₹' + map[v].todayItems + '</b></div><div class="inv-line"><span>All-Time Item Sales</span><b>₹' + map[v].allItems + '</b></div></div>';
+      var icon = v === "Fast Food" ? "🍔" : (v === "Fruits & Veg" ? "🥦" : "🛒");
+      return '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#FBBF24;font-size:15px;">' + icon + ' ' + v + '</b><span style="font-size:11px;color:#999;">' + map[v].lines.length + ' items sold</span></div>' +
+        '<div class="inv-line"><span>Today Item Sales</span><b style="color:#2ECC71;">₹' + map[v].todayItems + '</b></div>' +
+        '<div class="inv-line"><span>All-Time Item Sales</span><b style="color:#60A5FA;">₹' + map[v].allItems + '</b></div>' +
+        '<div style="font-size:11px;color:#9CA3AF;margin-top:6px;background:#161616;padding:6px 8px;border-radius:6px;line-height:1.4;">' + map[v].lines.join(" • ") + '</div>' +
+      '</div>';
     }).join("") : '<p style="text-align:center;color:#777;padding:30px;">No vendor data yet.</p>';
   }
 
@@ -858,8 +886,15 @@
       var riderOpts = '<option value="">🌐 Open Pool</option>' + allRidersList.map(function(r) {
         return '<option value="' + r.phone + '"' + (o.riderPhone === r.phone ? ' selected' : '') + '>' + r.name + ' (' + r.phone + ')</option>';
       }).join("");
+      var ordTime = (o.createdAt && o.createdAt.seconds)
+        ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
+        : "Just now";
+
       return '<div class="card">' +
-        '<div class="order-top"><b>#' + o.id.slice(0,6).toUpperCase() + ' (' + (o.paymentMethod || 'COD') + ')</b><span class="badge">' + (o.status || 'Placed') + '</span></div>' +
+        '<div class="order-top">' +
+          '<div><b>#' + o.id.slice(0,6).toUpperCase() + ' (' + (o.paymentMethod || 'COD') + ')</b><div style="font-size:11px;color:#93C5FD;font-weight:700;margin-top:2px;">🕒 ' + ordTime + '</div></div>' +
+          '<span class="badge">' + (o.status || 'Placed') + '</span>' +
+        '</div>' +
         '<div style="font-size:13px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
         '<div style="font-size:12px;color:#aaa;margin-bottom:8px;">📍 ' + o.address + '</div>' +
         '<div style="background:#161616;padding:8px;border-radius:8px;margin-bottom:8px;">' + itemsHtml + '</div>' +
