@@ -44,7 +44,8 @@
   .menu-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .toggle-btn { padding: 6px 9px; border-radius: 8px; border: none; font-weight: 700; font-size: 11px; cursor: pointer; }
   .inv-line { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
-  .alert-banner { display: none; background: #DC2626; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; }
+  .alert-banner { display: none; background: #DC2626; color: #fff; text-align: center; padding: 13px 10px; font-weight: 900; font-size: 14px; cursor: pointer; animation: pulseRed 1s infinite; }
+  @keyframes pulseRed { 0%, 100% { background: #DC2626; } 50% { background: #991B1B; } }
   .var-box { background: #161616; border: 1px dashed #3A3A3A; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
   .var-row { display: flex; gap: 5px; margin-bottom: 6px; align-items: center; }
   .var-row input { margin-bottom: 0; padding: 8px 6px; font-size: 12px; }
@@ -53,6 +54,8 @@
   .cat-pill-row { display: flex; justify-content: space-between; align-items: center; background: #161616; border: 1px solid #2C2C2C; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; }
   .rider-assign-bar { display: flex; align-items: center; gap: 6px; background: #161616; border: 1px solid #2E2E2E; padding: 7px 10px; border-radius: 8px; margin-top: 8px; }
   .chk-row { display: flex; align-items: center; justify-content: space-between; background: #161616; border: 1px solid #2E2E2E; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+  .sec-sched-card { background: #161616; border: 1px solid #2E2E2E; padding: 11px 12px; border-radius: 12px; margin-bottom: 10px; }
+  .time-inp { background: #262626; border: 1px solid #444; color: #fff; padding: 6px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; width: 100%; }
   .coll-pick-list { max-height: 165px; overflow-y: auto; background: #161616; border: 1px solid #2E2E2E; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
   .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #222; }
   .gal-pick-btn { width: 100%; background: #262626; border: 1px dashed #666; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
@@ -71,7 +74,7 @@
   </div>
 </div>
 
-<div id="newOrderBanner" class="alert-banner" onclick="this.style.display='none'">🚨 NEW ORDER RECEIVED! (Tap to dismiss)</div>
+<div id="newOrderBanner" class="alert-banner" onclick="dismissNewOrderAlarm()">🚨 NEW ORDER RECEIVED! (Tap here to stop Ringtone)</div>
 
 <header>
   <div>
@@ -79,7 +82,7 @@
     <div style="font-size:11px;color:#999;">ADMIN PANEL</div>
   </div>
   <div class="hdr-btns">
-    <button id="soundToggleBtn" onclick="toggleSound(event)" style="background:#F1C40F;color:#000;border:none;padding:8px 10px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;">🔔 SOUND ON</button>
+    <button id="soundToggleBtn" onclick="toggleSound(event)" style="background:#F1C40F;color:#000;border:none;padding:8px 10px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;">🔔 RINGTONE ON</button>
     <button id="storeToggleBtn" onclick="toggleStore()" style="background:#2ECC71;color:#000;border:none;padding:8px 12px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;">STORE OPEN</button>
   </div>
 </header>
@@ -199,10 +202,24 @@
 
 <!-- SETTINGS & OFFERS SECTION -->
 <div id="settingsSection" class="section">
+  <!-- LOUD RINGTONE & CUSTOM MP3 SOUND SETTINGS -->
+  <div class="card" style="border-color:#FACC15;">
+    <h3 style="font-size:15px;margin-bottom:4px;color:#FACC15;">🔔 Order Alert Ringtone (Loud Sound)</h3>
+    <div id="ringtoneNameLbl" style="font-size:12px;color:#4ADE80;font-weight:700;margin-bottom:10px;">Active: Loud Built-in Phone Ringtone</div>
+    <input type="file" id="ringtoneFileInp" accept="audio/*" style="display:none;" onchange="saveCustomRingtone(event)">
+    <button type="button" class="gal-pick-btn" style="border-color:#FACC15;color:#FEF08A;" onclick="document.getElementById('ringtoneFileInp').click()">🎵 Choose Custom Ringtone (MP3 / Audio) from Phone</button>
+    <div class="row-2">
+      <button type="button" class="btn-primary" style="background:#FACC15;color:#000;" onclick="testLoudRingtone()">🔊 Test Ringtone</button>
+      <button type="button" class="btn-primary" style="background:#333;color:#fff;" onclick="resetDefaultRingtone()">Reset Default</button>
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL SECTION MANUAL + AUTOMATIC TIME CONTROL -->
   <div class="card" style="border-color:#2ECC71;">
-    <h3 style="font-size:15px;margin-bottom:4px;color:#2ECC71;">🕒 Day / Night Section Control (On/Off)</h3>
-    <div style="font-size:11px;color:#999;margin-bottom:10px;">Turn OFF Fast Food in the morning and turn it ON at night with 1 tap:</div>
+    <h3 style="font-size:15px;margin-bottom:4px;color:#2ECC71;">🕒 Individual Section Auto Open/Close by Time</h3>
+    <div style="font-size:11px;color:#999;margin-bottom:10px;">Set automatic Open & Close times for each section (e.g., Fast Food 04:00 PM to 11:00 PM) or tap ON/OFF manually anytime:</div>
     <div id="sectionTogglesList"></div>
+    <button id="saveSecSchedBtn" class="btn-primary" onclick="saveAllSectionSchedules()">💾 Save Section Auto Timings</button>
   </div>
 
   <div class="card" style="border-color:#10B981;">
@@ -354,31 +371,244 @@
     });
   }
 
+  // --- LOUD RINGTONE + CUSTOM MP3 AUDIO ENGINE ---
+  var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
+  var customRingtoneData = localStorage.getItem("gg_custom_ringtone") || "";
+  var customRingtoneName = localStorage.getItem("gg_custom_ringtone_name") || "";
+  var ringtoneAudioEl = null;
+  var alarmLoopTimer = null;
+
+  function updateRingtoneLabel() {
+    var lbl = document.getElementById("ringtoneNameLbl");
+    if (!lbl) return;
+    lbl.textContent = customRingtoneName ? ("Active MP3: " + customRingtoneName) : "Active: Loud Built-in Phone Ringtone";
+  }
+  updateRingtoneLabel();
+
+  function saveCustomRingtone(event) {
+    var file = event.target.files[0]; if (!file) return;
+    if (file.size > 2500000) { alert("Please choose an audio/ringtone file smaller than 2.5 MB!"); return; }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        localStorage.setItem("gg_custom_ringtone", e.target.result);
+        localStorage.setItem("gg_custom_ringtone_name", file.name);
+        customRingtoneData = e.target.result;
+        customRingtoneName = file.name;
+        updateRingtoneLabel();
+        testLoudRingtone();
+      } catch (err) {
+        alert("Audio file too large for storage. Pick a shorter ringtone clip!");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetDefaultRingtone() {
+    localStorage.removeItem("gg_custom_ringtone");
+    localStorage.removeItem("gg_custom_ringtone_name");
+    customRingtoneData = "";
+    customRingtoneName = "";
+    updateRingtoneLabel();
+    testLoudRingtone();
+  }
+
+  function unlockAudio() {
+    if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playSynthPhoneRingtone() {
+    unlockAudio();
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    // Loud dual-tone classic phone ring melody (4 bursts over ~4.5 seconds)
+    var pattern = [
+      [1318.5, 1567.98, 0.00, 0.16],
+      [1567.98, 1975.53, 0.18, 0.16],
+      [1318.5, 1567.98, 0.36, 0.16],
+      [1975.53, 2349.32, 0.54, 0.32],
+      [1318.5, 1567.98, 1.15, 0.16],
+      [1567.98, 1975.53, 1.33, 0.16],
+      [1318.5, 1567.98, 1.51, 0.16],
+      [1975.53, 2349.32, 1.69, 0.32],
+      [1318.5, 1567.98, 2.30, 0.16],
+      [1567.98, 1975.53, 2.48, 0.16],
+      [1318.5, 1567.98, 2.66, 0.16],
+      [1975.53, 2349.32, 2.84, 0.35]
+    ];
+    pattern.forEach(function(note) {
+      var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o1.type = "square"; o2.type = "triangle";
+      o1.frequency.setValueAtTime(note[0], now + note[2]);
+      o2.frequency.setValueAtTime(note[1], now + note[2]);
+      g.gain.setValueAtTime(0.001, now + note[2]);
+      g.gain.exponentialRampToValueAtTime(1.0, now + note[2] + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + note[2] + note[3]);
+      o1.connect(g); o2.connect(g); g.connect(audioCtx.destination);
+      o1.start(now + note[2]); o2.start(now + note[2]);
+      o1.stop(now + note[2] + note[3] + 0.01); o2.stop(now + note[2] + note[3] + 0.01);
+    });
+  }
+
+  function playLoudOrderBuzzer() {
+    if (!soundEnabled) return;
+    if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 600]);
+    if (customRingtoneData) {
+      try {
+        if (ringtoneAudioEl) { ringtoneAudioEl.pause(); ringtoneAudioEl.currentTime = 0; }
+        ringtoneAudioEl = new Audio(customRingtoneData);
+        ringtoneAudioEl.volume = 1.0;
+        ringtoneAudioEl.play().catch(function() { playSynthPhoneRingtone(); });
+        return;
+      } catch (e) {}
+    }
+    playSynthPhoneRingtone();
+  }
+
+  function testLoudRingtone() {
+    soundEnabled = true;
+    playLoudOrderBuzzer();
+  }
+
+  function startOrderAlarmLoop() {
+    playLoudOrderBuzzer();
+    document.getElementById("newOrderBanner").style.display = "block";
+    if (alarmLoopTimer) clearInterval(alarmLoopTimer);
+    alarmLoopTimer = setInterval(function() {
+      if (document.getElementById("newOrderBanner").style.display === "block") {
+        playLoudOrderBuzzer();
+      } else {
+        clearInterval(alarmLoopTimer);
+      }
+    }, 8000);
+  }
+
+  function dismissNewOrderAlarm() {
+    document.getElementById("newOrderBanner").style.display = "none";
+    if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
+    if (ringtoneAudioEl) { ringtoneAudioEl.pause(); ringtoneAudioEl.currentTime = 0; }
+  }
+
+  function toggleSound(e) {
+    if (e) e.stopPropagation();
+    soundEnabled = !soundEnabled;
+    if (!soundEnabled) dismissNewOrderAlarm();
+    var btn = document.getElementById("soundToggleBtn");
+    btn.textContent = soundEnabled ? "🔔 RINGTONE ON" : "🔕 MUTED";
+    btn.style.background = soundEnabled ? "#F1C40F" : "#444";
+    btn.style.color = soundEnabled ? "#000" : "#ccc";
+  }
+
+  function isWithinTimeRange(openStr, closeStr) {
+    if (!openStr || !closeStr) return true;
+    var now = new Date();
+    var curMins = now.getHours() * 60 + now.getMinutes();
+    var oParts = openStr.split(":");
+    var cParts = closeStr.split(":");
+    var oMins = Number(oParts[0]) * 60 + Number(oParts[1]);
+    var cMins = Number(cParts[0]) * 60 + Number(cParts[1]);
+    if (cMins >= oMins) {
+      return curMins >= oMins && curMins < cMins;
+    } else {
+      return curMins >= oMins || curMins < cMins;
+    }
+  }
+
+  function format12Hr(hhmm) {
+    if (!hhmm) return "";
+    var p = hhmm.split(":");
+    var h = Number(p[0]), m = p[1] || "00";
+    var ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    return h + ":" + m + " " + ampm;
+  }
+
   var sectionStates = {};
+  var sectionSchedules = {};
+
   db.collection("settings").doc("sectionStates").onSnapshot(function(snap) {
     sectionStates = snap.exists ? snap.data() : {};
     renderSectionToggles();
   });
 
+  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) {
+    sectionSchedules = snap.exists ? snap.data() : {};
+    renderSectionToggles();
+  });
+
+  function isSectionCurrentlyOpen(tabName) {
+    var sch = sectionSchedules[tabName];
+    if (sch && sch.auto) {
+      return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
+    }
+    return sectionStates[tabName] !== false;
+  }
+
   function toggleSectionState(tabName) {
-    var curOpen = sectionStates[tabName] !== false;
+    var curOpen = isSectionCurrentlyOpen(tabName);
     var upd = {};
     upd[tabName] = !curOpen;
     db.collection("settings").doc("sectionStates").set(upd, { merge: true });
+    if (sectionSchedules[tabName] && sectionSchedules[tabName].auto) {
+      var sUpd = {};
+      sUpd[tabName] = Object.assign({}, sectionSchedules[tabName], { auto: false });
+      db.collection("settings").doc("sectionSchedules").set(sUpd, { merge: true });
+    }
+  }
+
+  function saveAllSectionSchedules() {
+    var payload = {};
+    storeTabsList.forEach(function(t, idx) {
+      var autoChk = document.getElementById("secAuto_" + idx);
+      var openInp = document.getElementById("secOpen_" + idx);
+      var closeInp = document.getElementById("secClose_" + idx);
+      if (autoChk && openInp && closeInp) {
+        payload[t.name] = {
+          auto: autoChk.checked,
+          open: openInp.value || "08:00",
+          close: closeInp.value || "22:00"
+        };
+      }
+    });
+    var btn = document.getElementById("saveSecSchedBtn");
+    btn.disabled = true; btn.textContent = "Saving Timings...";
+    db.collection("settings").doc("sectionSchedules").set(payload).then(function() {
+      btn.disabled = false; btn.textContent = "💾 Save Section Auto Timings";
+      alert("✅ Individual Section Auto Timings saved!");
+    });
   }
 
   function renderSectionToggles() {
     var box = document.getElementById("sectionTogglesList");
     if (!box) return;
     if (!storeTabsList.length) { box.innerHTML = '<div style="font-size:12px;color:#888;">Loading sections...</div>'; return; }
-    box.innerHTML = storeTabsList.map(function(t) {
-      var isOpen = sectionStates[t.name] !== false;
-      return '<div class="chk-row">' +
-        '<div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#2ECC71' : '#F87171') + ';">' + (isOpen ? 'OPEN for Orders' : 'CLOSED (Hidden from ordering)') + '</div></div>' +
-        '<button onclick="toggleSectionState(\'' + t.name.replace(/'/g, "\\'") + '\')" style="background:' + (isOpen ? '#2ECC71' : '#EF4444') + ';color:' + (isOpen ? '#000' : '#fff') + ';border:none;padding:8px 16px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer;">' + (isOpen ? 'ON (OPEN)' : 'OFF (CLOSED)') + '</button>' +
+    box.innerHTML = storeTabsList.map(function(t, idx) {
+      var isOpen = isSectionCurrentlyOpen(t.name);
+      var sch = sectionSchedules[t.name] || { auto: false, open: "08:00", close: "22:00" };
+      var statusTxt = sch.auto
+        ? ('⏰ Auto (' + format12Hr(sch.open) + ' – ' + format12Hr(sch.close) + ') • Now ' + (isOpen ? 'OPEN' : 'CLOSED'))
+        : (isOpen ? 'Manual: OPEN for Orders' : 'Manual: CLOSED (Hidden)');
+
+      return '<div class="sec-sched-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#2ECC71' : '#F87171') + ';margin-top:2px;">' + statusTxt + '</div></div>' +
+          '<button onclick="toggleSectionState(\'' + t.name.replace(/'/g, "\\'") + '\')" style="background:' + (isOpen ? '#2ECC71' : '#EF4444') + ';color:' + (isOpen ? '#000' : '#fff') + ';border:none;padding:7px 14px;border-radius:20px;font-weight:900;font-size:11px;cursor:pointer;">' + (isOpen ? 'ON (OPEN)' : 'OFF (CLOSED)') + '</button>' +
+        '</div>' +
+        '<div style="border-top:1px solid #262626;padding-top:8px;display:flex;flex-direction:column;gap:6px;">' +
+          '<label style="font-size:12px;font-weight:700;color:#93C5FD;display:flex;align-items:center;gap:6px;cursor:pointer;">' +
+            '<input type="checkbox" id="secAuto_' + idx + '"' + (sch.auto ? ' checked' : '') + ' style="width:16px;height:16px;"> Enable Automatic Open/Close Time' +
+          '</label>' +
+          '<div class="row-2">' +
+            '<div><div style="font-size:10px;color:#999;margin-bottom:2px;">Open Time</div><input type="time" id="secOpen_' + idx + '" class="time-inp" value="' + (sch.open || '08:00') + '"></div>' +
+            '<div><div style="font-size:10px;color:#999;margin-bottom:2px;">Close Time</div><input type="time" id="secClose_' + idx + '" class="time-inp" value="' + (sch.close || '22:00') + '"></div>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     }).join("");
   }
+
+  setInterval(renderSectionToggles, 30000);
 
   var occBannerBase64 = "";
   var custNotifBase64 = "";
@@ -546,33 +776,6 @@
   var currentEmoji = "";
   var allMenuDocs = [];
 
-  var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
-  function unlockAudio() {
-    if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  }
-  function playLoudOrderBuzzer() {
-    if (!soundEnabled) return; unlockAudio(); if (!audioCtx) return;
-    if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
-    var now = audioCtx.currentTime, freqs = [880, 1174.66, 880, 1174.66];
-    for (var i = 0; i < freqs.length; i++) {
-      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = "sawtooth"; osc.frequency.setValueAtTime(freqs[i], now + i * 0.22);
-      gain.gain.setValueAtTime(0.001, now + i * 0.22);
-      gain.gain.exponentialRampToValueAtTime(0.9, now + i * 0.22 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.20);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now + i * 0.22); osc.stop(now + i * 0.22 + 0.21);
-    }
-  }
-  function toggleSound(e) {
-    if (e) e.stopPropagation();
-    soundEnabled = !soundEnabled;
-    var btn = document.getElementById("soundToggleBtn");
-    btn.textContent = soundEnabled ? "🔔 SOUND ON" : "🔕 MUTED";
-    btn.style.background = soundEnabled ? "#F1C40F" : "#444";
-    btn.style.color = soundEnabled ? "#000" : "#ccc";
-  }
   function toggleBox(id, el) {
     var box = document.getElementById(id);
     if (box.style.display === "none") { box.style.display = "block"; el.textContent = "Hide ▴"; }
@@ -808,7 +1011,6 @@
     }).join("");
   }
 
-  // ACCURATE VENDOR HISAB (NORMALIZES ALL ITEMS INTO CLEAN VENDOR DEPARTMENTS + ITEM BREAKDOWN)
   function classifyVendorDepartment(it, mDoc) {
     if (it.bucket && /fast|veg|fruit|groc/i.test(it.bucket)) return it.bucket;
     var cat = (mDoc && mDoc.category) ? mDoc.category.toLowerCase() : "";
@@ -910,12 +1112,12 @@
     var hasNew = false;
     snap.docs.forEach(function(d) { if (!knownOrderIds[d.id]) { knownOrderIds[d.id] = true; if (initialOrdersLoaded) hasNew = true; } });
     initialOrdersLoaded = true;
-    if (hasNew) { playLoudOrderBuzzer(); document.getElementById("newOrderBanner").style.display = "block"; }
+    if (hasNew) { startOrderAlarmLoop(); }
     allOrdersDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     renderOrdersAdmin();
   });
 
-  function setOrderStatus(id, status) { db.collection("orders").doc(id).update({ status: status }); }
+  function setOrderStatus(id, status) { dismissNewOrderAlarm(); db.collection("orders").doc(id).update({ status: status }); }
   function removeOrder(id) { if (confirm("Delete order?")) db.collection("orders").doc(id).delete(); }
 
   function compressImage(event) {
