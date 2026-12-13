@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#121212">
+<!-- iPhone Full-Screen PWA & App Icon Tags -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GO-GROC">
+<link rel="apple-touch-icon" href="1000146820%20(1).png">
+<link rel="icon" type="image/png" href="1000146820%20(1).png">
 <title>GO-GROC Makrana</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -124,7 +131,6 @@
   .ord-bill-box { background: #F9FAFB; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; }
   .ord-bill-line { display: flex; justify-content: space-between; padding: 2px 0; color: #4B5563; }
 
-  /* UPI VERIFICATION GATEWAY SHEET WITH DYNAMIC QR */
   .upi-box { background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; }
   .upi-qr-wrap { background: #fff; border: 1px solid #D1D5DB; border-radius: 12px; padding: 8px; display: inline-block; margin: 8px auto; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
   .upi-qr-wrap img { width: 165px; height: 165px; display: block; }
@@ -311,7 +317,6 @@
   </div>
 </div>
 
-<!-- UPI PAYMENT MODAL WITH DYNAMIC QR CODE + APP BUTTON + 12-DIGIT UTR -->
 <div id="upiPayModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -416,6 +421,7 @@
   var categories = cacheCats || [];
   var menuItems = cacheMenu || [];
   var sectionStates = {};
+  var sectionSchedules = {};
   var activeTab = "ALL";
   var activeCat = "ALL";
   var cart = safeGet("gg_cart") || [];
@@ -436,6 +442,46 @@
   var pendingUpiOrder = null;
   var pdProductId = null;
   var pdSelectedVarIdx = 0;
+
+  function isWithinTimeRange(openStr, closeStr) {
+    if (!openStr || !closeStr) return true;
+    var now = new Date();
+    var curMins = now.getHours() * 60 + now.getMinutes();
+    var oParts = openStr.split(":");
+    var cParts = closeStr.split(":");
+    var oMins = Number(oParts[0]) * 60 + Number(oParts[1]);
+    var cMins = Number(cParts[0]) * 60 + Number(cParts[1]);
+    if (cMins >= oMins) {
+      return curMins >= oMins && curMins < cMins;
+    } else {
+      return curMins >= oMins || curMins < cMins;
+    }
+  }
+
+  function format12Hr(hhmm) {
+    if (!hhmm) return "";
+    var p = hhmm.split(":");
+    var h = Number(p[0]), m = p[1] || "00";
+    var ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    return h + ":" + m + " " + ampm;
+  }
+
+  function isSectionOpenNow(tabName) {
+    var sch = sectionSchedules[tabName];
+    if (sch && sch.auto) {
+      return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
+    }
+    return sectionStates[tabName] !== false;
+  }
+
+  function getClosedReasonForSection(tabName) {
+    var sch = sectionSchedules[tabName];
+    if (sch && sch.auto && !isWithinTimeRange(sch.open || "08:00", sch.close || "22:00")) {
+      return tabName + " (Opens " + format12Hr(sch.open) + " – " + format12Hr(sch.close) + ")";
+    }
+    return tabName;
+  }
 
   function setAddrType(t) {
     selectedAddrType = t;
@@ -565,6 +611,18 @@
     renderHome();
   });
 
+  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) {
+    sectionSchedules = snap.exists ? snap.data() : {};
+    renderStoreTabs();
+    renderHome();
+  });
+
+  setInterval(function() {
+    renderStoreTabs();
+    renderHome();
+    if (pdProductId) renderProductDetail();
+  }, 30000);
+
   db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
     if (snap.exists && Array.isArray(snap.data().list)) {
       storeTabs = snap.data().list;
@@ -662,9 +720,15 @@
   function isSectionClosedForItem(m) {
     if (!m) return false;
     var tabKey = (m.storeTab && m.storeTab !== "ALL") ? m.storeTab : "";
-    if (tabKey && sectionStates[tabKey] === false) return tabKey;
+    if (tabKey && !isSectionOpenNow(tabKey)) return getClosedReasonForSection(tabKey);
+    for (var i = 0; i < storeTabs.length; i++) {
+      var tName = storeTabs[i].name;
+      if (!isSectionOpenNow(tName) && belongsToTab(m, tName)) {
+        return getClosedReasonForSection(tName);
+      }
+    }
     for (var k in sectionStates) {
-      if (sectionStates[k] === false && belongsToTab(m, k)) return k;
+      if (!isSectionOpenNow(k) && belongsToTab(m, k)) return getClosedReasonForSection(k);
     }
     return false;
   }
@@ -673,7 +737,7 @@
     var allBtn = '<div class="s-tab' + (activeTab === "ALL" ? ' active green' : '') + '" onclick="selectStoreTab(\'ALL\')">🌐 All</div>';
     document.getElementById("storeTabsRow").innerHTML = allBtn + storeTabs.map(function(t) {
       var act = (activeTab === t.name) ? (" active " + (t.theme || "green")) : "";
-      var closedBadge = sectionStates[t.name] === false ? '<span class="closed-tag">CLOSED</span>' : '';
+      var closedBadge = !isSectionOpenNow(t.name) ? '<span class="closed-tag">CLOSED</span>' : '';
       return '<div class="s-tab' + act + '" onclick="selectStoreTab(\'' + t.name.replace(/'/g, "\\'") + '\')">' + esc(t.icon) + ' ' + esc(t.name) + closedBadge + '</div>';
     }).join("");
   }
@@ -858,7 +922,7 @@
     var inCart = cart.find(function(c) { return c.key === cartKey; });
     var actBox = document.getElementById("pdBotAction");
     if (closedSec) {
-      actBox.innerHTML = '<span style="background:#FEE2E2;color:#DC2626;padding:10px 18px;border-radius:10px;font-weight:900;font-size:13px;">Section Closed</span>';
+      actBox.innerHTML = '<span style="background:#FEE2E2;color:#DC2626;padding:8px 14px;border-radius:10px;font-weight:900;font-size:11px;">' + esc(closedSec) + '</span>';
     } else if (!isAvailable) {
       actBox.innerHTML = '<span style="background:#F3F4F6;color:#6B7280;padding:10px 18px;border-radius:10px;font-weight:900;font-size:13px;">Out of Stock</span>';
     } else if (inCart) {
@@ -898,10 +962,10 @@
     grid.innerHTML = filtered.map(productCardHtml).join("");
   }
 
+  // GROCERY + FRUITS & VEG CAN BE ORDERED TOGETHER; FAST FOOD STAYS SEPARATE
   function getItemBucket(m) {
     if (belongsToTab(m, "Fast Food")) return "Fast Food";
-    if (belongsToTab(m, "Fruits & Veg")) return "Fruits & Veg";
-    if (belongsToTab(m, "Grocery")) return "Grocery";
+    if (belongsToTab(m, "Fruits & Veg") || belongsToTab(m, "Grocery")) return "Grocery & Sabzi";
     if (m.storeTab && m.storeTab !== "ALL") return m.storeTab;
     return m.category || "General";
   }
@@ -911,7 +975,7 @@
       var existingBucket = cart[0].bucket || "General";
       if (existingBucket !== itemObj.bucket) {
         pendingCartItem = itemObj;
-        document.getElementById("lockModalMsg").innerHTML = 'Your basket currently has items from <b>' + esc(existingBucket) + '</b>. You can only order from one category/store at a time (Grocery, Sabzi, or Fast Food). Replace basket with <b>' + esc(itemObj.name) + '</b>?';
+        document.getElementById("lockModalMsg").innerHTML = 'Your basket currently has items from <b>' + esc(existingBucket) + '</b>. Grocery & Sabzi can be ordered together, while Fast Food is ordered separately. Replace basket with <b>' + esc(itemObj.name) + '</b>?';
         document.getElementById("lockModal").style.display = "flex";
         return;
       }
@@ -1200,7 +1264,6 @@
     }
   }
 
-  // FIXED STRICT 4-STEP ORDER TRACKING BAR (OUT FOR DELIVERY = 3 STEPS, COMPLETED = 4 STEPS)
   function getTrackingStepsHtml(status) {
     var st = (status || "Placed").toLowerCase().trim();
     if (st === "cancelled") {
