@@ -202,7 +202,6 @@
 
 <!-- SETTINGS & OFFERS SECTION -->
 <div id="settingsSection" class="section">
-  <!-- LOUD RINGTONE & CUSTOM MP3 SOUND SETTINGS -->
   <div class="card" style="border-color:#FACC15;">
     <h3 style="font-size:15px;margin-bottom:4px;color:#FACC15;">🔔 Order Alert Ringtone (Loud Sound)</h3>
     <div id="ringtoneNameLbl" style="font-size:12px;color:#4ADE80;font-weight:700;margin-bottom:10px;">Active: Loud Built-in Phone Ringtone</div>
@@ -214,10 +213,9 @@
     </div>
   </div>
 
-  <!-- INDIVIDUAL SECTION MANUAL + AUTOMATIC TIME CONTROL -->
   <div class="card" style="border-color:#2ECC71;">
     <h3 style="font-size:15px;margin-bottom:4px;color:#2ECC71;">🕒 Individual Section Auto Open/Close by Time</h3>
-    <div style="font-size:11px;color:#999;margin-bottom:10px;">Set automatic Open & Close times for each section (e.g., Fast Food 04:00 PM to 11:00 PM) or tap ON/OFF manually anytime:</div>
+    <div style="font-size:11px;color:#999;margin-bottom:10px;">Set automatic Open & Close times for each section or tap ON/OFF manually anytime:</div>
     <div id="sectionTogglesList"></div>
     <button id="saveSecSchedBtn" class="btn-primary" onclick="saveAllSectionSchedules()">💾 Save Section Auto Timings</button>
   </div>
@@ -279,7 +277,7 @@
     <div class="chk-row">
       <div>
         <div style="font-size:13px;font-weight:700;">Single-Category Cart Lock</div>
-        <div style="font-size:11px;color:#999;">Customer orders only Grocery OR Sabzi OR Fast Food per order</div>
+        <div style="font-size:11px;color:#999;">Grocery & Sabzi together; Fast Food separate</div>
       </div>
       <input type="checkbox" id="singleCatLockChk" checked style="width:20px;height:20px;">
     </div>
@@ -296,9 +294,17 @@
     <button class="btn-primary" onclick="saveStoreRules()">Save Delivery & Cart Rules</button>
   </div>
 
+  <!-- UPI PAYMENT SETTINGS WITH ON/OFF SWITCH -->
   <div class="card">
     <h3 style="font-size:15px;margin-bottom:8px;">💳 UPI Payment Settings</h3>
-    <input type="text" id="upiIdInp" class="input-box" placeholder="e.g. 7014338008@ybl">
+    <div class="chk-row">
+      <div>
+        <div style="font-size:13px;font-weight:700;">Enable UPI Payment Option</div>
+        <div style="font-size:11px;color:#999;">Turn OFF to allow Cash on Delivery (COD) only</div>
+      </div>
+      <input type="checkbox" id="upiEnabledChk" checked style="width:20px;height:20px;">
+    </div>
+    <input type="text" id="upiIdInp" class="input-box" placeholder="e.g. 7014338008@ibl">
     <input type="text" id="upiNameInp" class="input-box" placeholder="Shop Name (e.g. GO-GROC Makrana)">
     <button class="btn-primary" onclick="saveUpiSettings()">Save UPI Details</button>
   </div>
@@ -371,7 +377,6 @@
     });
   }
 
-  // --- LOUD RINGTONE + CUSTOM MP3 AUDIO ENGINE ---
   var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
   var customRingtoneData = localStorage.getItem("gg_custom_ringtone") || "";
   var customRingtoneName = localStorage.getItem("gg_custom_ringtone_name") || "";
@@ -422,7 +427,6 @@
     unlockAudio();
     if (!audioCtx) return;
     var now = audioCtx.currentTime;
-    // Loud dual-tone classic phone ring melody (4 bursts over ~4.5 seconds)
     var pattern = [
       [1318.5, 1567.98, 0.00, 0.16],
       [1567.98, 1975.53, 0.18, 0.16],
@@ -836,15 +840,19 @@
 
   db.collection("settings").doc("payments").onSnapshot(function(snap) {
     if (snap.exists) {
-      document.getElementById("upiIdInp").value = snap.data().upiId || "";
-      document.getElementById("upiNameInp").value = snap.data().upiName || "";
+      var d = snap.data();
+      document.getElementById("upiEnabledChk").checked = d.upiEnabled !== false;
+      document.getElementById("upiIdInp").value = d.upiId || "";
+      document.getElementById("upiNameInp").value = d.upiName || "";
     }
   });
   function saveUpiSettings() {
+    var upiEnabled = document.getElementById("upiEnabledChk").checked;
     db.collection("settings").doc("payments").set({
+      upiEnabled: upiEnabled,
       upiId: document.getElementById("upiIdInp").value.trim(),
       upiName: document.getElementById("upiNameInp").value.trim() || "GO-GROC"
-    }).then(function() { alert("UPI Settings Saved!"); });
+    }).then(function() { alert("UPI Settings Saved (" + (upiEnabled ? "ON" : "OFF") + ")!"); });
   }
 
   function renderCouponsAdmin() {
@@ -1012,23 +1020,24 @@
   }
 
   function classifyVendorDepartment(it, mDoc) {
-    if (it.bucket && /fast|veg|fruit|groc/i.test(it.bucket)) return it.bucket;
+    if (it.bucket === "Fast Food") return "Fast Food";
     var cat = (mDoc && mDoc.category) ? mDoc.category.toLowerCase() : "";
     var nm = (it.name || "").toLowerCase();
     var st = (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab.toLowerCase() : "";
 
-    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer/i.test(cat + " " + nm + " " + st)) {
+    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer|roti|chicken/i.test(cat + " " + nm + " " + st)) {
       return "Fast Food";
     }
     if (/veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak|carrot|gajar|banana|ginger|adarak|apple|mango/i.test(cat + " " + nm + " " + st)) {
       return "Fruits & Veg";
     }
-    if (/groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate|sugar|milk|amul/i.test(cat + " " + nm + " " + st)) {
+    if (/groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate|sugar|milk|amul|soap|salt|tea|tel|ladoo/i.test(cat + " " + nm + " " + st)) {
       return "Grocery";
     }
     return (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab : "Grocery";
   }
 
+  // COMPACT VENDOR HISAB WITH COLLAPSIBLE ITEM LIST (NEVER GETS OVERCROWDED)
   function renderVendorHisab() {
     var todayStr = new Date().toDateString(), map = {};
     allOrdersDocs.forEach(function(o) {
@@ -1038,22 +1047,35 @@
         var baseId = (it.key || "").split("::")[0];
         var mDoc = allMenuDocs.find(function(x) { return x.id === baseId || x.name === it.name; });
         var vName = classifyVendorDepartment(it, mDoc);
-        if (!map[vName]) map[vName] = { todayItems: 0, allItems: 0, lines: [] };
+        if (!map[vName]) map[vName] = { todayItems: 0, allItems: 0, count: 0, todayLines: [], allLines: [] };
         var qty = Number(it.qty) || 1;
         var amt = (Number(it.price) || 0) * qty;
         map[vName].allItems += amt;
-        if (isToday) map[vName].todayItems += amt;
-        map[vName].lines.push(qty + "x " + it.name + " (₹" + amt + ")");
+        map[vName].count += qty;
+        var lineTxt = qty + "x " + it.name + " (₹" + amt + ")";
+        map[vName].allLines.push(lineTxt);
+        if (isToday) {
+          map[vName].todayItems += amt;
+          map[vName].todayLines.push(lineTxt);
+        }
       });
     });
     var keys = Object.keys(map), container = document.getElementById("ordersList");
-    container.innerHTML = keys.length ? keys.map(function(v) {
+    container.innerHTML = keys.length ? keys.map(function(v, idx) {
       var icon = v === "Fast Food" ? "🍔" : (v === "Fruits & Veg" ? "🥦" : "🛒");
+      var boxId = "vItemsBox_" + idx;
+      var showList = map[v].todayLines.length ? map[v].todayLines : map[v].allLines.slice(0, 15);
+      var lblPrefix = map[v].todayLines.length ? "Today's Items: " : "Recent Items (Last 15): ";
       return '<div class="card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#FBBF24;font-size:15px;">' + icon + ' ' + v + '</b><span style="font-size:11px;color:#999;">' + map[v].lines.length + ' items sold</span></div>' +
-        '<div class="inv-line"><span>Today Item Sales</span><b style="color:#2ECC71;">₹' + map[v].todayItems + '</b></div>' +
-        '<div class="inv-line"><span>All-Time Item Sales</span><b style="color:#60A5FA;">₹' + map[v].allItems + '</b></div>' +
-        '<div style="font-size:11px;color:#9CA3AF;margin-top:6px;background:#161616;padding:6px 8px;border-radius:6px;line-height:1.4;">' + map[v].lines.join(" • ") + '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<b style="color:#FBBF24;font-size:15px;">' + icon + ' ' + v + '</b>' +
+          '<span onclick="toggleBox(\'' + boxId + '\', this)" style="font-size:11px;color:#2ECC71;font-weight:800;cursor:pointer;background:#161616;padding:4px 8px;border-radius:6px;border:1px solid #2E2E2E;">Show Items (' + map[v].count + ') ▾</span>' +
+        '</div>' +
+        '<div class="inv-line"><span>Today Item Sales</span><b style="color:#2ECC71;font-size:15px;">₹' + map[v].todayItems + '</b></div>' +
+        '<div class="inv-line"><span>All-Time Item Sales</span><b style="color:#60A5FA;font-size:15px;">₹' + map[v].allItems + '</b></div>' +
+        '<div id="' + boxId + '" style="display:none;font-size:11px;color:#9CA3AF;margin-top:8px;background:#161616;padding:8px;border-radius:8px;line-height:1.45;max-height:130px;overflow-y:auto;">' +
+          '<b style="color:#E5E7EB;">' + lblPrefix + '</b>' + showList.join(" • ") +
+        '</div>' +
       '</div>';
     }).join("") : '<p style="text-align:center;color:#777;padding:30px;">No vendor data yet.</p>';
   }
