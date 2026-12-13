@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#121212">
-<!-- iPhone Full-Screen PWA & App Icon Tags -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,9 +16,9 @@
   body { background: #F4F6F9; color: #111827; padding-bottom: 84px; }
 
   .top-wrap { background: #121212; color: #fff; padding: 8px 10px 12px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 100; }
-  .store-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
+  .store-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; padding-right: 6px; }
   .store-tabs::-webkit-scrollbar { display: none; }
-  .s-tab { flex: 1; min-width: 88px; padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #2C2C2C; background: #1E1E1E; color: #D1D5DB; white-space: nowrap; transition: 0.15s; }
+  .s-tab { flex: 0 0 auto; width: auto; padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #2C2C2C; background: #1E1E1E; color: #D1D5DB; white-space: nowrap; transition: 0.15s; }
   .s-tab.active.green { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .s-tab.active.yellow { background: #FACC15; color: #000; border-color: #FACC15; }
   .s-tab.active.pink { background: #F43F5E; color: #fff; border-color: #F43F5E; }
@@ -139,6 +138,9 @@
   .gg-popup-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
   .gg-popup-card { background: #fff; width: 100%; max-width: 340px; border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.25); animation: popIn 0.18s ease-out; }
   @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* PRESS AGAIN TO EXIT TOAST */
+  .exit-toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: rgba(17,24,39,0.95); color: #fff; padding: 10px 20px; border-radius: 28px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 8px; z-index: 9998; box-shadow: 0 6px 20px rgba(0,0,0,0.3); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -261,6 +263,8 @@
   <div style="font-weight:900;font-size:14px;">View Cart →</div>
 </div>
 
+<div id="exitToast" class="exit-toast"><span style="background:#2ECC71;color:#000;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;">⚡</span> Press again to exit</div>
+
 <div class="b-nav">
   <div id="navHome" class="b-item active" onclick="switchView('home')"><div class="b-ico">🏠</div>Home</div>
   <div id="navCats" class="b-item" onclick="switchView('cats')"><div class="b-ico">📦</div>Categories</div>
@@ -307,10 +311,10 @@
     <input type="text" id="ordNote" class="inp" placeholder="Cooking / Delivery Note (Optional)">
     <div style="display:flex;gap:8px;margin-bottom:12px;">
       <label style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
-        <input type="radio" name="payMode" value="COD" checked> 💵 Cash on Delivery
+        <input type="radio" id="payCodRadio" name="payMode" value="COD" checked> 💵 Cash on Delivery
       </label>
-      <label style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
-        <input type="radio" name="payMode" value="UPI"> 📱 Pay via UPI
+      <label id="payUpiLabel" style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
+        <input type="radio" id="payUpiRadio" name="payMode" value="UPI"> 📱 Pay via UPI
       </label>
     </div>
     <button id="placeOrdBtn" class="btn-main" onclick="placeOrder()">Place Order Now</button>
@@ -330,7 +334,7 @@
       <div class="upi-qr-wrap">
         <img id="upiQrImg" src="" alt="UPI QR Code">
       </div>
-      <div style="font-size:12px;color:#374151;">UPI ID: <b id="upiModalId">7014338008@ybl</b> <button type="button" onclick="copyUpiId()" style="background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;margin-left:4px;">Copy</button></div>
+      <div style="font-size:12px;color:#374151;">UPI ID: <b id="upiModalId">7014338008@ibl</b> <button type="button" onclick="copyUpiId()" style="background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;margin-left:4px;">Copy</button></div>
       <a id="upiAppLink" href="#" class="upi-pay-btn">📲 Open PhonePe / GPay / Paytm</a>
       <div style="font-size:11px;color:#4B5563;">Step 1: Pay via QR or UPI App • Step 2: Enter 12-digit UTR below</div>
     </div>
@@ -422,6 +426,7 @@
   var menuItems = cacheMenu || [];
   var sectionStates = {};
   var sectionSchedules = {};
+  var activeView = "home";
   var activeTab = "ALL";
   var activeCat = "ALL";
   var cart = safeGet("gg_cart") || [];
@@ -437,11 +442,78 @@
   var collectionCfg = { enabled: false, title: "Most shopped near you", subtitle: "Fast delivery in Makrana", itemIds: [] };
   var coupons = [];
   var appliedCoupon = null;
-  var upiCfg = { upiId: "7014338008@ybl", upiName: "GO-GROC Makrana" };
+  var upiCfg = { upiEnabled: true, upiId: "7014338008@ibl", upiName: "GO-GROC Makrana" };
   var pendingCartItem = null;
   var pendingUpiOrder = null;
   var pdProductId = null;
   var pdSelectedVarIdx = 0;
+
+  // --- SMART ANDROID BACK BUTTON HANDLER (BACK TO HOME FIRST -> PRESS AGAIN TO EXIT) ---
+  var lastBackPressTime = 0;
+  var exitToastTimer = null;
+
+  function showExitToast() {
+    var t = document.getElementById("exitToast");
+    if (!t) return;
+    t.style.display = "flex";
+    if (exitToastTimer) clearTimeout(exitToastTimer);
+    exitToastTimer = setTimeout(function() { t.style.display = "none"; }, 2200);
+  }
+
+  function pushBackTrap() {
+    try { history.pushState({ ggTrap: true }, "", location.href); } catch (e) {}
+  }
+  pushBackTrap();
+
+  window.addEventListener("popstate", function() {
+    // 1. Close open modals first
+    if (document.getElementById("ggPopupBg").style.display === "flex") {
+      closeGgPopup(); pushBackTrap(); return;
+    }
+    if (document.getElementById("upiPayModal").style.display === "flex") {
+      document.getElementById("upiPayModal").style.display = "none"; pushBackTrap(); return;
+    }
+    if (document.getElementById("cartModal").style.display === "flex") {
+      document.getElementById("cartModal").style.display = "none"; pushBackTrap(); return;
+    }
+    if (document.getElementById("addrModal").style.display === "flex") {
+      document.getElementById("addrModal").style.display = "none"; pushBackTrap(); return;
+    }
+    if (document.getElementById("lockModal").style.display === "flex") {
+      document.getElementById("lockModal").style.display = "none"; pushBackTrap(); return;
+    }
+    // 2. Close Product Detail page
+    if (pdProductId) {
+      closeProductDetail(); pushBackTrap(); return;
+    }
+    // 3. Return from Categories / Wishlist / Orders to Home
+    if (activeView !== "home") {
+      switchView("home"); pushBackTrap(); return;
+    }
+    // 4. Return from sub-tab or sub-category or search back to Main Home (ALL)
+    var searchBox = document.getElementById("searchInp");
+    if (searchBox && searchBox.value.trim() !== "") {
+      searchBox.value = "";
+      renderHome();
+      pushBackTrap();
+      return;
+    }
+    if (activeCat !== "ALL" || activeTab !== "ALL") {
+      selectStoreTab("ALL");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      pushBackTrap();
+      return;
+    }
+    // 5. Already on Main Home: Press again within 2.2s to exit
+    var now = Date.now();
+    if (now - lastBackPressTime < 2200) {
+      history.back();
+    } else {
+      lastBackPressTime = now;
+      showExitToast();
+      pushBackTrap();
+    }
+  });
 
   function isWithinTimeRange(openStr, closeStr) {
     if (!openStr || !closeStr) return true;
@@ -596,7 +668,7 @@
   }
 
   if (!cacheTabs) {
-    document.getElementById("storeTabsRow").innerHTML = '<div class="skel" style="height:34px;flex:1;"></div><div class="skel" style="height:34px;flex:1;"></div><div class="skel" style="height:34px;flex:1;"></div>';
+    document.getElementById("storeTabsRow").innerHTML = '<div class="skel" style="height:34px;width:76px;"></div><div class="skel" style="height:34px;width:110px;"></div><div class="skel" style="height:34px;width:96px;"></div>';
   }
   if (!cacheCats) {
     document.getElementById("homeCatGrid").innerHTML = [1,2,3,4,5,6,7,8].map(function() { return '<div class="skel" style="height:86px;"></div>'; }).join("");
@@ -694,10 +766,24 @@
   db.collection("settings").doc("payments").onSnapshot(function(snap) {
     if (snap.exists) {
       var d = snap.data();
-      upiCfg.upiId = (d.upiId && d.upiId.trim()) ? d.upiId.trim() : "7014338008@ybl";
+      upiCfg.upiEnabled = d.upiEnabled !== false;
+      upiCfg.upiId = (d.upiId && d.upiId.trim()) ? d.upiId.trim() : "7014338008@ibl";
       upiCfg.upiName = (d.upiName && d.upiName.trim()) ? d.upiName.trim() : "GO-GROC Makrana";
+      syncUpiVisibility();
     }
   });
+
+  function syncUpiVisibility() {
+    var upiLbl = document.getElementById("payUpiLabel");
+    var codRad = document.getElementById("payCodRadio");
+    if (!upiLbl || !codRad) return;
+    if (upiCfg.upiEnabled === false) {
+      upiLbl.style.display = "none";
+      codRad.checked = true;
+    } else {
+      upiLbl.style.display = "flex";
+    }
+  }
 
   function belongsToTab(m, tabName) {
     if (!tabName || tabName === "ALL") return true;
@@ -962,7 +1048,6 @@
     grid.innerHTML = filtered.map(productCardHtml).join("");
   }
 
-  // GROCERY + FRUITS & VEG CAN BE ORDERED TOGETHER; FAST FOOD STAYS SEPARATE
   function getItemBucket(m) {
     if (belongsToTab(m, "Fast Food")) return "Fast Food";
     if (belongsToTab(m, "Fruits & Veg") || belongsToTab(m, "Grocery")) return "Grocery & Sabzi";
@@ -1029,7 +1114,7 @@
     if (document.getElementById("cartModal").style.display === "flex") renderCartModal();
   }
 
-  function openCartModal() { renderCartModal(); document.getElementById("cartModal").style.display = "flex"; }
+  function openCartModal() { renderCartModal(); syncUpiVisibility(); document.getElementById("cartModal").style.display = "flex"; }
 
   function isCouponAlreadyUsed(code) {
     if (usedCouponsLocal.indexOf(code) !== -1) return true;
@@ -1128,7 +1213,7 @@
     var disc = usedCode ? appliedCoupon.off : 0;
     var del = storeCfg.deliveryCharge;
     var grand = Math.max(0, sub - disc + del);
-    var payMode = document.querySelector('input[name="payMode"]:checked').value;
+    var payMode = upiCfg.upiEnabled !== false ? document.querySelector('input[name="payMode"]:checked').value : "COD";
     var noteTxt = document.getElementById("ordNote").value.trim();
 
     if (payMode === "UPI") {
@@ -1144,7 +1229,7 @@
         total: grand,
         note: noteTxt
       };
-      var pa = upiCfg.upiId || "7014338008@ybl";
+      var pa = upiCfg.upiId || "7014338008@ibl";
       var pn = upiCfg.upiName || "GO-GROC Makrana";
       var upiUrl = "upi://pay?pa=" + encodeURIComponent(pa) + "&pn=" + encodeURIComponent(pn) + "&am=" + grand + "&cu=INR";
       var qrApi = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiUrl);
@@ -1336,6 +1421,7 @@
   if (prof && prof.phone) loadMyOrders();
 
   function switchView(v) {
+    activeView = v;
     ["homeView","catsView","wishView","ordersView"].forEach(function(id) { document.getElementById(id).className = "view-sec"; });
     ["navHome","navCats","navWish","navOrders"].forEach(function(id) { document.getElementById(id).className = "b-item"; });
     if (v === "home") { document.getElementById("homeView").className = "view-sec active"; document.getElementById("navHome").className = "b-item active"; }
