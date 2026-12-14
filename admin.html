@@ -6,59 +6,60 @@
 <title>GO-GROC Admin Panel</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: #121212; color: #fff; padding-bottom: 40px; }
-  #pinLock { position: fixed; inset: 0; background: #0D0D0D; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-  .pin-card { background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 16px; padding: 24px; width: 100%; max-width: 340px; text-align: center; }
-  .pin-inp { width: 100%; background: #262626; border: 1px solid #3A3A3A; color: #fff; padding: 14px; border-radius: 10px; font-size: 22px; text-align: center; letter-spacing: 8px; margin: 14px 0; outline: none; }
-  header { background: #1A1A1A; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2A2A2A; gap: 8px; }
-  .logo { color: #2ECC71; font-size: 20px; font-weight: 800; }
+  body { background: #0B0E11; color: #F9FAFB; padding-bottom: 40px; }
+  #pinLock { position: fixed; inset: 0; background: #080A0D; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .pin-card { background: #131820; border: 1px solid #263142; border-radius: 18px; padding: 24px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
+  .pin-inp { width: 100%; background: #0E1319; border: 1px solid #2ECC71; color: #fff; padding: 14px; border-radius: 12px; font-size: 22px; text-align: center; letter-spacing: 8px; margin: 14px 0; outline: none; }
+  header { background: #11161D; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1F2937; gap: 8px; }
+  .logo { color: #2ECC71; font-size: 20px; font-weight: 900; text-shadow: 0 0 12px rgba(46,204,113,0.3); }
   .hdr-btns { display: flex; gap: 6px; align-items: center; }
-  .tabs { display: flex; background: #1A1A1A; border-bottom: 1px solid #2A2A2A; }
-  .tab { flex: 1; text-align: center; padding: 12px; font-weight: 700; font-size: 13px; color: #888; cursor: pointer; border-bottom: 3px solid transparent; }
+  .tabs { display: flex; background: #11161D; border-bottom: 1px solid #1F2937; }
+  .tab { flex: 1; text-align: center; padding: 12px; font-weight: 800; font-size: 13px; color: #6B7280; cursor: pointer; border-bottom: 3px solid transparent; }
   .tab.active { color: #2ECC71; border-bottom-color: #2ECC71; }
   .section { padding: 14px; display: none; }
   .section.active { display: block; }
-  .card { background: #1E1E1E; border: 1px solid #2E2E2E; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .card { background: #131820; border: 1px solid #1F2937; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .stat-box { background: #1A1A1A; border: 1px solid #2C2C2C; border-radius: 12px; padding: 11px; }
-  .stat-lbl { font-size: 10px; color: #999; font-weight: 800; letter-spacing: 0.3px; }
+  .stat-box { background: #131820; border: 1px solid #1F2937; border-radius: 12px; padding: 11px; }
+  .stat-lbl { font-size: 10px; color: #9CA3AF; font-weight: 800; letter-spacing: 0.3px; }
   .stat-val { font-size: 19px; font-weight: 900; color: #2ECC71; margin-top: 2px; }
   .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; overflow-x: auto; }
-  .sub-tab { flex: 1; min-width: 75px; background: #1E1E1E; border: 1px solid #333; color: #aaa; padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
+  .sub-tab { flex: 1; min-width: 75px; background: #131820; border: 1px solid #263142; color: #9CA3AF; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
   .sub-tab.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
   .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; white-space: nowrap; }
   .status-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
-  .st-btn { background: #2A2A2A; color: #ccc; border: 1px solid #3A3A3A; padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .st-btn { background: #1B232E; color: #D1D5DB; border: 1px solid #2D3748; padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .st-btn.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .action-row { display: flex; gap: 6px; }
-  .btn-call { flex: 1; background: #F1C40F; color: #000; text-align: center; text-decoration: none; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; }
+  .btn-call { flex: 1; background: #FACC15; color: #000; text-align: center; text-decoration: none; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; }
   .btn-slip { flex: 1; background: #2563EB; color: #fff; border: none; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .btn-del { flex: 0.8; background: #3A1E1E; color: #E74C3C; border: 1px solid #E74C3C; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .input-box { width: 100%; background: #262626; border: 1px solid #333; color: #fff; padding: 11px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+  .btn-del { flex: 0.8; background: rgba(220,38,38,0.18); color: #F87171; border: 1px solid #EF4444; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .input-box { width: 100%; background: #0E1319; border: 1px solid #2D3748; color: #F9FAFB; padding: 11px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; outline: none; }
+  .input-box:focus { border-color: #2ECC71; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn-primary { width: 100%; background: #2ECC71; color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .btn-primary { width: 100%; background: #2ECC71; color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 15px; cursor: pointer; }
   .btn-scan { width: 100%; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #fff; border: 1px solid #60A5FA; padding: 11px 6px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
-  .menu-row { display: flex; align-items: center; justify-content: space-between; background: #1E1E1E; border: 1px solid #2C2C2C; padding: 10px; border-radius: 10px; margin-bottom: 10px; gap: 8px; }
-  .menu-thumb { width: 48px; height: 48px; border-radius: 8px; background: #262626; display: flex; align-items: center; justify-content: center; font-size: 26px; overflow: hidden; flex-shrink: 0; margin-right: 10px; }
+  .menu-row { display: flex; align-items: center; justify-content: space-between; background: #131820; border: 1px solid #1F2937; padding: 10px; border-radius: 12px; margin-bottom: 10px; gap: 8px; }
+  .menu-thumb { width: 48px; height: 48px; border-radius: 8px; background: #1A212C; display: flex; align-items: center; justify-content: center; font-size: 26px; overflow: hidden; flex-shrink: 0; margin-right: 10px; }
   .menu-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .toggle-btn { padding: 6px 9px; border-radius: 8px; border: none; font-weight: 700; font-size: 11px; cursor: pointer; }
   .inv-line { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
   .alert-banner { display: none; background: #DC2626; color: #fff; text-align: center; padding: 13px 10px; font-weight: 900; font-size: 14px; cursor: pointer; animation: pulseRed 1s infinite; }
   @keyframes pulseRed { 0%, 100% { background: #DC2626; } 50% { background: #991B1B; } }
-  .var-box { background: #161616; border: 1px dashed #3A3A3A; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+  .var-box { background: #0E1319; border: 1px dashed #2D3748; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
   .var-row { display: flex; gap: 5px; margin-bottom: 6px; align-items: center; }
   .var-row input { margin-bottom: 0; padding: 8px 6px; font-size: 12px; }
   .var-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .q-chip { background: #262626; color: #93C5FD; border: 1px solid #3B82F6; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .cat-pill-row { display: flex; justify-content: space-between; align-items: center; background: #161616; border: 1px solid #2C2C2C; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; }
-  .rider-assign-bar { display: flex; align-items: center; gap: 6px; background: #161616; border: 1px solid #2E2E2E; padding: 7px 10px; border-radius: 8px; margin-top: 8px; }
-  .chk-row { display: flex; align-items: center; justify-content: space-between; background: #161616; border: 1px solid #2E2E2E; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
-  .sec-sched-card { background: #161616; border: 1px solid #2E2E2E; padding: 11px 12px; border-radius: 12px; margin-bottom: 10px; }
-  .time-inp { background: #262626; border: 1px solid #444; color: #fff; padding: 6px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; width: 100%; }
-  .coll-pick-list { max-height: 165px; overflow-y: auto; background: #161616; border: 1px solid #2E2E2E; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
-  .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #222; }
-  .gal-pick-btn { width: 100%; background: #262626; border: 1px dashed #666; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
+  .q-chip { background: #1A212C; color: #93C5FD; border: 1px solid #3B82F6; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .cat-pill-row { display: flex; justify-content: space-between; align-items: center; background: #0E1319; border: 1px solid #1F2937; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; }
+  .rider-assign-bar { display: flex; align-items: center; gap: 6px; background: #0E1319; border: 1px solid #1F2937; padding: 7px 10px; border-radius: 8px; margin-top: 8px; }
+  .chk-row { display: flex; align-items: center; justify-content: space-between; background: #0E1319; border: 1px solid #1F2937; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+  .sec-sched-card { background: #0E1319; border: 1px solid #1F2937; padding: 11px 12px; border-radius: 12px; margin-bottom: 10px; }
+  .time-inp { background: #1A212C; border: 1px solid #2D3748; color: #fff; padding: 6px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; width: 100%; }
+  .coll-pick-list { max-height: 165px; overflow-y: auto; background: #0E1319; border: 1px solid #1F2937; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
+  .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #1A212C; }
+  .gal-pick-btn { width: 100%; background: #1A212C; border: 1px dashed #4B5563; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
 </style>
 </head>
 <body onclick="unlockAudio()">
@@ -67,10 +68,10 @@
   <div class="pin-card">
     <div style="font-size:32px;margin-bottom:6px;">🔐</div>
     <div class="logo">GO-GROC ADMIN</div>
-    <div style="font-size:12px;color:#999;margin-top:4px;">Enter 4-Digit Admin PIN</div>
+    <div style="font-size:12px;color:#9CA3AF;margin-top:4px;">Enter 4-Digit Admin PIN (Auto-Unlocks)</div>
     <input type="password" id="pinInp" class="pin-inp" maxlength="6" inputmode="numeric" placeholder="••••" onkeyup="if(event.key==='Enter')checkPin()">
     <button class="btn-primary" onclick="checkPin()">Unlock Panel</button>
-    <div id="pinErr" style="color:#E74C3C;font-size:12px;margin-top:8px;display:none;">Wrong PIN! Try again.</div>
+    <div id="pinErr" style="color:#F87171;font-size:12px;margin-top:8px;display:none;">Wrong PIN! Try again.</div>
   </div>
 </div>
 
@@ -79,11 +80,12 @@
 <header>
   <div>
     <div class="logo">GO-GROC</div>
-    <div style="font-size:11px;color:#999;">ADMIN PANEL</div>
+    <div style="font-size:10px;color:#9CA3AF;font-weight:700;">ADMIN PANEL</div>
   </div>
   <div class="hdr-btns">
-    <button id="soundToggleBtn" onclick="toggleSound(event)" style="background:#F1C40F;color:#000;border:none;padding:8px 10px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;">🔔 RINGTONE ON</button>
-    <button id="storeToggleBtn" onclick="toggleStore()" style="background:#2ECC71;color:#000;border:none;padding:8px 12px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;">STORE OPEN</button>
+    <button onclick="lockAdminNow()" style="background:#1F2937;color:#D1D5DB;border:1px solid #374151;padding:7px 9px;border-radius:18px;font-weight:800;font-size:11px;cursor:pointer;">🔒</button>
+    <button id="soundToggleBtn" onclick="toggleSound(event)" style="background:#FACC15;color:#000;border:none;padding:7px 10px;border-radius:18px;font-weight:800;font-size:11px;cursor:pointer;">🔔 RING</button>
+    <button id="storeToggleBtn" onclick="toggleStore()" style="background:#2ECC71;color:#000;border:none;padding:7px 11px;border-radius:18px;font-weight:900;font-size:11px;cursor:pointer;">STORE OPEN</button>
   </div>
 </header>
 
@@ -101,8 +103,8 @@
     <div class="stat-box"><div class="stat-lbl">ALL TOTAL ORDERS</div><div id="statAllCount" class="stat-val" style="color:#60A5FA;">0</div></div>
     <div class="stat-box"><div class="stat-lbl">📲 APP INSTALLS / USERS</div><div id="statInstalls" class="stat-val" style="color:#FBBF24;">0</div></div>
   </div>
-  <div style="background:#1A1A1A;border:1px solid #2C2C2C;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-    <span style="color:#999;font-weight:800;">ALL OVER SALE (DELIVERY):</span>
+  <div style="background:#131820;border:1px solid #1F2937;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+    <span style="color:#9CA3AF;font-weight:800;">ALL OVER SALE (DELIVERY):</span>
     <b id="statAllSales" style="color:#60A5FA;font-size:15px;">₹0</b>
   </div>
   <div class="sub-tabs">
@@ -111,7 +113,7 @@
     <div id="subRiders" class="sub-tab" onclick="setOrderFilter('riders')">🛵 Riders (<span id="cntRiders">0</span>)</div>
     <div id="subVendor" class="sub-tab" onclick="setOrderFilter('vendor')">🤝 Vendors</div>
   </div>
-  <div id="ordersList"><p style="text-align:center;color:#777;padding:30px;">Loading orders...</p></div>
+  <div id="ordersList"><p style="text-align:center;color:#9CA3AF;padding:30px;">Loading orders...</p></div>
 </div>
 
 <!-- MENU SECTION -->
@@ -188,14 +190,14 @@
       <div id="variantsContainer"></div>
     </div>
 
-    <div style="font-size:11px;color:#999;margin-bottom:4px;">Product Photo (Optional):</div>
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:4px;">Product Photo (Optional):</div>
     <input type="file" id="itemPhoto" accept="image/*" class="input-box" onchange="compressImage(event)">
     <img id="previewImg" style="width:70px;height:70px;object-fit:cover;border-radius:8px;display:none;margin-bottom:10px;">
     <button id="addItemBtn" class="btn-primary" onclick="saveMenuItem()">Add Item to Menu</button>
-    <button id="cancelEditBtn" onclick="resetForm()" style="display:none;width:100%;background:#333;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer;">Cancel Edit</button>
+    <button id="cancelEditBtn" onclick="resetForm()" style="display:none;width:100%;background:#1F2937;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer;">Cancel Edit</button>
   </div>
 
-  <h4 style="margin-bottom:8px;color:#ccc;">Current Menu Items (<span id="menuCount">0</span>)</h4>
+  <h4 style="margin-bottom:8px;color:#D1D5DB;">Current Menu Items (<span id="menuCount">0</span>)</h4>
   <input type="text" id="adminMenuSearch" class="input-box" placeholder="🔍 Search item in menu..." oninput="renderMenuAdminList()">
   <div id="menuList"></div>
 </div>
@@ -209,13 +211,13 @@
     <button type="button" class="gal-pick-btn" style="border-color:#FACC15;color:#FEF08A;" onclick="document.getElementById('ringtoneFileInp').click()">🎵 Choose Custom Ringtone (MP3 / Audio) from Phone</button>
     <div class="row-2">
       <button type="button" class="btn-primary" style="background:#FACC15;color:#000;" onclick="testLoudRingtone()">🔊 Test Ringtone</button>
-      <button type="button" class="btn-primary" style="background:#333;color:#fff;" onclick="resetDefaultRingtone()">Reset Default</button>
+      <button type="button" class="btn-primary" style="background:#1F2937;color:#fff;" onclick="resetDefaultRingtone()">Reset Default</button>
     </div>
   </div>
 
   <div class="card" style="border-color:#2ECC71;">
     <h3 style="font-size:15px;margin-bottom:4px;color:#2ECC71;">🕒 Individual Section Auto Open/Close by Time</h3>
-    <div style="font-size:11px;color:#999;margin-bottom:10px;">Set automatic Open & Close times for each section or tap ON/OFF manually anytime:</div>
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:10px;">Set automatic Open & Close times for each section or tap ON/OFF manually anytime:</div>
     <div id="sectionTogglesList"></div>
     <button id="saveSecSchedBtn" class="btn-primary" onclick="saveAllSectionSchedules()">💾 Save Section Auto Timings</button>
   </div>
@@ -241,7 +243,7 @@
     </div>
     <input type="text" id="collTitleInp" class="input-box" placeholder="Card Heading (e.g. 🔥 Most shopped near you)">
     <input type="text" id="collSubInp" class="input-box" placeholder="Sub-heading (e.g. Fast delivery in Makrana)">
-    <div style="font-size:11px;color:#aaa;margin-bottom:4px;">Select 3–4 items to highlight in this card:</div>
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:4px;">Select 3–4 items to highlight in this card:</div>
     <div id="collPickList" class="coll-pick-list"></div>
     <button class="btn-primary" style="background:#A855F7;color:#fff;" onclick="saveCollectionCard()">Save Collection Card</button>
   </div>
@@ -277,30 +279,29 @@
     <div class="chk-row">
       <div>
         <div style="font-size:13px;font-weight:700;">Single-Category Cart Lock</div>
-        <div style="font-size:11px;color:#999;">Grocery & Sabzi together; Fast Food separate</div>
+        <div style="font-size:11px;color:#9CA3AF;">Grocery & Sabzi together; Fast Food separate</div>
       </div>
       <input type="checkbox" id="singleCatLockChk" checked style="width:20px;height:20px;">
     </div>
     <div class="row-2">
       <div>
-        <div style="font-size:11px;color:#999;margin-bottom:4px;">Delivery Fee (₹)</div>
+        <div style="font-size:11px;color:#9CA3AF;margin-bottom:4px;">Delivery Fee (₹)</div>
         <input type="number" id="delFeeInp" class="input-box" value="30">
       </div>
       <div>
-        <div style="font-size:11px;color:#999;margin-bottom:4px;">Min Order Value (₹)</div>
+        <div style="font-size:11px;color:#9CA3AF;margin-bottom:4px;">Min Order Value (₹)</div>
         <input type="number" id="minOrdInp" class="input-box" value="99">
       </div>
     </div>
     <button class="btn-primary" onclick="saveStoreRules()">Save Delivery & Cart Rules</button>
   </div>
 
-  <!-- UPI PAYMENT SETTINGS WITH ON/OFF SWITCH -->
   <div class="card">
     <h3 style="font-size:15px;margin-bottom:8px;">💳 UPI Payment Settings</h3>
     <div class="chk-row">
       <div>
         <div style="font-size:13px;font-weight:700;">Enable UPI Payment Option</div>
-        <div style="font-size:11px;color:#999;">Turn OFF to allow Cash on Delivery (COD) only</div>
+        <div style="font-size:11px;color:#9CA3AF;">Turn OFF to allow Cash on Delivery (COD) only</div>
       </div>
       <input type="checkbox" id="upiEnabledChk" checked style="width:20px;height:20px;">
     </div>
@@ -316,7 +317,7 @@
       <input type="number" id="cpOffInp" class="input-box" placeholder="Off ₹" style="flex:1;margin-bottom:0;">
       <input type="number" id="cpMinInp" class="input-box" placeholder="Min ₹" style="flex:1;margin-bottom:0;">
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;background:#161616;padding:8px 10px;border-radius:8px;border:1px solid #2E2E2E;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;background:#0E1319;padding:8px 10px;border-radius:8px;border:1px solid #1F2937;">
       <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
         <input type="checkbox" id="cpOneTimeChk" checked style="width:16px;height:16px;"> 1-Time per Customer Only
       </label>
@@ -334,7 +335,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
@@ -354,29 +355,53 @@
     if (el) el.textContent = bestCnt;
   }
 
-  var adminPin = "1234";
-  if (sessionStorage.getItem("gg_admin_ok") === "1") document.getElementById("pinLock").style.display = "none";
+  // INSTANT AUTO-UNLOCK PIN (NO WAITING OR REPEATED TAPPING)
+  var adminPin = localStorage.getItem("gg_cached_pin") || "1234";
+  if (localStorage.getItem("gg_admin_unlocked") === "1") {
+    document.getElementById("pinLock").style.display = "none";
+  }
+
+  document.getElementById("pinInp").addEventListener("input", function() {
+    if (this.value.trim() === adminPin) checkPin();
+  });
 
   function checkPin() {
     if (document.getElementById("pinInp").value.trim() === adminPin) {
-      sessionStorage.setItem("gg_admin_ok", "1");
+      localStorage.setItem("gg_admin_unlocked", "1");
+      document.getElementById("pinErr").style.display = "none";
       document.getElementById("pinLock").style.display = "none";
       unlockAudio();
-    } else { document.getElementById("pinErr").style.display = "block"; }
+    } else {
+      document.getElementById("pinErr").style.display = "block";
+    }
+  }
+
+  function lockAdminNow() {
+    localStorage.removeItem("gg_admin_unlocked");
+    document.getElementById("pinInp").value = "";
+    document.getElementById("pinErr").style.display = "none";
+    document.getElementById("pinLock").style.display = "flex";
   }
 
   db.collection("settings").doc("security").onSnapshot(function(snap) {
-    if (snap.exists && snap.data().pin) adminPin = String(snap.data().pin);
+    if (snap.exists && snap.data().pin) {
+      adminPin = String(snap.data().pin);
+      localStorage.setItem("gg_cached_pin", adminPin);
+    }
   });
 
   function saveNewPin() {
     var np = document.getElementById("newPinInp").value.trim();
     if (np.length < 4) { alert("Enter at least 4 digits!"); return; }
     db.collection("settings").doc("security").set({ pin: np }).then(function() {
-      adminPin = np; document.getElementById("newPinInp").value = ""; alert("Admin PIN updated!");
+      adminPin = np;
+      localStorage.setItem("gg_cached_pin", np);
+      document.getElementById("newPinInp").value = "";
+      alert("Admin PIN updated!");
     });
   }
 
+  // LOUD RINGTONE + CUSTOM MP3 AUDIO ENGINE
   var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
   var customRingtoneData = localStorage.getItem("gg_custom_ringtone") || "";
   var customRingtoneName = localStorage.getItem("gg_custom_ringtone_name") || "";
@@ -499,9 +524,9 @@
     soundEnabled = !soundEnabled;
     if (!soundEnabled) dismissNewOrderAlarm();
     var btn = document.getElementById("soundToggleBtn");
-    btn.textContent = soundEnabled ? "🔔 RINGTONE ON" : "🔕 MUTED";
-    btn.style.background = soundEnabled ? "#F1C40F" : "#444";
-    btn.style.color = soundEnabled ? "#000" : "#ccc";
+    btn.textContent = soundEnabled ? "🔔 RING" : "🔕 MUTE";
+    btn.style.background = soundEnabled ? "#FACC15" : "#374151";
+    btn.style.color = soundEnabled ? "#000" : "#D1D5DB";
   }
 
   function isWithinTimeRange(openStr, closeStr) {
@@ -586,7 +611,7 @@
   function renderSectionToggles() {
     var box = document.getElementById("sectionTogglesList");
     if (!box) return;
-    if (!storeTabsList.length) { box.innerHTML = '<div style="font-size:12px;color:#888;">Loading sections...</div>'; return; }
+    if (!storeTabsList.length) { box.innerHTML = '<div style="font-size:12px;color:#9CA3AF;">Loading sections...</div>'; return; }
     box.innerHTML = storeTabsList.map(function(t, idx) {
       var isOpen = isSectionCurrentlyOpen(t.name);
       var sch = sectionSchedules[t.name] || { auto: false, open: "08:00", close: "22:00" };
@@ -596,16 +621,16 @@
 
       return '<div class="sec-sched-card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#2ECC71' : '#F87171') + ';margin-top:2px;">' + statusTxt + '</div></div>' +
+          '<div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#4ADE80' : '#F87171') + ';margin-top:2px;">' + statusTxt + '</div></div>' +
           '<button onclick="toggleSectionState(\'' + t.name.replace(/'/g, "\\'") + '\')" style="background:' + (isOpen ? '#2ECC71' : '#EF4444') + ';color:' + (isOpen ? '#000' : '#fff') + ';border:none;padding:7px 14px;border-radius:20px;font-weight:900;font-size:11px;cursor:pointer;">' + (isOpen ? 'ON (OPEN)' : 'OFF (CLOSED)') + '</button>' +
         '</div>' +
-        '<div style="border-top:1px solid #262626;padding-top:8px;display:flex;flex-direction:column;gap:6px;">' +
+        '<div style="border-top:1px solid #1F2937;padding-top:8px;display:flex;flex-direction:column;gap:6px;">' +
           '<label style="font-size:12px;font-weight:700;color:#93C5FD;display:flex;align-items:center;gap:6px;cursor:pointer;">' +
             '<input type="checkbox" id="secAuto_' + idx + '"' + (sch.auto ? ' checked' : '') + ' style="width:16px;height:16px;"> Enable Automatic Open/Close Time' +
           '</label>' +
           '<div class="row-2">' +
-            '<div><div style="font-size:10px;color:#999;margin-bottom:2px;">Open Time</div><input type="time" id="secOpen_' + idx + '" class="time-inp" value="' + (sch.open || '08:00') + '"></div>' +
-            '<div><div style="font-size:10px;color:#999;margin-bottom:2px;">Close Time</div><input type="time" id="secClose_' + idx + '" class="time-inp" value="' + (sch.close || '22:00') + '"></div>' +
+            '<div><div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Open Time</div><input type="time" id="secOpen_' + idx + '" class="time-inp" value="' + (sch.open || '08:00') + '"></div>' +
+            '<div><div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Close Time</div><input type="time" id="secClose_' + idx + '" class="time-inp" value="' + (sch.close || '22:00') + '"></div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -756,6 +781,7 @@
     statusBox.style.display = "block"; statusBox.textContent = "⏳ Scanning image text...";
     var reader = new FileReader();
     reader.onload = function(e) {
+      if (typeof Tesseract === "undefined") { statusBox.textContent = "⚠️ Scanner still loading, try again in 2 sec."; return; }
       Tesseract.recognize(e.target.result, "eng").then(function(res) {
         var text = (res.data && res.data.text) ? res.data.text : "";
         var lines = text.split("\n").map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 2; });
@@ -824,7 +850,7 @@
     }
     var btn = document.getElementById("storeToggleBtn");
     btn.textContent = storeOpen ? "STORE OPEN" : "STORE CLOSED";
-    btn.style.background = storeOpen ? "#2ECC71" : "#E74C3C";
+    btn.style.background = storeOpen ? "#2ECC71" : "#EF4444";
     btn.style.color = storeOpen ? "#000" : "#fff";
   });
 
@@ -858,7 +884,7 @@
   function renderCouponsAdmin() {
     document.getElementById("couponsAdminList").innerHTML = couponsList.map(function(c, idx) {
       var oneTag = c.oneTime ? ' <span style="background:#7C2D12;color:#FDBA74;padding:1px 6px;border-radius:4px;font-size:10px;">1-TIME</span>' : '';
-      return '<div class="cat-pill-row"><div><b style="color:#2ECC71;">' + c.code + '</b>' + oneTag + ' <span style="font-size:12px;color:#ccc;">(₹' + c.off + ' off on min ₹' + (c.min || 99) + ')</span></div><button class="toggle-btn" style="background:#3A1E1E;color:#E74C3C;" onclick="deleteCoupon(' + idx + ')">Del</button></div>';
+      return '<div class="cat-pill-row"><div><b style="color:#2ECC71;">' + c.code + '</b>' + oneTag + ' <span style="font-size:12px;color:#D1D5DB;">(₹' + c.off + ' off on min ₹' + (c.min || 99) + ')</span></div><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteCoupon(' + idx + ')">Del</button></div>';
     }).join("");
   }
   function addCoupon() {
@@ -883,7 +909,7 @@
     sel.innerHTML = '<option value="ALL">🌐 All Top Tabs</option>' + storeTabsList.map(function(t) { return '<option value="' + t.name + '">' + t.icon + ' ' + t.name + '</option>'; }).join("");
     if (prev) sel.value = prev;
     document.getElementById("storeTabsAdminList").innerHTML = storeTabsList.map(function(t, idx) {
-      return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + t.icon + ' ' + t.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editStoreTab(' + idx + ')">Edit</button><button class="toggle-btn" style="background:#3A1E1E;color:#E74C3C;" onclick="deleteStoreTab(' + idx + ')">Del</button></div></div>';
+      return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + t.icon + ' ' + t.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editStoreTab(' + idx + ')">Edit</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteStoreTab(' + idx + ')">Del</button></div></div>';
     }).join("");
     renderSectionToggles();
   }
@@ -914,7 +940,7 @@
     sel.innerHTML = categoriesList.map(function(c) { return '<option value="' + c.name + '">' + c.icon + ' ' + c.name + '</option>'; }).join("");
     if (prevVal) sel.value = prevVal;
     document.getElementById("catListAdmin").innerHTML = categoriesList.map(function(c, idx) {
-      return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + c.icon + ' ' + c.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editCategory(' + idx + ')">Edit</button><button class="toggle-btn" style="background:#3A1E1E;color:#E74C3C;" onclick="deleteCategory(' + idx + ')">Del</button></div></div>';
+      return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + c.icon + ' ' + c.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editCategory(' + idx + ')">Edit</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteCategory(' + idx + ')">Del</button></div></div>';
     }).join("");
   }
   function editCategory(idx) {
@@ -946,13 +972,13 @@
       '<input type="text" class="input-box v-lbl" placeholder="Option" value="' + (label || "") + '" style="flex:2">' +
       '<input type="number" class="input-box v-prc" placeholder="Price" value="' + (price || "") + '" style="flex:1">' +
       '<input type="number" class="input-box v-mrp" placeholder="MRP" value="' + (mrp || "") + '" style="flex:1">' +
-      '<button type="button" onclick="toggleVarStockBtn(this)" style="background:' + (stock ? '#2ECC71' : '#555') + ';color:' + (stock ? '#000' : '#fff') + ';border:none;padding:8px 7px;border-radius:8px;font-weight:800;font-size:11px;">' + (stock ? 'In' : 'Out') + '</button>' +
-      '<button type="button" onclick="this.parentElement.remove()" style="background:#3A1E1E;color:#E74C3C;border:none;padding:8px 8px;border-radius:8px;font-weight:800;">✕</button>';
+      '<button type="button" onclick="toggleVarStockBtn(this)" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + ';border:none;padding:8px 7px;border-radius:8px;font-weight:800;font-size:11px;">' + (stock ? 'In' : 'Out') + '</button>' +
+      '<button type="button" onclick="this.parentElement.remove()" style="background:rgba(220,38,38,0.2);color:#F87171;border:none;padding:8px 8px;border-radius:8px;font-weight:800;">✕</button>';
     box.appendChild(row);
   }
   function toggleVarStockBtn(btn) {
     var row = btn.parentElement, nextIn = !(row.getAttribute("data-stock") === "1");
-    row.setAttribute("data-stock", nextIn ? "1" : "0"); btn.textContent = nextIn ? "In" : "Out"; btn.style.background = nextIn ? "#2ECC71" : "#555";
+    row.setAttribute("data-stock", nextIn ? "1" : "0"); btn.textContent = nextIn ? "In" : "Out"; btn.style.background = nextIn ? "#2ECC71" : "#374151";
   }
   function addSML() {
     var base = Number(document.getElementById("itemPrice").value) || "";
@@ -1000,12 +1026,12 @@
       if (!o.riderSettled && (o.paymentMethod || "COD").indexOf("COD") !== -1) rec.pendingCash += Number(o.total) || 0;
     });
     var list = Object.keys(rMap).map(function(k) { return rMap[k]; });
-    if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No riders logged in yet.</p>'; return; }
+    if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">No riders logged in yet.</p>'; return; }
     container.innerHTML = list.map(function(r) {
       return '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<div><b style="font-size:15px;">🛵 ' + r.name + '</b> <span style="font-size:11px;color:#999;">(' + r.phone + ')</span></div>' +
-          '<span class="badge" style="background:' + (r.online ? '#2ECC71' : '#444') + ';color:' + (r.online ? '#000' : '#ccc') + ';">' + (r.online ? 'ONLINE' : 'OFFLINE') + '</span>' +
+          '<div><b style="font-size:15px;">🛵 ' + r.name + '</b> <span style="font-size:11px;color:#9CA3AF;">(' + r.phone + ')</span></div>' +
+          '<span class="badge" style="background:' + (r.online ? '#2ECC71' : '#374151') + ';color:' + (r.online ? '#000' : '#D1D5DB') + ';">' + (r.online ? 'ONLINE' : 'OFFLINE') + '</span>' +
         '</div>' +
         '<div class="inv-line"><span>Today Deliveries / Total</span><b>' + r.todayTrips + ' / ' + r.allTrips + '</b></div>' +
         '<div class="inv-line"><span>Today Delivery Fee Earned</span><b style="color:#60A5FA;">₹' + r.todayFee + '</b></div>' +
@@ -1037,7 +1063,6 @@
     return (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab : "Grocery";
   }
 
-  // COMPACT VENDOR HISAB WITH COLLAPSIBLE ITEM LIST (NEVER GETS OVERCROWDED)
   function renderVendorHisab() {
     var todayStr = new Date().toDateString(), map = {};
     allOrdersDocs.forEach(function(o) {
@@ -1069,15 +1094,15 @@
       return '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
           '<b style="color:#FBBF24;font-size:15px;">' + icon + ' ' + v + '</b>' +
-          '<span onclick="toggleBox(\'' + boxId + '\', this)" style="font-size:11px;color:#2ECC71;font-weight:800;cursor:pointer;background:#161616;padding:4px 8px;border-radius:6px;border:1px solid #2E2E2E;">Show Items (' + map[v].count + ') ▾</span>' +
+          '<span onclick="toggleBox(\'' + boxId + '\', this)" style="font-size:11px;color:#2ECC71;font-weight:800;cursor:pointer;background:#0E1319;padding:4px 8px;border-radius:6px;border:1px solid #1F2937;">Show Items (' + map[v].count + ') ▾</span>' +
         '</div>' +
         '<div class="inv-line"><span>Today Item Sales</span><b style="color:#2ECC71;font-size:15px;">₹' + map[v].todayItems + '</b></div>' +
         '<div class="inv-line"><span>All-Time Item Sales</span><b style="color:#60A5FA;font-size:15px;">₹' + map[v].allItems + '</b></div>' +
-        '<div id="' + boxId + '" style="display:none;font-size:11px;color:#9CA3AF;margin-top:8px;background:#161616;padding:8px;border-radius:8px;line-height:1.45;max-height:130px;overflow-y:auto;">' +
+        '<div id="' + boxId + '" style="display:none;font-size:11px;color:#9CA3AF;margin-top:8px;background:#0E1319;padding:8px;border-radius:8px;line-height:1.45;max-height:130px;overflow-y:auto;">' +
           '<b style="color:#E5E7EB;">' + lblPrefix + '</b>' + showList.join(" • ") +
         '</div>' +
       '</div>';
-    }).join("") : '<p style="text-align:center;color:#777;padding:30px;">No vendor data yet.</p>';
+    }).join("") : '<p style="text-align:center;color:#9CA3AF;padding:30px;">No vendor data yet.</p>';
   }
 
   function renderOrdersAdmin() {
@@ -1102,7 +1127,7 @@
     if (orderFilter === "vendor") { renderVendorHisab(); return; }
 
     var list = orderFilter === "active" ? activeList : doneList, container = document.getElementById("ordersList");
-    if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">No ' + orderFilter + ' orders.</p>'; return; }
+    if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">No ' + orderFilter + ' orders.</p>'; return; }
 
     container.innerHTML = list.map(function(o) {
       var itemsHtml = (o.items || []).map(function(i) { return '<div class="inv-line"><span>' + i.qty + 'x ' + i.name + '</span><b>₹' + (i.price * i.qty) + '</b></div>'; }).join("");
@@ -1120,10 +1145,10 @@
           '<span class="badge">' + (o.status || 'Placed') + '</span>' +
         '</div>' +
         '<div style="font-size:13px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
-        '<div style="font-size:12px;color:#aaa;margin-bottom:8px;">📍 ' + o.address + '</div>' +
-        '<div style="background:#161616;padding:8px;border-radius:8px;margin-bottom:8px;">' + itemsHtml + '</div>' +
+        '<div style="font-size:12px;color:#9CA3AF;margin-bottom:8px;">📍 ' + o.address + '</div>' +
+        '<div style="background:#0E1319;padding:8px;border-radius:8px;margin-bottom:8px;">' + itemsHtml + '</div>' +
         '<div style="font-size:15px;font-weight:800;color:#2ECC71;text-align:right;">Total: ₹' + o.total + (o.couponCode ? ' <span style="font-size:11px;color:#FACC15;">(' + o.couponCode + ')</span>' : '') + '</div>' +
-        '<div class="rider-assign-bar"><span style="font-size:12px;color:#93C5FD;">🛵 Rider:</span><select onchange="assignRiderToOrder(\'' + o.id + '\', this.value)" style="flex:1;background:#262626;color:#fff;border:1px solid #3A3A3A;padding:6px;border-radius:6px;">' + riderOpts + '</select></div>' +
+        '<div class="rider-assign-bar"><span style="font-size:12px;color:#93C5FD;">🛵 Rider:</span><select onchange="assignRiderToOrder(\'' + o.id + '\', this.value)" style="flex:1;background:#1A212C;color:#fff;border:1px solid #2D3748;padding:6px;border-radius:6px;">' + riderOpts + '</select></div>' +
         '<div class="status-btns">' + statuses.map(function(s) { return '<button class="st-btn ' + (o.status === s ? 'active' : '') + '" onclick="setOrderStatus(\'' + o.id + '\',\'' + s + '\')">' + s + '</button>'; }).join("") + '</div>' +
         '<div class="action-row"><a href="tel:' + o.phone + '" class="btn-call">CALL</a><button class="btn-del" onclick="removeOrder(\'' + o.id + '\')">DEL</button></div>' +
       '</div>';
@@ -1200,7 +1225,7 @@
     document.getElementById("menuList").innerHTML = filtered.map(function(m) {
       var stock = m.inStock !== false;
       var thumb = m.image ? '<img src="' + m.image + '">' : (m.emoji || "🛒");
-      return '<div class="menu-row"><div style="display:flex;align-items:center;flex:1;"><div class="menu-thumb">' + thumb + '</div><div><div style="font-size:10px;color:#2ECC71;">' + (m.category || '') + '</div><div style="font-weight:700;font-size:13px;">' + m.name + '</div><div style="color:#2ECC71;font-weight:700;">₹' + m.price + '</div></div></div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editMenu(\'' + m.id + '\')">Edit</button><button class="toggle-btn" style="background:' + (stock ? '#2ECC71' : '#555') + ';color:' + (stock ? '#000' : '#fff') + '" onclick="toggleStock(\'' + m.id + '\',' + stock + ')">' + (stock ? 'In' : 'Out') + '</button><button class="toggle-btn" style="background:#3A1E1E;color:#E74C3C;" onclick="deleteMenu(\'' + m.id + '\')">Del</button></div></div>';
+      return '<div class="menu-row"><div style="display:flex;align-items:center;flex:1;"><div class="menu-thumb">' + thumb + '</div><div><div style="font-size:10px;color:#2ECC71;">' + (m.category || '') + '</div><div style="font-weight:700;font-size:13px;">' + m.name + '</div><div style="color:#2ECC71;font-weight:700;">₹' + m.price + '</div></div></div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editMenu(\'' + m.id + '\')">Edit</button><button class="toggle-btn" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + '" onclick="toggleStock(\'' + m.id + '\',' + stock + ')">' + (stock ? 'In' : 'Out') + '</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteMenu(\'' + m.id + '\')">Del</button></div></div>';
     }).join("");
   }
 
