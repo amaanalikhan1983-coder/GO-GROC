@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#0B0E11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,152 +13,170 @@
 <title>GO-GROC Makrana</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #F4F6F9; color: #111827; padding-bottom: 84px; }
+  body { background: #0B0E11; color: #F9FAFB; padding-bottom: 88px; }
 
-  .top-wrap { background: #121212; color: #fff; padding: 8px 10px 12px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 100; }
-  .store-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; padding-right: 6px; }
-  .store-tabs::-webkit-scrollbar { display: none; }
-  .s-tab { flex: 0 0 auto; width: auto; padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #2C2C2C; background: #1E1E1E; color: #D1D5DB; white-space: nowrap; transition: 0.15s; }
-  .s-tab.active.green { background: #2ECC71; color: #000; border-color: #2ECC71; }
-  .s-tab.active.yellow { background: #FACC15; color: #000; border-color: #FACC15; }
-  .s-tab.active.pink { background: #F43F5E; color: #fff; border-color: #F43F5E; }
-  .s-tab.active.blue { background: #3B82F6; color: #fff; border-color: #3B82F6; }
-  .closed-tag { background: #DC2626; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 6px; margin-left: 4px; }
-
+  /* CYBER DARK & NEON TOP HEADER */
+  .top-wrap { background: linear-gradient(180deg, #11161D 0%, #0D1117 100%); color: #fff; padding: 10px 12px 12px; border-bottom: 1px solid #1F2937; position: sticky; top: 0; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
   .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .brand-title { font-size: 20px; font-weight: 900; color: #2ECC71; letter-spacing: 0.3px; }
-  .open-pill { background: #14532D; color: #4ADE80; border: 1px solid #22C55E; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
-  .open-pill.closed { background: #7F1D1D; color: #FCA5A5; border-color: #EF4444; }
+  .brand-title { font-size: 21px; font-weight: 900; color: #2ECC71; letter-spacing: 0.4px; text-shadow: 0 0 14px rgba(46,204,113,0.35); }
+  .open-pill { background: rgba(46,204,113,0.12); color: #4ADE80; border: 1px solid rgba(46,204,113,0.5); padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 0.3px; box-shadow: 0 0 10px rgba(46,204,113,0.18); }
+  .open-pill.closed { background: rgba(239,68,68,0.15); color: #FCA5A5; border-color: rgba(239,68,68,0.5); box-shadow: none; }
 
-  .addr-bar { background: #1F2937; border: 1px solid #374151; border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; cursor: pointer; }
+  .addr-bar { background: #141A23; border: 1px solid #242E3D; border-radius: 12px; padding: 8px 11px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; cursor: pointer; }
   .addr-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #E5E7EB; flex: 1; margin-right: 8px; }
-  .search-inp { width: 100%; background: #fff; border: none; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #111; outline: none; }
+  .search-inp { width: 100%; background: #141A23; border: 1px solid #263142; border-radius: 12px; padding: 10px 13px; font-size: 14px; color: #F9FAFB; outline: none; transition: 0.15s; }
+  .search-inp::placeholder { color: #6B7280; }
+  .search-inp:focus { border-color: #2ECC71; box-shadow: 0 0 0 2px rgba(46,204,113,0.18); }
 
-  .occasion-wrap { padding: 12px 12px 2px; display: none; }
-  .occasion-banner { width: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; background: #111; }
+  /* 3-COLUMN CYBER STORE CARDS (NO CLIPPING) */
+  .store-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 10px 12px 2px; }
+  .s-tab { padding: 9px 6px; border-radius: 12px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #1F2937; background: #131820; color: #D1D5DB; line-height: 1.25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: 0.15s; }
+  .s-tab.active.green { background: rgba(46,204,113,0.14); color: #4ADE80; border: 1.5px solid #2ECC71; box-shadow: 0 0 14px rgba(46,204,113,0.22); }
+  .s-tab.active.yellow { background: rgba(250,204,21,0.14); color: #FDE047; border: 1.5px solid #FACC15; box-shadow: 0 0 14px rgba(250,204,21,0.2); }
+  .s-tab.active.pink { background: rgba(244,63,94,0.15); color: #FDA4AF; border: 1.5px solid #F43F5E; box-shadow: 0 0 14px rgba(244,63,94,0.2); }
+  .s-tab.active.blue { background: rgba(59,130,246,0.15); color: #93C5FD; border: 1.5px solid #3B82F6; box-shadow: 0 0 14px rgba(59,130,246,0.2); }
+  .status-mini { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 6px; }
+  .status-mini.open { background: rgba(46,204,113,0.15); color: #4ADE80; }
+  .status-mini.closed { background: rgba(220,38,38,0.25); color: #FCA5A5; }
+
+  /* OCCASION BANNER */
+  .occasion-wrap { padding: 10px 12px 2px; display: none; }
+  .occasion-banner { width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid rgba(46,204,113,0.35); box-shadow: 0 6px 18px rgba(0,0,0,0.45); position: relative; background: #131820; }
   .occasion-banner img { width: 100%; max-height: 165px; object-fit: cover; display: block; }
-  .occasion-cap { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 800; }
+  .occasion-cap { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(11,14,17,0.92)); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 800; }
 
-  .coll-wrap { padding: 12px 12px 2px; display: none; }
-  .coll-card { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); border: 1px solid #86EFAC; border-radius: 16px; padding: 12px; }
+  /* NEON COLLECTION DEAL CARD */
+  .coll-wrap { padding: 10px 12px 2px; display: none; }
+  .coll-card { background: linear-gradient(135deg, #11221A 0%, #131922 100%); border: 1px solid rgba(46,204,113,0.45); border-radius: 16px; padding: 12px; box-shadow: 0 0 18px rgba(46,204,113,0.12); }
   .coll-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .coll-title { font-size: 16px; font-weight: 900; color: #14532D; }
-  .coll-sub { font-size: 11px; font-weight: 700; color: #166534; }
-  .coll-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; gap: 8px; }
+  .coll-title { font-size: 15px; font-weight: 900; color: #4ADE80; }
+  .coll-sub { font-size: 11px; font-weight: 700; color: #9CA3AF; }
+  .coll-row { display: flex; align-items: center; justify-content: space-between; background: #0E1319; border: 1px solid #1F2937; border-radius: 12px; padding: 8px 10px; margin-bottom: 7px; gap: 8px; }
   .coll-row:last-child { margin-bottom: 0; }
-  .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #F8FAFC; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; padding: 2px; }
+  .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #1A222D; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; padding: 2px; }
   .coll-thumb img { width: 100%; height: 100%; object-fit: contain; }
 
+  /* CATEGORIES */
   .sec-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 8px; }
-  .sec-title { font-size: 16px; font-weight: 900; color: #111827; }
+  .sec-title { font-size: 16px; font-weight: 900; color: #F9FAFB; letter-spacing: 0.2px; }
   .cat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px; }
-  .cat-tile { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; }
-  .cat-tile.active { border: 2px solid #16A34A; background: #F0FDF4; }
-  .cat-icon-box { width: 54px; height: 54px; margin: 0 auto 5px; background: #F8FAFC; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; padding: 3px; }
-  .cat-icon-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
-  .cat-lbl { font-size: 11px; font-weight: 800; color: #1F2937; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cat-tile { background: #131820; border: 1px solid #1F2937; border-radius: 14px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .cat-tile.active { border: 1.5px solid #2ECC71; background: rgba(46,204,113,0.12); box-shadow: 0 0 12px rgba(46,204,113,0.2); }
+  .cat-icon-box { width: 52px; height: 52px; margin: 0 auto 5px; background: #1B232E; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; overflow: hidden; padding: 3px; }
+  .cat-icon-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  .cat-lbl { font-size: 11px; font-weight: 800; color: #E5E7EB; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+  /* DARK PRODUCT CARDS */
   .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
-  .p-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  .p-card { background: #131820; border: 1px solid #1F2937; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
   .disc-tag { position: absolute; top: 8px; left: 8px; background: #2563EB; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; z-index: 2; }
-  .wish-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.92); border: 1px solid #E5E7EB; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; z-index: 2; }
+  .wish-btn { position: absolute; top: 8px; right: 8px; background: rgba(19,24,32,0.88); border: 1px solid #2D3748; width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; z-index: 2; }
   .p-click-area { cursor: pointer; }
-  .p-img { width: 100%; height: 118px; background: #F8FAFC; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 44px; overflow: hidden; margin-bottom: 8px; padding: 5px; }
+  .p-img { width: 100%; height: 118px; background: #1A212C; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 44px; overflow: hidden; margin-bottom: 8px; padding: 5px; }
   .p-img img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
-  .p-name { font-size: 13px; font-weight: 800; color: #111827; line-height: 1.25; margin-bottom: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .p-var { font-size: 11px; color: #6B7280; margin-bottom: 6px; }
+  .p-name { font-size: 13px; font-weight: 800; color: #F9FAFB; line-height: 1.25; margin-bottom: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .p-var { font-size: 11px; color: #9CA3AF; margin-bottom: 6px; }
   .p-bot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-  .p-price { font-size: 15px; font-weight: 900; color: #111827; }
-  .p-mrp { font-size: 11px; color: #9CA3AF; text-decoration: line-through; margin-left: 3px; }
-  .add-btn { background: #F0FDF4; color: #16A34A; border: 1.5px solid #16A34A; padding: 5px 14px; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; }
-  .qty-box { display: flex; align-items: center; background: #16A34A; color: #fff; border-radius: 8px; overflow: hidden; }
-  .qty-box button { background: transparent; border: none; color: #fff; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
-  .qty-box span { font-size: 12px; font-weight: 800; padding: 0 4px; }
+  .p-price { font-size: 15px; font-weight: 900; color: #F9FAFB; }
+  .p-mrp { font-size: 11px; color: #6B7280; text-decoration: line-through; margin-left: 3px; }
+  .add-btn { background: rgba(46,204,113,0.14); color: #4ADE80; border: 1.5px solid #2ECC71; padding: 5px 13px; border-radius: 9px; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .qty-box { display: flex; align-items: center; background: #2ECC71; color: #000; border-radius: 9px; overflow: hidden; }
+  .qty-box button { background: transparent; border: none; color: #000; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
+  .qty-box span { font-size: 12px; font-weight: 900; padding: 0 4px; }
 
-  .pd-page { position: fixed; inset: 0; background: #F4F6F9; z-index: 250; display: none; flex-direction: column; }
+  /* PRODUCT DETAIL PAGE (DARK) */
+  .pd-page { position: fixed; inset: 0; background: #0B0E11; z-index: 250; display: none; flex-direction: column; }
   .pd-scroll { flex: 1; overflow-y: auto; padding-bottom: 86px; }
-  .pd-hero { background: #fff; padding: 14px; position: relative; border-bottom: 1px solid #E5E7EB; }
+  .pd-hero { background: #131820; padding: 14px; position: relative; border-bottom: 1px solid #1F2937; }
   .pd-top-btns { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .pd-circle-btn { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.08); cursor: pointer; }
+  .pd-circle-btn { width: 36px; height: 36px; border-radius: 50%; background: #1B232E; border: 1px solid #2D3748; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; cursor: pointer; }
   .pd-hero-img { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; font-size: 80px; }
   .pd-hero-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
-  .pd-meta-strip { background: #F8FAFC; padding: 9px 14px; font-size: 12px; font-weight: 700; color: #16A34A; display: flex; gap: 14px; border-bottom: 1px solid #E5E7EB; }
-  .pd-card { background: #fff; margin: 10px 12px; border-radius: 14px; padding: 14px; border: 1px solid #E5E7EB; }
+  .pd-meta-strip { background: #11161D; padding: 9px 14px; font-size: 12px; font-weight: 700; color: #4ADE80; display: flex; gap: 14px; border-bottom: 1px solid #1F2937; }
+  .pd-card { background: #131820; margin: 10px 12px; border-radius: 14px; padding: 14px; border: 1px solid #1F2937; }
   .pd-var-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .pd-var-pill { border: 1.5px solid #D1D5DB; border-radius: 12px; padding: 10px 8px; cursor: pointer; background: #fff; }
-  .pd-var-pill.active { border-color: #16A34A; background: #F0FDF4; }
+  .pd-var-pill { border: 1.5px solid #2D3748; border-radius: 12px; padding: 10px 8px; cursor: pointer; background: #1A212C; }
+  .pd-var-pill.active { border-color: #2ECC71; background: rgba(46,204,113,0.14); }
   .pd-trust-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 12px; }
-  .pd-trust-box { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #374151; }
-  .pd-bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 260; }
+  .pd-trust-box { background: #131820; border: 1px solid #1F2937; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #D1D5DB; }
+  .pd-bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #131820; border-top: 1px solid #1F2937; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 260; }
 
-  .addr-type-row { display: flex; gap: 8px; background: #F3F4F6; padding: 4px; border-radius: 24px; margin-bottom: 14px; }
-  .atype-pill { flex: 1; text-align: center; padding: 8px 6px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #4B5563; cursor: pointer; transition: 0.15s; }
-  .atype-pill.active { background: #111827; color: #fff; }
-  .saved-addr-chip { display: flex; justify-content: space-between; align-items: center; background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; }
-  .gps-btn { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 10px; }
+  /* ADDRESS & MODALS (DARK) */
+  .addr-type-row { display: flex; gap: 8px; background: #0E1319; border: 1px solid #1F2937; padding: 4px; border-radius: 24px; margin-bottom: 14px; }
+  .atype-pill { flex: 1; text-align: center; padding: 8px 6px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #9CA3AF; cursor: pointer; transition: 0.15s; }
+  .atype-pill.active { background: #2ECC71; color: #000; }
+  .saved-addr-chip { display: flex; justify-content: space-between; align-items: center; background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.4); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; }
+  .gps-btn { background: rgba(59,130,246,0.15); color: #93C5FD; border: 1px solid rgba(59,130,246,0.45); padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 10px; }
 
-  .skel { background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 10px; }
+  .skel { background: linear-gradient(90deg, #131820 25%, #1E2633 50%, #131820 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 12px; }
   @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-  .cart-bar { position: fixed; bottom: 64px; left: 12px; right: 12px; background: #16A34A; color: #fff; padding: 12px 16px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(22,163,74,0.35); z-index: 95; cursor: pointer; }
+  /* NEON FLOATING CART BAR */
+  .cart-bar { position: fixed; bottom: 68px; left: 12px; right: 12px; background: linear-gradient(135deg, #2ECC71, #16A34A); color: #000; padding: 12px 16px; border-radius: 16px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 22px rgba(46,204,113,0.4); z-index: 95; cursor: pointer; }
 
-  .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB; display: flex; height: 58px; z-index: 100; }
+  /* DARK BOTTOM NAV */
+  .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #11161D; border-top: 1px solid #1F2937; display: flex; height: 60px; z-index: 100; }
   .b-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #6B7280; cursor: pointer; }
-  .b-item.active { color: #16A34A; font-weight: 900; }
+  .b-item.active { color: #2ECC71; font-weight: 900; }
   .b-ico { font-size: 18px; margin-bottom: 2px; }
 
   .view-sec { display: none; }
   .view-sec.active { display: block; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
-  .modal-sheet { background: #fff; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px; max-height: 92vh; overflow-y: auto; }
-  .inp { width: 100%; border: 1px solid #D1D5DB; border-radius: 10px; padding: 11px; font-size: 14px; margin-bottom: 10px; outline: none; background: #F9FAFB; }
-  .inp:focus { border-color: #16A34A; background: #fff; }
-  .btn-main { width: 100%; background: #16A34A; color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; transition: 0.15s; }
-  .btn-main.locked { background: #9CA3AF; color: #fff; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+  .modal-sheet { background: #131820; color: #F9FAFB; border-top: 1px solid #263142; width: 100%; max-width: 480px; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+  .inp { width: 100%; border: 1px solid #2D3748; border-radius: 10px; padding: 11px; font-size: 14px; margin-bottom: 10px; outline: none; background: #0E1319; color: #F9FAFB; }
+  .inp:focus { border-color: #2ECC71; }
+  .btn-main { width: 100%; background: #2ECC71; color: #000; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; transition: 0.15s; }
+  .btn-main.locked { background: #374151; color: #9CA3AF; }
   .min-ord-banner { padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; margin-bottom: 12px; text-align: center; }
-  .min-ord-banner.warn { background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; }
-  .min-ord-banner.ok { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
+  .min-ord-banner.warn { background: rgba(220,38,38,0.16); border: 1px solid rgba(239,68,68,0.45); color: #FCA5A5; }
+  .min-ord-banner.ok { background: rgba(46,204,113,0.14); border: 1px solid rgba(46,204,113,0.45); color: #4ADE80; }
 
-  .ord-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 14px; margin: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  /* ORDER TRACKING CARDS (DARK) */
+  .ord-card { background: #131820; border: 1px solid #1F2937; border-radius: 16px; padding: 14px; margin: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
   .trk-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0; }
   .trk-step { text-align: center; }
-  .trk-bar { height: 5px; border-radius: 4px; background: #E5E7EB; margin-bottom: 4px; }
-  .trk-step.done .trk-bar { background: #16A34A; }
-  .trk-lbl { font-size: 10px; font-weight: 800; color: #9CA3AF; }
-  .trk-step.done .trk-lbl { color: #16A34A; }
-  .rider-pill { display: flex; justify-content: space-between; align-items: center; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
-  .ord-bill-box { background: #F9FAFB; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; }
-  .ord-bill-line { display: flex; justify-content: space-between; padding: 2px 0; color: #4B5563; }
+  .trk-bar { height: 5px; border-radius: 4px; background: #263142; margin-bottom: 4px; }
+  .trk-step.done .trk-bar { background: #2ECC71; box-shadow: 0 0 8px rgba(46,204,113,0.5); }
+  .trk-lbl { font-size: 10px; font-weight: 800; color: #6B7280; }
+  .trk-step.done .trk-lbl { color: #4ADE80; }
+  .rider-pill { display: flex; justify-content: space-between; align-items: center; background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; color: #DBEAFE; }
+  .ord-bill-box { background: #0E1319; border: 1px solid #1F2937; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; }
+  .ord-bill-line { display: flex; justify-content: space-between; padding: 2px 0; color: #D1D5DB; }
 
-  .upi-box { background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; }
-  .upi-qr-wrap { background: #fff; border: 1px solid #D1D5DB; border-radius: 12px; padding: 8px; display: inline-block; margin: 8px auto; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  /* UPI VERIFICATION MODAL (DARK) */
+  .upi-box { background: rgba(46,204,113,0.1); border: 1.5px solid rgba(46,204,113,0.45); border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; }
+  .upi-qr-wrap { background: #fff; border-radius: 12px; padding: 8px; display: inline-block; margin: 8px auto; }
   .upi-qr-wrap img { width: 165px; height: 165px; display: block; }
-  .upi-pay-btn { display: block; width: 100%; background: #2563EB; color: #fff; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 900; font-size: 14px; text-align: center; margin: 8px 0 6px; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
+  .upi-pay-btn { display: block; width: 100%; background: #2563EB; color: #fff; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 900; font-size: 14px; text-align: center; margin: 8px 0 6px; }
 
-  .gg-popup-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
-  .gg-popup-card { background: #fff; width: 100%; max-width: 340px; border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.25); animation: popIn 0.18s ease-out; }
+  .gg-popup-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .gg-popup-card { background: #131820; border: 1px solid #2ECC71; width: 100%; max-width: 340px; border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.55); animation: popIn 0.18s ease-out; }
   @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-  /* PRESS AGAIN TO EXIT TOAST */
-  .exit-toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: rgba(17,24,39,0.95); color: #fff; padding: 10px 20px; border-radius: 28px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 8px; z-index: 9998; box-shadow: 0 6px 20px rgba(0,0,0,0.3); white-space: nowrap; }
+  .exit-toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: #1F2937; border: 1px solid #2ECC71; color: #fff; padding: 10px 20px; border-radius: 28px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 8px; z-index: 9998; box-shadow: 0 6px 20px rgba(0,0,0,0.45); white-space: nowrap; }
 </style>
 </head>
 <body>
 
 <div class="top-wrap">
-  <div id="storeTabsRow" class="store-tabs"></div>
   <div class="brand-row">
-    <div class="brand-title">GO-GROC ⚡</div>
-    <div id="storeStatusPill" class="open-pill">• OPEN</div>
+    <div>
+      <div class="brand-title">GO-GROC ⚡</div>
+      <div style="font-size:10px;color:#9CA3AF;font-weight:700;">Makrana's Superfast Delivery</div>
+    </div>
+    <div id="storeStatusPill" class="open-pill">• OPEN • 12 MINS</div>
   </div>
   <div class="addr-bar" onclick="openAddrModal()">
     <div id="addrDisplay" class="addr-txt">📍 Set Delivery Address in Makrana</div>
     <div style="color:#4ADE80;font-weight:800;">Edit ▾</div>
   </div>
-  <input type="text" id="searchInp" class="search-inp" placeholder="🔍 Search groceries, sabzi, fast food..." oninput="renderHome()">
+  <input type="text" id="searchInp" class="search-inp" placeholder="🔍 Search groceries, snacks, fast food..." oninput="renderHome()">
 </div>
 
 <div id="homeView" class="view-sec active">
+  <div id="storeTabsRow" class="store-tabs"></div>
+
   <div id="occasionWrap" class="occasion-wrap">
     <div class="occasion-banner">
       <img id="occasionImg" src="" alt="Occasion Offer">
@@ -181,13 +199,13 @@
 
   <div class="sec-hdr">
     <div class="sec-title">Shop by Category</div>
-    <div onclick="switchView('cats')" style="font-size:12px;font-weight:800;color:#16A34A;cursor:pointer;">See all →</div>
+    <div onclick="switchView('cats')" style="font-size:12px;font-weight:800;color:#2ECC71;cursor:pointer;">See all →</div>
   </div>
   <div id="homeCatGrid" class="cat-grid-4"></div>
 
   <div class="sec-hdr">
-    <div id="prodSecTitle" class="sec-title">All Fresh & Popular Items</div>
-    <div id="clearCatBtn" onclick="selectCat('ALL')" style="display:none;font-size:12px;font-weight:800;color:#DC2626;cursor:pointer;">Show All ✕</div>
+    <div id="prodSecTitle" class="sec-title">Popular Right Now</div>
+    <div id="clearCatBtn" onclick="selectCat('ALL')" style="display:none;font-size:12px;font-weight:800;color:#F87171;cursor:pointer;">Show All ✕</div>
   </div>
   <div id="homeProdGrid" class="prod-grid"></div>
 </div>
@@ -221,24 +239,24 @@
     </div>
     <div class="pd-meta-strip">
       <span>⚡ Fast Delivery in Makrana</span>
-      <span style="color:#D97706;">★ 4.8 (Freshly Packed)</span>
+      <span style="color:#FBBF24;">★ 4.8 (Freshly Packed)</span>
     </div>
     <div class="pd-card">
-      <div id="pdExploreLink" style="font-size:12px;font-weight:800;color:#16A34A;margin-bottom:4px;cursor:pointer;">Explore all ›</div>
-      <h2 id="pdTitle" style="font-size:20px;font-weight:900;color:#111827;margin-bottom:4px;"></h2>
-      <div id="pdSelectedLbl" style="font-size:12px;color:#6B7280;margin-bottom:6px;"></div>
+      <div id="pdExploreLink" style="font-size:12px;font-weight:800;color:#2ECC71;margin-bottom:4px;cursor:pointer;">Explore all ›</div>
+      <h2 id="pdTitle" style="font-size:20px;font-weight:900;color:#F9FAFB;margin-bottom:4px;"></h2>
+      <div id="pdSelectedLbl" style="font-size:12px;color:#9CA3AF;margin-bottom:6px;"></div>
       <div style="display:flex;align-items:baseline;gap:8px;">
-        <span id="pdPrice" style="font-size:22px;font-weight:900;color:#111827;">₹0</span>
-        <span id="pdMrp" style="font-size:14px;color:#9CA3AF;text-decoration:line-through;"></span>
+        <span id="pdPrice" style="font-size:22px;font-weight:900;color:#F9FAFB;">₹0</span>
+        <span id="pdMrp" style="font-size:14px;color:#6B7280;text-decoration:line-through;"></span>
       </div>
-      <div id="pdVariantsSec" style="margin-top:14px;border-top:1px solid #F3F4F6;padding-top:12px;display:none;">
-        <div style="font-size:13px;font-weight:800;color:#111827;">Select Option / Size:</div>
+      <div id="pdVariantsSec" style="margin-top:14px;border-top:1px solid #1F2937;padding-top:12px;display:none;">
+        <div style="font-size:13px;font-weight:800;color:#F9FAFB;">Select Option / Size:</div>
         <div id="pdVarGrid" class="pd-var-grid"></div>
       </div>
     </div>
     <div class="pd-card">
-      <div style="font-size:14px;font-weight:900;margin-bottom:6px;">Product Details</div>
-      <p id="pdDesc" style="font-size:13px;color:#4B5563;line-height:1.45;"></p>
+      <div style="font-size:14px;font-weight:900;margin-bottom:6px;color:#F9FAFB;">Product Details</div>
+      <p id="pdDesc" style="font-size:13px;color:#9CA3AF;line-height:1.45;"></p>
     </div>
     <div class="pd-trust-row">
       <div class="pd-trust-box"><div style="font-size:18px;margin-bottom:4px;">✨</div>100% Fresh</div>
@@ -248,8 +266,8 @@
   </div>
   <div class="pd-bot-bar">
     <div>
-      <div id="pdBotSub" style="font-size:11px;color:#6B7280;font-weight:700;">Unit</div>
-      <div id="pdBotPrice" style="font-size:19px;font-weight:900;color:#111827;">₹0</div>
+      <div id="pdBotSub" style="font-size:11px;color:#9CA3AF;font-weight:700;">Unit</div>
+      <div id="pdBotPrice" style="font-size:19px;font-weight:900;color:#F9FAFB;">₹0</div>
     </div>
     <div id="pdBotAction"></div>
   </div>
@@ -257,7 +275,7 @@
 
 <div id="cartBar" class="cart-bar" onclick="openCartModal()">
   <div>
-    <div id="cartCountTxt" style="font-size:12px;font-weight:700;">1 Item</div>
+    <div id="cartCountTxt" style="font-size:12px;font-weight:800;">1 Item</div>
     <div id="cartTotalTxt" style="font-size:16px;font-weight:900;">₹90</div>
   </div>
   <div style="font-weight:900;font-size:14px;">View Cart →</div>
@@ -276,10 +294,10 @@
   <div class="modal-sheet" style="text-align:center;">
     <div style="font-size:34px;margin-bottom:6px;">🛍️</div>
     <h3 style="font-size:17px;margin-bottom:6px;">Replace Cart Items?</h3>
-    <p id="lockModalMsg" style="font-size:13px;color:#4B5563;margin-bottom:16px;line-height:1.4;"></p>
+    <p id="lockModalMsg" style="font-size:13px;color:#9CA3AF;margin-bottom:16px;line-height:1.4;"></p>
     <div style="display:flex;gap:10px;">
-      <button onclick="document.getElementById('lockModal').style.display='none'" style="flex:1;padding:12px;border-radius:10px;border:1px solid #D1D5DB;background:#fff;font-weight:800;">Cancel</button>
-      <button onclick="confirmReplaceCart()" style="flex:1;padding:12px;border-radius:10px;border:none;background:#16A34A;color:#fff;font-weight:800;">Clear Cart & Add</button>
+      <button onclick="document.getElementById('lockModal').style.display='none'" style="flex:1;padding:12px;border-radius:10px;border:1px solid #2D3748;background:#1A212C;color:#fff;font-weight:800;">Cancel</button>
+      <button onclick="confirmReplaceCart()" style="flex:1;padding:12px;border-radius:10px;border:none;background:#2ECC71;color:#000;font-weight:900;">Clear Cart & Add</button>
     </div>
   </div>
 </div>
@@ -288,7 +306,7 @@
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <b style="font-size:17px;">🛒 Your Basket</b>
-      <button onclick="document.getElementById('cartModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
+      <button onclick="document.getElementById('cartModal').style.display='none'" style="border:none;background:#1F2937;color:#fff;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
     </div>
 
     <div id="minOrdBanner" class="min-ord-banner warn"></div>
@@ -297,23 +315,23 @@
 
     <div style="display:flex;gap:6px;margin-bottom:8px;">
       <input type="text" id="couponInp" class="inp" placeholder="Coupon Code" style="margin-bottom:0;text-transform:uppercase;">
-      <button onclick="applyCoupon()" style="background:#111827;color:#fff;border:none;padding:0 16px;border-radius:10px;font-weight:800;">Apply</button>
+      <button onclick="applyCoupon()" style="background:#2ECC71;color:#000;border:none;padding:0 16px;border-radius:10px;font-weight:900;">Apply</button>
     </div>
-    <div id="couponStatus" style="font-size:12px;color:#16A34A;font-weight:700;margin-bottom:10px;"></div>
+    <div id="couponStatus" style="font-size:12px;color:#4ADE80;font-weight:700;margin-bottom:10px;"></div>
 
-    <div style="background:#F9FAFB;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Item Total</span><b id="billSub">₹0</b></div>
-      <div id="billDiscRow" style="display:none;justify-content:space-between;color:#16A34A;margin-bottom:4px;"><span>Coupon Discount</span><b id="billDisc">-₹0</b></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Delivery Charge</span><b id="billDel">₹30</b></div>
-      <div style="display:flex;justify-content:space-between;font-size:16px;border-top:1px dashed #D1D5DB;padding-top:6px;margin-top:4px;"><b>Grand Total</b><b id="billGrand" style="color:#16A34A;">₹0</b></div>
+    <div style="background:#0E1319;border:1px solid #1F2937;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;color:#D1D5DB;"><span>Item Total</span><b id="billSub">₹0</b></div>
+      <div id="billDiscRow" style="display:none;justify-content:space-between;color:#4ADE80;margin-bottom:4px;"><span>Coupon Discount</span><b id="billDisc">-₹0</b></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;color:#D1D5DB;"><span>Delivery Charge</span><b id="billDel">₹30</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:16px;border-top:1px dashed #2D3748;padding-top:6px;margin-top:4px;"><b>Grand Total</b><b id="billGrand" style="color:#4ADE80;">₹0</b></div>
     </div>
 
     <input type="text" id="ordNote" class="inp" placeholder="Cooking / Delivery Note (Optional)">
     <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <label style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
+      <label style="flex:1;border:1px solid #2D3748;background:#0E1319;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
         <input type="radio" id="payCodRadio" name="payMode" value="COD" checked> 💵 Cash on Delivery
       </label>
-      <label id="payUpiLabel" style="flex:1;border:1px solid #D1D5DB;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
+      <label id="payUpiLabel" style="flex:1;border:1px solid #2D3748;background:#0E1319;padding:10px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;">
         <input type="radio" id="payUpiRadio" name="payMode" value="UPI"> 📱 Pay via UPI
       </label>
     </div>
@@ -325,21 +343,21 @@
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <b style="font-size:17px;">📱 Scan & Pay via UPI</b>
-      <button onclick="document.getElementById('upiPayModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
+      <button onclick="document.getElementById('upiPayModal').style.display='none'" style="border:none;background:#1F2937;color:#fff;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
     </div>
 
     <div class="upi-box">
-      <div style="font-size:11px;font-weight:800;color:#166534;">SCAN QR CODE OR PAY DIRECTLY</div>
-      <div id="upiModalAmt" style="font-size:26px;font-weight:900;color:#15803D;">₹0</div>
+      <div style="font-size:11px;font-weight:800;color:#4ADE80;">SCAN QR CODE OR PAY DIRECTLY</div>
+      <div id="upiModalAmt" style="font-size:26px;font-weight:900;color:#2ECC71;">₹0</div>
       <div class="upi-qr-wrap">
         <img id="upiQrImg" src="" alt="UPI QR Code">
       </div>
-      <div style="font-size:12px;color:#374151;">UPI ID: <b id="upiModalId">7014338008@ibl</b> <button type="button" onclick="copyUpiId()" style="background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;margin-left:4px;">Copy</button></div>
+      <div style="font-size:12px;color:#E5E7EB;">UPI ID: <b id="upiModalId">7014338008@ibl</b> <button type="button" onclick="copyUpiId()" style="background:rgba(46,204,113,0.2);color:#4ADE80;border:1px solid #2ECC71;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;margin-left:4px;">Copy</button></div>
       <a id="upiAppLink" href="#" class="upi-pay-btn">📲 Open PhonePe / GPay / Paytm</a>
-      <div style="font-size:11px;color:#4B5563;">Step 1: Pay via QR or UPI App • Step 2: Enter 12-digit UTR below</div>
+      <div style="font-size:11px;color:#9CA3AF;">Step 1: Pay via QR or UPI App • Step 2: Enter 12-digit UTR below</div>
     </div>
 
-    <div style="font-size:12px;font-weight:800;color:#111827;margin-bottom:5px;">Enter 12-Digit UPI Ref / UTR Number *</div>
+    <div style="font-size:12px;font-weight:800;color:#E5E7EB;margin-bottom:5px;">Enter 12-Digit UPI Ref / UTR Number *</div>
     <input type="tel" id="upiUtrInp" class="inp" maxlength="12" inputmode="numeric" placeholder="e.g. 434512987654">
     <button id="confirmUpiOrdBtn" class="btn-main" onclick="confirmUpiPaidOrder()">✅ I Have Paid — Confirm Order</button>
   </div>
@@ -349,7 +367,7 @@
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <b style="font-size:17px;">📍 Location Details</b>
-      <button onclick="document.getElementById('addrModal').style.display='none'" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
+      <button onclick="document.getElementById('addrModal').style.display='none'" style="border:none;background:#1F2937;color:#fff;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
     </div>
 
     <div id="savedAddrsBox" style="margin-bottom:10px;"></div>
@@ -366,7 +384,7 @@
     <input type="text" id="addrArea" class="inp" value="Makrana, Rajasthan" placeholder="Area / Locality (e.g. Aadarsh Nagar, Makrana) *">
     <button type="button" class="gps-btn" onclick="fillCurrentGps()">📡 Detect Current Area via GPS</button>
 
-    <div style="font-size:13px;font-weight:900;margin:8px 0;color:#111827;">Receiver Details</div>
+    <div style="font-size:13px;font-weight:900;margin:8px 0;color:#F9FAFB;">Receiver Details</div>
     <input type="text" id="profName" class="inp" placeholder="Receiver's Full Name *">
     <input type="tel" id="profPhone" class="inp" maxlength="10" placeholder="Receiver's 10-Digit Mobile Number *">
     <input type="text" id="addrInstr" class="inp" placeholder="Directions / Door Instructions (Optional)">
@@ -377,11 +395,11 @@
 
 <div id="ggPopupBg" class="gg-popup-bg" onclick="if(event.target===this)closeGgPopup()">
   <div class="gg-popup-card">
-    <div style="font-size:13px;font-weight:900;color:#16A34A;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
+    <div style="font-size:13px;font-weight:900;color:#2ECC71;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
     <div id="ggPopupIcon" style="font-size:38px;margin-bottom:8px;">🎉</div>
-    <h3 id="ggPopupTitle" style="font-size:18px;font-weight:900;color:#111827;margin-bottom:6px;">Order Placed!</h3>
-    <p id="ggPopupMsg" style="font-size:14px;color:#374151;line-height:1.45;margin-bottom:18px;"></p>
-    <button onclick="closeGgPopup()" style="width:100%;background:#16A34A;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">OK</button>
+    <h3 id="ggPopupTitle" style="font-size:18px;font-weight:900;color:#F9FAFB;margin-bottom:6px;">Order Placed!</h3>
+    <p id="ggPopupMsg" style="font-size:14px;color:#D1D5DB;line-height:1.45;margin-bottom:18px;"></p>
+    <button onclick="closeGgPopup()" style="width:100%;background:#2ECC71;color:#000;border:none;padding:12px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">OK</button>
   </div>
 </div>
 
@@ -448,7 +466,6 @@
   var pdProductId = null;
   var pdSelectedVarIdx = 0;
 
-  // --- SMART ANDROID BACK BUTTON HANDLER (BACK TO HOME FIRST -> PRESS AGAIN TO EXIT) ---
   var lastBackPressTime = 0;
   var exitToastTimer = null;
 
@@ -466,7 +483,6 @@
   pushBackTrap();
 
   window.addEventListener("popstate", function() {
-    // 1. Close open modals first
     if (document.getElementById("ggPopupBg").style.display === "flex") {
       closeGgPopup(); pushBackTrap(); return;
     }
@@ -482,15 +498,12 @@
     if (document.getElementById("lockModal").style.display === "flex") {
       document.getElementById("lockModal").style.display = "none"; pushBackTrap(); return;
     }
-    // 2. Close Product Detail page
     if (pdProductId) {
       closeProductDetail(); pushBackTrap(); return;
     }
-    // 3. Return from Categories / Wishlist / Orders to Home
     if (activeView !== "home") {
       switchView("home"); pushBackTrap(); return;
     }
-    // 4. Return from sub-tab or sub-category or search back to Main Home (ALL)
     var searchBox = document.getElementById("searchInp");
     if (searchBox && searchBox.value.trim() !== "") {
       searchBox.value = "";
@@ -504,7 +517,6 @@
       pushBackTrap();
       return;
     }
-    // 5. Already on Main Home: Press again within 2.2s to exit
     var now = Date.now();
     if (now - lastBackPressTime < 2200) {
       history.back();
@@ -582,15 +594,15 @@
   function renderSavedAddresses() {
     var box = document.getElementById("savedAddrsBox");
     if (!savedAddresses.length) { box.innerHTML = ""; return; }
-    box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#6B7280;margin-bottom:5px;">SAVED ADDRESSES (TAP TO SELECT)</div>' +
+    box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#9CA3AF;margin-bottom:5px;">SAVED ADDRESSES (TAP TO SELECT)</div>' +
       savedAddresses.map(function(a, idx) {
         var icon = a.type === "Office" ? "🏢" : (a.type === "Other" ? "📍" : "🏠");
         return '<div class="saved-addr-chip" onclick="pickSavedAddr(' + idx + ')">' +
           '<div style="flex:1;min-width:0;padding-right:8px;">' +
-            '<div style="font-size:12px;font-weight:900;color:#14532D;">' + icon + ' ' + esc(a.type) + ' • ' + esc(a.name) + '</div>' +
-            '<div style="font-size:11px;color:#166534;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(a.fullAddress) + '</div>' +
+            '<div style="font-size:12px;font-weight:900;color:#4ADE80;">' + icon + ' ' + esc(a.type) + ' • ' + esc(a.name) + '</div>' +
+            '<div style="font-size:11px;color:#D1D5DB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(a.fullAddress) + '</div>' +
           '</div>' +
-          '<span style="font-size:11px;font-weight:800;color:#16A34A;">Select ✓</span>' +
+          '<span style="font-size:11px;font-weight:800;color:#2ECC71;">Select ✓</span>' +
         '</div>';
       }).join("");
   }
@@ -668,7 +680,7 @@
   }
 
   if (!cacheTabs) {
-    document.getElementById("storeTabsRow").innerHTML = '<div class="skel" style="height:34px;width:76px;"></div><div class="skel" style="height:34px;width:110px;"></div><div class="skel" style="height:34px;width:96px;"></div>';
+    document.getElementById("storeTabsRow").innerHTML = '<div class="skel" style="height:46px;"></div><div class="skel" style="height:46px;"></div><div class="skel" style="height:46px;"></div>';
   }
   if (!cacheCats) {
     document.getElementById("homeCatGrid").innerHTML = [1,2,3,4,5,6,7,8].map(function() { return '<div class="skel" style="height:86px;"></div>'; }).join("");
@@ -732,7 +744,7 @@
       storeCfg.minOrder = (d.minOrder !== undefined && d.minOrder !== "") ? Number(d.minOrder) : 99;
       storeCfg.singleCatLock = d.singleCatLock !== false;
       var pill = document.getElementById("storeStatusPill");
-      pill.textContent = storeCfg.isOpen ? "• OPEN" : "• CLOSED";
+      pill.textContent = storeCfg.isOpen ? "• OPEN • 12 MINS" : "• CLOSED";
       pill.className = storeCfg.isOpen ? "open-pill" : "open-pill closed";
       if (document.getElementById("cartModal").style.display === "flex") renderCartModal();
     }
@@ -803,8 +815,14 @@
     return st === t || cat === t;
   }
 
+  // NIGHT SNACKS STAY OPEN AS LONG AS FAST FOOD IS OPEN
   function isSectionClosedForItem(m) {
     if (!m) return false;
+    var cat = (m.category || "").toLowerCase();
+    if (/cold|drink|chocolate|chip|biscuit|namkeen|snack/i.test(cat)) {
+      var ffTab = storeTabs.find(function(t) { return /fast|food/i.test(t.name); });
+      if (ffTab && isSectionOpenNow(ffTab.name)) return false;
+    }
     var tabKey = (m.storeTab && m.storeTab !== "ALL") ? m.storeTab : "";
     if (tabKey && !isSectionOpenNow(tabKey)) return getClosedReasonForSection(tabKey);
     for (var i = 0; i < storeTabs.length; i++) {
@@ -820,11 +838,14 @@
   }
 
   function renderStoreTabs() {
-    var allBtn = '<div class="s-tab' + (activeTab === "ALL" ? ' active green' : '') + '" onclick="selectStoreTab(\'ALL\')">🌐 All</div>';
+    var allBtn = '<div class="s-tab' + (activeTab === "ALL" ? ' active green' : '') + '" onclick="selectStoreTab(\'ALL\')"><div>🌐 All</div><span class="status-mini open">Explore</span></div>';
     document.getElementById("storeTabsRow").innerHTML = allBtn + storeTabs.map(function(t) {
       var act = (activeTab === t.name) ? (" active " + (t.theme || "green")) : "";
-      var closedBadge = !isSectionOpenNow(t.name) ? '<span class="closed-tag">CLOSED</span>' : '';
-      return '<div class="s-tab' + act + '" onclick="selectStoreTab(\'' + t.name.replace(/'/g, "\\'") + '\')">' + esc(t.icon) + ' ' + esc(t.name) + closedBadge + '</div>';
+      var isOpen = isSectionOpenNow(t.name);
+      var statusPill = isOpen
+        ? '<span class="status-mini open">Open</span>'
+        : '<span class="status-mini closed">Closed</span>';
+      return '<div class="s-tab' + act + '" onclick="selectStoreTab(\'' + t.name.replace(/'/g, "\\'") + '\')"><div>' + esc(t.icon) + ' ' + esc(t.name) + '</div>' + statusPill + '</div>';
     }).join("");
   }
 
@@ -832,7 +853,7 @@
     activeTab = name;
     activeCat = "ALL";
     document.getElementById("clearCatBtn").style.display = "none";
-    document.getElementById("prodSecTitle").textContent = name === "ALL" ? "All Fresh & Popular Items" : (name + " Items");
+    document.getElementById("prodSecTitle").textContent = name === "ALL" ? "Popular Right Now" : (name + " Items");
     renderStoreTabs();
     renderCategories();
     renderHome();
@@ -863,7 +884,7 @@
   function selectCat(catName) {
     activeCat = catName;
     document.getElementById("clearCatBtn").style.display = catName === "ALL" ? "none" : "block";
-    document.getElementById("prodSecTitle").textContent = catName === "ALL" ? (activeTab === "ALL" ? "All Fresh & Popular Items" : activeTab + " Items") : catName;
+    document.getElementById("prodSecTitle").textContent = catName === "ALL" ? (activeTab === "ALL" ? "Popular Right Now" : activeTab + " Items") : catName;
     renderCategories();
     renderHome();
   }
@@ -883,10 +904,10 @@
       return '<div class="coll-row">' +
         '<div class="coll-thumb" onclick="openProductDetail(\'' + m.id + '\')">' + thumb + '</div>' +
         '<div style="flex:1;min-width:0;cursor:pointer;" onclick="openProductDetail(\'' + m.id + '\')">' +
-          '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div>' +
-          '<div style="font-size:12px;font-weight:900;color:#16A34A;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#9CA3AF;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div>' +
+          '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#F9FAFB;">' + esc(m.name) + '</div>' +
+          '<div style="font-size:12px;font-weight:900;color:#4ADE80;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#6B7280;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div>' +
         '</div>' +
-        '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">ADD</button>' +
+        '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>' +
       '</div>';
     }).join("");
     wrap.style.display = "block";
@@ -906,13 +927,13 @@
       var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
 
       var btnHtml = "";
-      if (closedSec) btnHtml = '<span style="font-size:10px;color:#DC2626;font-weight:800;">Closed</span>';
-      else if (!inStock) btnHtml = '<span style="font-size:11px;color:#DC2626;font-weight:800;">Out</span>';
+      if (closedSec) btnHtml = '<span style="font-size:10px;color:#F87171;font-weight:800;">Closed</span>';
+      else if (!inStock) btnHtml = '<span style="font-size:11px;color:#F87171;font-weight:800;">Out</span>';
       else if (hasVars) btnHtml = '<button class="add-btn" onclick="openProductDetail(\'' + m.id + '\')">Select</button>';
       else if (inCart) btnHtml = '<div class="qty-box"><button onclick="changeQty(\'' + key + '\',-1)">-</button><span>' + inCart.qty + '</span><button onclick="changeQty(\'' + key + '\',1)">+</button></div>';
-      else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">ADD</button>';
+      else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>';
 
-      return '<div class="p-card" style="' + (closedSec ? 'opacity:0.7;' : '') + '">' +
+      return '<div class="p-card" style="' + (closedSec ? 'opacity:0.65;' : '') + '">' +
         (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
         '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
         '<div class="p-click-area" onclick="openProductDetail(\'' + m.id + '\')">' +
@@ -991,8 +1012,8 @@
       document.getElementById("pdVarGrid").innerHTML = m.variants.map(function(vr, idx) {
         var act = idx === pdSelectedVarIdx ? " active" : "";
         return '<div class="pd-var-pill' + act + '" onclick="selectPdVariant(' + idx + ')">' +
-          '<div style="font-size:12px;font-weight:800;color:#111827;">' + esc(vr.label) + '</div>' +
-          '<div style="font-size:13px;font-weight:900;color:#16A34A;margin-top:2px;">₹' + (Number(vr.price)||0) + '</div>' +
+          '<div style="font-size:12px;font-weight:800;color:#F9FAFB;">' + esc(vr.label) + '</div>' +
+          '<div style="font-size:13px;font-weight:900;color:#4ADE80;margin-top:2px;">₹' + (Number(vr.price)||0) + '</div>' +
         '</div>';
       }).join("");
     } else {
@@ -1008,13 +1029,13 @@
     var inCart = cart.find(function(c) { return c.key === cartKey; });
     var actBox = document.getElementById("pdBotAction");
     if (closedSec) {
-      actBox.innerHTML = '<span style="background:#FEE2E2;color:#DC2626;padding:8px 14px;border-radius:10px;font-weight:900;font-size:11px;">' + esc(closedSec) + '</span>';
+      actBox.innerHTML = '<span style="background:rgba(220,38,38,0.2);color:#FCA5A5;border:1px solid #EF4444;padding:8px 14px;border-radius:10px;font-weight:900;font-size:11px;">' + esc(closedSec) + '</span>';
     } else if (!isAvailable) {
-      actBox.innerHTML = '<span style="background:#F3F4F6;color:#6B7280;padding:10px 18px;border-radius:10px;font-weight:900;font-size:13px;">Out of Stock</span>';
+      actBox.innerHTML = '<span style="background:#1F2937;color:#9CA3AF;padding:10px 18px;border-radius:10px;font-weight:900;font-size:13px;">Out of Stock</span>';
     } else if (inCart) {
       actBox.innerHTML = '<div class="qty-box" style="padding:4px 6px;"><button onclick="changeQty(\'' + cartKey + '\',-1)">-</button><span style="padding:0 10px;font-size:15px;">' + inCart.qty + '</span><button onclick="changeQty(\'' + cartKey + '\',1)">+</button></div>';
     } else {
-      actBox.innerHTML = '<button onclick="addFromProductDetail()" style="background:#16A34A;color:#fff;border:none;padding:11px 28px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">ADD</button>';
+      actBox.innerHTML = '<button onclick="addFromProductDetail()" style="background:#2ECC71;color:#000;border:none;padding:11px 28px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">+ ADD</button>';
     }
   }
 
@@ -1042,7 +1063,7 @@
     var grid = document.getElementById("homeProdGrid");
     if (!menuItems.length) return;
     if (!filtered.length) {
-      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:24px;">No items in this section yet.</p>';
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#9CA3AF;padding:24px;">No items in this section yet.</p>';
       return;
     }
     grid.innerHTML = filtered.map(productCardHtml).join("");
@@ -1060,7 +1081,7 @@
       var existingBucket = cart[0].bucket || "General";
       if (existingBucket !== itemObj.bucket) {
         pendingCartItem = itemObj;
-        document.getElementById("lockModalMsg").innerHTML = 'Your basket currently has items from <b>' + esc(existingBucket) + '</b>. Grocery & Sabzi can be ordered together, while Fast Food is ordered separately. Replace basket with <b>' + esc(itemObj.name) + '</b>?';
+        document.getElementById("lockModalMsg").innerHTML = 'Your basket currently has items from <b style="color:#4ADE80;">' + esc(existingBucket) + '</b>. Grocery & Sabzi can be ordered together, while Fast Food is ordered separately. Replace basket with <b style="color:#fff;">' + esc(itemObj.name) + '</b>?';
         document.getElementById("lockModal").style.display = "flex";
         return;
       }
@@ -1128,28 +1149,28 @@
     var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
     var cp = coupons.find(function(c) { return c.code === code; });
     var st = document.getElementById("couponStatus");
-    if (!cp) { st.style.color = "#DC2626"; st.textContent = "Invalid coupon code!"; appliedCoupon = null; renderCartModal(); return; }
+    if (!cp) { st.style.color = "#F87171"; st.textContent = "Invalid coupon code!"; appliedCoupon = null; renderCartModal(); return; }
 
     var isOneTime = (cp.oneTime === true) || /welcome|first|new/i.test(cp.code);
     if (isOneTime && isCouponAlreadyUsed(cp.code)) {
-      st.style.color = "#DC2626";
+      st.style.color = "#F87171";
       st.textContent = "⚠️ Coupon " + cp.code + " is valid only 1 time per user (Already used)!";
       appliedCoupon = null;
       renderCartModal();
       return;
     }
 
-    if (sub < (cp.min || 99)) { st.style.color = "#DC2626"; st.textContent = "Minimum order ₹" + (cp.min || 99) + " required!"; appliedCoupon = null; renderCartModal(); return; }
+    if (sub < (cp.min || 99)) { st.style.color = "#F87171"; st.textContent = "Minimum order ₹" + (cp.min || 99) + " required!"; appliedCoupon = null; renderCartModal(); return; }
     appliedCoupon = cp;
-    st.style.color = "#16A34A";
+    st.style.color = "#4ADE80";
     st.textContent = "✅ Coupon " + cp.code + " applied! ₹" + cp.off + " saved.";
     renderCartModal();
   }
 
   function renderCartModal() {
     document.getElementById("cartItemsList").innerHTML = cart.map(function(c) {
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;">' +
-        '<div style="flex:1;padding-right:8px;"><div style="font-size:13px;font-weight:800;">' + esc(c.name) + '</div><div style="font-size:12px;color:#6B7280;">₹' + c.price + ' each</div></div>' +
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1F2937;">' +
+        '<div style="flex:1;padding-right:8px;"><div style="font-size:13px;font-weight:800;color:#F9FAFB;">' + esc(c.name) + '</div><div style="font-size:12px;color:#9CA3AF;">₹' + c.price + ' each</div></div>' +
         '<div class="qty-box"><button onclick="changeQty(\'' + c.key + '\',-1)">-</button><span>' + c.qty + '</span><button onclick="changeQty(\'' + c.key + '\',1)">+</button></div>' +
       '</div>';
     }).join("");
@@ -1316,7 +1337,7 @@
 
   function renderWish() {
     var list = menuItems.filter(function(m) { return wishlist.indexOf(m.id) !== -1; });
-    document.getElementById("wishProdGrid").innerHTML = list.length ? list.map(productCardHtml).join("") : '<p style="grid-column:1/-1;text-align:center;color:#6B7280;padding:30px;">No saved items yet.</p>';
+    document.getElementById("wishProdGrid").innerHTML = list.length ? list.map(productCardHtml).join("") : '<p style="grid-column:1/-1;text-align:center;color:#9CA3AF;padding:30px;">No saved items yet.</p>';
   }
 
   function reorderItems(oid) {
@@ -1352,7 +1373,7 @@
   function getTrackingStepsHtml(status) {
     var st = (status || "Placed").toLowerCase().trim();
     if (st === "cancelled") {
-      return '<div style="background:#FEF2F2;color:#DC2626;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;margin:8px 0;">❌ Order Cancelled</div>';
+      return '<div style="background:rgba(220,38,38,0.2);color:#FCA5A5;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;margin:8px 0;">❌ Order Cancelled</div>';
     }
     var step = 1;
     if (st === "completed" || st === "delivered") {
@@ -1372,7 +1393,7 @@
 
   function loadMyOrders() {
     if (!prof || !prof.phone) {
-      document.getElementById("myOrdersList").innerHTML = '<p style="text-align:center;color:#6B7280;padding:30px;">Set your mobile number in Address to view orders.</p>';
+      document.getElementById("myOrdersList").innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">Set your mobile number in Address to view orders.</p>';
       return;
     }
     db.collection("orders").where("phone", "==", prof.phone).onSnapshot(function(snap) {
@@ -1398,23 +1419,23 @@
 
         return '<div class="ord-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div><b>#' + o.id.slice(0,6).toUpperCase() + '</b> <span style="font-size:11px;color:#6B7280;">• ' + timeStr + '</span></div>' +
-            '<span style="background:#DCFCE7;color:#166534;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span>' +
+            '<div><b>#' + o.id.slice(0,6).toUpperCase() + '</b> <span style="font-size:11px;color:#9CA3AF;">• ' + timeStr + '</span></div>' +
+            '<span style="background:rgba(46,204,113,0.16);color:#4ADE80;border:1px solid rgba(46,204,113,0.4);padding:3px 9px;border-radius:12px;font-size:11px;font-weight:800;">' + esc(o.status || "Placed") + '</span>' +
           '</div>' +
           getTrackingStepsHtml(o.status) +
           riderHtml +
           '<div class="ord-bill-box">' +
             itLines +
-            (Number(o.discount) > 0 ? '<div class="ord-bill-line" style="color:#16A34A;"><span>Discount (' + esc(o.couponCode || "") + ')</span><span>-₹' + o.discount + '</span></div>' : '') +
+            (Number(o.discount) > 0 ? '<div class="ord-bill-line" style="color:#4ADE80;"><span>Discount (' + esc(o.couponCode || "") + ')</span><span>-₹' + o.discount + '</span></div>' : '') +
             '<div class="ord-bill-line"><span>Delivery Fee</span><span>₹' + (typeof o.deliveryCharge === "number" ? o.deliveryCharge : 30) + '</span></div>' +
           '</div>' +
-          '<div style="font-size:11px;color:#6B7280;margin-bottom:8px;">📍 ' + esc(o.address || "") + '</div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F3F4F6;padding-top:8px;">' +
-            '<div style="font-size:15px;font-weight:900;color:#16A34A;">Total: ₹' + showAmt + ' <span style="font-size:11px;color:#4B5563;">(' + esc(o.paymentMethod || "COD") + ')</span></div>' +
-            '<button onclick="reorderItems(\'' + o.id + '\')" style="background:#16A34A;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">🔄 Reorder</button>' +
+          '<div style="font-size:11px;color:#9CA3AF;margin-bottom:8px;">📍 ' + esc(o.address || "") + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1F2937;padding-top:8px;">' +
+            '<div style="font-size:15px;font-weight:900;color:#4ADE80;">Total: ₹' + showAmt + ' <span style="font-size:11px;color:#9CA3AF;">(' + esc(o.paymentMethod || "COD") + ')</span></div>' +
+            '<button onclick="reorderItems(\'' + o.id + '\')" style="background:#2ECC71;color:#000;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">🔄 Reorder</button>' +
           '</div>' +
         '</div>';
-      }).join("") : '<p style="text-align:center;color:#6B7280;padding:30px;">No orders yet.</p>';
+      }).join("") : '<p style="text-align:center;color:#9CA3AF;padding:30px;">No orders yet.</p>';
     });
   }
 
