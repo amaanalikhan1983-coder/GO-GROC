@@ -15,7 +15,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: #0B0E11; color: #F9FAFB; padding-bottom: 88px; }
 
-  /* CYBER DARK & NEON TOP HEADER */
   .top-wrap { background: linear-gradient(180deg, #11161D 0%, #0D1117 100%); color: #fff; padding: 10px 12px 12px; border-bottom: 1px solid #1F2937; position: sticky; top: 0; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
   .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .brand-title { font-size: 21px; font-weight: 900; color: #2ECC71; letter-spacing: 0.4px; text-shadow: 0 0 14px rgba(46,204,113,0.35); }
@@ -28,7 +27,6 @@
   .search-inp::placeholder { color: #6B7280; }
   .search-inp:focus { border-color: #2ECC71; box-shadow: 0 0 0 2px rgba(46,204,113,0.18); }
 
-  /* 3-COLUMN CYBER STORE CARDS (NO CLIPPING) */
   .store-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 10px 12px 2px; }
   .s-tab { padding: 9px 6px; border-radius: 12px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; border: 1px solid #1F2937; background: #131820; color: #D1D5DB; line-height: 1.25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: 0.15s; }
   .s-tab.active.green { background: rgba(46,204,113,0.14); color: #4ADE80; border: 1.5px solid #2ECC71; box-shadow: 0 0 14px rgba(46,204,113,0.22); }
@@ -39,13 +37,11 @@
   .status-mini.open { background: rgba(46,204,113,0.15); color: #4ADE80; }
   .status-mini.closed { background: rgba(220,38,38,0.25); color: #FCA5A5; }
 
-  /* OCCASION BANNER */
   .occasion-wrap { padding: 10px 12px 2px; display: none; }
   .occasion-banner { width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid rgba(46,204,113,0.35); box-shadow: 0 6px 18px rgba(0,0,0,0.45); position: relative; background: #131820; }
   .occasion-banner img { width: 100%; max-height: 165px; object-fit: cover; display: block; }
   .occasion-cap { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(11,14,17,0.92)); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 800; }
 
-  /* NEON COLLECTION DEAL CARD */
   .coll-wrap { padding: 10px 12px 2px; display: none; }
   .coll-card { background: linear-gradient(135deg, #11221A 0%, #131922 100%); border: 1px solid rgba(46,204,113,0.45); border-radius: 16px; padding: 12px; box-shadow: 0 0 18px rgba(46,204,113,0.12); }
   .coll-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -56,7 +52,6 @@
   .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #1A222D; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; padding: 2px; }
   .coll-thumb img { width: 100%; height: 100%; object-fit: contain; }
 
-  /* CATEGORIES */
   .sec-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 8px; }
   .sec-title { font-size: 16px; font-weight: 900; color: #F9FAFB; letter-spacing: 0.2px; }
   .cat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px; }
@@ -66,7 +61,6 @@
   .cat-icon-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
   .cat-lbl { font-size: 11px; font-weight: 800; color: #E5E7EB; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* DARK PRODUCT CARDS */
   .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
   .p-card { background: #131820; border: 1px solid #1F2937; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
   .disc-tag { position: absolute; top: 8px; left: 8px; background: #2563EB; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; z-index: 2; }
@@ -84,7 +78,6 @@
   .qty-box button { background: transparent; border: none; color: #000; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
   .qty-box span { font-size: 12px; font-weight: 900; padding: 0 4px; }
 
-  /* PRODUCT DETAIL PAGE (DARK) */
   .pd-page { position: fixed; inset: 0; background: #0B0E11; z-index: 250; display: none; flex-direction: column; }
   .pd-scroll { flex: 1; overflow-y: auto; padding-bottom: 86px; }
   .pd-hero { background: #131820; padding: 14px; position: relative; border-bottom: 1px solid #1F2937; }
@@ -101,7 +94,6 @@
   .pd-trust-box { background: #131820; border: 1px solid #1F2937; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #D1D5DB; }
   .pd-bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #131820; border-top: 1px solid #1F2937; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 260; }
 
-  /* ADDRESS & MODALS (DARK) */
   .addr-type-row { display: flex; gap: 8px; background: #0E1319; border: 1px solid #1F2937; padding: 4px; border-radius: 24px; margin-bottom: 14px; }
   .atype-pill { flex: 1; text-align: center; padding: 8px 6px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #9CA3AF; cursor: pointer; transition: 0.15s; }
   .atype-pill.active { background: #2ECC71; color: #000; }
@@ -111,10 +103,8 @@
   .skel { background: linear-gradient(90deg, #131820 25%, #1E2633 50%, #131820 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 12px; }
   @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-  /* NEON FLOATING CART BAR */
   .cart-bar { position: fixed; bottom: 68px; left: 12px; right: 12px; background: linear-gradient(135deg, #2ECC71, #16A34A); color: #000; padding: 12px 16px; border-radius: 16px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 22px rgba(46,204,113,0.4); z-index: 95; cursor: pointer; }
 
-  /* DARK BOTTOM NAV */
   .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #11161D; border-top: 1px solid #1F2937; display: flex; height: 60px; z-index: 100; }
   .b-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #6B7280; cursor: pointer; }
   .b-item.active { color: #2ECC71; font-weight: 900; }
@@ -132,7 +122,6 @@
   .min-ord-banner.warn { background: rgba(220,38,38,0.16); border: 1px solid rgba(239,68,68,0.45); color: #FCA5A5; }
   .min-ord-banner.ok { background: rgba(46,204,113,0.14); border: 1px solid rgba(46,204,113,0.45); color: #4ADE80; }
 
-  /* ORDER TRACKING CARDS (DARK) */
   .ord-card { background: #131820; border: 1px solid #1F2937; border-radius: 16px; padding: 14px; margin: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
   .trk-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0; }
   .trk-step { text-align: center; }
@@ -144,7 +133,6 @@
   .ord-bill-box { background: #0E1319; border: 1px solid #1F2937; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; }
   .ord-bill-line { display: flex; justify-content: space-between; padding: 2px 0; color: #D1D5DB; }
 
-  /* UPI VERIFICATION MODAL (DARK) */
   .upi-box { background: rgba(46,204,113,0.1); border: 1.5px solid rgba(46,204,113,0.45); border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; }
   .upi-qr-wrap { background: #fff; border-radius: 12px; padding: 8px; display: inline-block; margin: 8px auto; }
   .upi-qr-wrap img { width: 165px; height: 165px; display: block; }
@@ -157,7 +145,7 @@
   .exit-toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: #1F2937; border: 1px solid #2ECC71; color: #fff; padding: 10px 20px; border-radius: 28px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 8px; z-index: 9998; box-shadow: 0 6px 20px rgba(0,0,0,0.45); white-space: nowrap; }
 </style>
 </head>
-<body>
+<body onclick="reqNotifPerm()">
 
 <div class="top-wrap">
   <div class="brand-row">
@@ -398,7 +386,7 @@
     <div style="font-size:13px;font-weight:900;color:#2ECC71;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
     <div id="ggPopupIcon" style="font-size:38px;margin-bottom:8px;">🎉</div>
     <h3 id="ggPopupTitle" style="font-size:18px;font-weight:900;color:#F9FAFB;margin-bottom:6px;">Order Placed!</h3>
-    <p id="ggPopupMsg" style="font-size:14px;color:#D1D5DB;line-height:1.45;margin-bottom:18px;"></p>
+    <div id="ggPopupMsg" style="font-size:14px;color:#D1D5DB;line-height:1.45;margin-bottom:18px;"></div>
     <button onclick="closeGgPopup()" style="width:100%;background:#2ECC71;color:#000;border:none;padding:12px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;">OK</button>
   </div>
 </div>
@@ -408,6 +396,12 @@
 <script>
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
+
+  function reqNotifPerm() {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(function(){});
+    }
+  }
 
   try {
     if (!localStorage.getItem("gg_install_counted")) {
@@ -785,6 +779,23 @@
     }
   });
 
+  // LIVE CUSTOMER OFFER BROADCAST LISTENER (ANDROID APK, CHROME & IPHONE PWA)
+  var lastSeenBroadcastId = localStorage.getItem("gg_last_bc_id") || "";
+  db.collection("settings").doc("broadcast_customer").onSnapshot(function(snap) {
+    if (!snap.exists) return;
+    var d = snap.data();
+    if (!d || !d.id || d.id === lastSeenBroadcastId) return;
+    lastSeenBroadcastId = d.id;
+    localStorage.setItem("gg_last_bc_id", d.id);
+
+    var imgHtml = d.image ? '<img src="' + d.image + '" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block;">' : '';
+    showGgPopup("🎁", d.title || "Special Offer!", imgHtml + esc(d.message || ""));
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(d.title || "GO-GROC", { body: d.message || "", icon: "1000146820%20(1).png" }); } catch (e) {}
+    }
+  });
+
   function syncUpiVisibility() {
     var upiLbl = document.getElementById("payUpiLabel");
     var codRad = document.getElementById("payCodRadio");
@@ -815,7 +826,6 @@
     return st === t || cat === t;
   }
 
-  // NIGHT SNACKS STAY OPEN AS LONG AS FAST FOOD IS OPEN
   function isSectionClosedForItem(m) {
     if (!m) return false;
     var cat = (m.category || "").toLowerCase();
