@@ -355,7 +355,6 @@
     if (el) el.textContent = bestCnt;
   }
 
-  // INSTANT AUTO-UNLOCK PIN (NO WAITING OR REPEATED TAPPING)
   var adminPin = localStorage.getItem("gg_cached_pin") || "1234";
   if (localStorage.getItem("gg_admin_unlocked") === "1") {
     document.getElementById("pinLock").style.display = "none";
@@ -401,7 +400,6 @@
     });
   }
 
-  // LOUD RINGTONE + CUSTOM MP3 AUDIO ENGINE
   var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
   var customRingtoneData = localStorage.getItem("gg_custom_ringtone") || "";
   var customRingtoneName = localStorage.getItem("gg_custom_ringtone_name") || "";
@@ -446,6 +444,9 @@
   function unlockAudio() {
     if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(function(){});
+    }
   }
 
   function playSynthPhoneRingtone() {
@@ -650,11 +651,11 @@
       var img = new Image();
       img.onload = function() {
         var canvas = document.createElement("canvas");
-        var maxW = (target === "occ") ? 680 : 520;
+        var maxW = (target === "occ") ? 680 : 400;
         var scale = img.width > maxW ? (maxW / img.width) : 1;
         canvas.width = img.width * scale; canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        var b64 = canvas.toDataURL("image/jpeg", 0.68);
+        var b64 = canvas.toDataURL("image/jpeg", (target === "occ") ? 0.68 : 0.55);
         if (target === "occ") {
           occBannerBase64 = b64;
           var prev = document.getElementById("occPreviewImg");
@@ -1157,9 +1158,27 @@
 
   db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snap) {
     var hasNew = false;
-    snap.docs.forEach(function(d) { if (!knownOrderIds[d.id]) { knownOrderIds[d.id] = true; if (initialOrdersLoaded) hasNew = true; } });
+    var latestOrd = null;
+    snap.docs.forEach(function(d) {
+      if (!knownOrderIds[d.id]) {
+        knownOrderIds[d.id] = true;
+        if (initialOrdersLoaded) {
+          hasNew = true;
+          latestOrd = Object.assign({ id: d.id }, d.data());
+        }
+      }
+    });
     initialOrdersLoaded = true;
-    if (hasNew) { startOrderAlarmLoop(); }
+    if (hasNew) {
+      startOrderAlarmLoop();
+      if ("Notification" in window && Notification.permission === "granted" && latestOrd) {
+        try {
+          new Notification("🚨 New GO-GROC Order #" + latestOrd.id.slice(0,6).toUpperCase(), {
+            body: (latestOrd.customerName || "Customer") + " • ₹" + (latestOrd.total || 0)
+          });
+        } catch (e) {}
+      }
+    }
     allOrdersDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     renderOrdersAdmin();
   });
