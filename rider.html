@@ -3,68 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GO-GROC Rider</title>
+<meta name="theme-color" content="#0B0E11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GO-GROC Rider">
+<link rel="apple-touch-icon" href="1000146820%20(1).png">
+<title>GO-GROC Rider Partner</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: #0B1120; color: #F8FAFC; padding-bottom: 40px; }
-  #loginOverlay { position: fixed; inset: 0; background: #0B1120; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .login-box { background: #1E293B; border: 1px solid #334155; border-radius: 18px; padding: 24px; width: 100%; max-width: 350px; text-align: center; }
-  .inp { width: 100%; background: #0F172A; border: 1px solid #334155; color: #fff; padding: 13px; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; }
-  .btn-green { width: 100%; background: #22C55E; color: #000; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; }
-  header { background: #1E293B; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; }
-  .st-card { background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 10px 6px; text-align: center; }
-  .st-lbl { font-size: 10px; color: #94A3B8; font-weight: 800; }
-  .st-num { font-size: 18px; font-weight: 900; color: #22C55E; margin-top: 3px; }
-  .tabs { display: flex; gap: 6px; padding: 0 12px 12px; }
-  .tab { flex: 1; background: #1E293B; border: 1px solid #334155; color: #94A3B8; padding: 10px 4px; border-radius: 10px; font-size: 12px; font-weight: 800; text-align: center; cursor: pointer; }
-  .tab.active { background: #22C55E; color: #000; border-color: #22C55E; }
-  .ord-card { background: #1E293B; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin: 0 12px 12px; }
-  .act-row { display: flex; gap: 8px; margin-top: 10px; }
-  .btn-call { flex: 1; background: #FACC15; color: #000; text-decoration: none; text-align: center; padding: 10px; border-radius: 10px; font-weight: 900; font-size: 13px; }
-  .btn-step { flex: 1.5; background: #22C55E; color: #000; border: none; padding: 10px; border-radius: 10px; font-weight: 900; font-size: 13px; cursor: pointer; }
-  #alertBar { display: none; background: #DC2626; color: #fff; text-align: center; padding: 10px; font-weight: 900; font-size: 13px; }
+  body { background: #0B0E11; color: #F9FAFB; padding-bottom: 40px; }
+  #loginBox { position: fixed; inset: 0; background: #080A0D; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-card { background: #131820; border: 1px solid #263142; border-radius: 18px; padding: 24px; width: 100%; max-width: 350px; text-align: center; }
+  .inp { width: 100%; background: #0E1319; border: 1px solid #2D3748; color: #fff; padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; outline: none; }
+  .btn-green { width: 100%; background: #2ECC71; color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 15px; cursor: pointer; }
+  header { background: #11161D; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1F2937; gap: 8px; }
+  .logo { color: #2ECC71; font-size: 19px; font-weight: 900; }
+  .alert-banner { display: none; background: #DC2626; color: #fff; text-align: center; padding: 12px; font-weight: 900; font-size: 13px; cursor: pointer; animation: pulseRed 1s infinite; }
+  @keyframes pulseRed { 0%, 100% { background: #DC2626; } 50% { background: #991B1B; } }
+  .wrap { padding: 14px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-box { background: #131820; border: 1px solid #1F2937; border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .stat-lbl { font-size: 10px; color: #9CA3AF; font-weight: 800; }
+  .stat-val { font-size: 17px; font-weight: 900; color: #2ECC71; margin-top: 2px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab-btn { flex: 1; background: #131820; border: 1px solid #263142; color: #9CA3AF; padding: 9px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .tab-btn.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
+  .card { background: #131820; border: 1px solid #1F2937; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .status-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 10px 0; }
+  .st-btn { background: #1B232E; color: #D1D5DB; border: 1px solid #2D3748; padding: 8px 3px; border-radius: 8px; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .st-btn.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
+  .btn-call { display: block; width: 100%; background: #FACC15; color: #000; text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 900; font-size: 13px; margin-top: 6px; }
 </style>
 </head>
-<body onclick="unlockAudio()">
+<body onclick="unlockRiderAudio()">
 
-<div id="loginOverlay">
-  <div class="login-box">
-    <div style="font-size:36px;margin-bottom:8px;">🛵</div>
-    <h2 style="color:#22C55E;font-size:20px;margin-bottom:4px;">GO-GROC RIDER</h2>
-    <p style="font-size:12px;color:#94A3B8;margin-bottom:16px;">One-time setup for Makrana delivery partners</p>
-    <input type="text" id="rNameInp" class="inp" placeholder="Your Name (e.g. Raza)">
-    <input type="tel" id="rPhoneInp" class="inp" maxlength="10" placeholder="10-Digit Mobile Number">
-    <button class="btn-green" onclick="riderLogin()">Start Duty (Save Permanently)</button>
+<div id="loginBox">
+  <div class="login-card">
+    <div style="font-size:36px;margin-bottom:6px;">🛵</div>
+    <div class="logo">GO-GROC RIDER</div>
+    <div style="font-size:12px;color:#9CA3AF;margin:4px 0 14px;">Delivery Partner Login</div>
+    <input type="text" id="rNameInp" class="inp" placeholder="Your Full Name *">
+    <input type="tel" id="rPhoneInp" class="inp" maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number *">
+    <button class="btn-green" onclick="riderLogin()">Start Duty</button>
   </div>
 </div>
 
-<div id="alertBar" onclick="this.style.display='none'">🚨 NEW DELIVERY AVAILABLE! (Tap to dismiss)</div>
+<div id="riderAlertBanner" class="alert-banner" onclick="this.style.display='none'">🚨 NEW DELIVERY AVAILABLE! (Tap to dismiss)</div>
 
 <header>
   <div>
-    <div style="font-size:17px;font-weight:900;color:#22C55E;">GO-GROC RIDER 🛵</div>
-    <div id="riderSub" style="font-size:11px;color:#94A3B8;">Loading...</div>
+    <div class="logo">GO-GROC RIDER</div>
+    <div id="rHeaderSub" style="font-size:11px;color:#9CA3AF;">Partner</div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;">
-    <button id="onlineBtn" onclick="toggleOnline()" style="background:#22C55E;color:#000;border:none;padding:7px 12px;border-radius:20px;font-weight:900;font-size:11px;cursor:pointer;">🟢 ONLINE</button>
-    <button onclick="riderLogout()" style="background:#334155;color:#E2E8F0;border:none;padding:7px 10px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;">Exit</button>
+    <button id="onlineBtn" onclick="toggleRiderOnline()" style="background:#2ECC71;color:#000;border:none;padding:8px 12px;border-radius:20px;font-weight:900;font-size:11px;cursor:pointer;">● ONLINE</button>
+    <button onclick="riderLogout()" style="background:#1F2937;color:#D1D5DB;border:none;padding:8px 10px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer;">Exit</button>
   </div>
 </header>
 
-<div class="stats-row">
-  <div class="st-card"><div class="st-lbl">TODAY TRIPS</div><div id="stTrips" class="st-num">0</div></div>
-  <div class="st-card"><div class="st-lbl">MY EARNING</div><div id="stEarn" class="st-num">₹0</div></div>
-  <div class="st-card"><div class="st-lbl">CASH IN HAND</div><div id="stCash" class="st-num" style="color:#FACC15;">₹0</div></div>
-</div>
+<div class="wrap">
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-lbl">TODAY TRIPS</div><div id="rTodayTrips" class="stat-val">0</div></div>
+    <div class="stat-box"><div class="stat-lbl">TODAY EARN</div><div id="rTodayEarn" class="stat-val" style="color:#60A5FA;">₹0</div></div>
+    <div class="stat-box"><div class="stat-lbl">COD CASH</div><div id="rCashHand" class="stat-val" style="color:#FACC15;">₹0</div></div>
+  </div>
 
-<div class="tabs">
-  <div id="tAvail" class="tab active" onclick="setTab('avail')">🔔 Available (<span id="cAvail">0</span>)</div>
-  <div id="tActive" class="tab" onclick="setTab('active')">🔥 My Active (<span id="cActive">0</span>)</div>
-  <div id="tDone" class="tab" onclick="setTab('done')">✅ Done (<span id="cDone">0</span>)</div>
-</div>
+  <div class="tabs">
+    <button id="tabMy" class="tab-btn active" onclick="setRTab('my')">🔥 My & Pool Orders</button>
+    <button id="tabDone" class="tab-btn" onclick="setRTab('done')">✅ Completed</button>
+  </div>
 
-<div id="ordersContainer"></div>
+  <div id="rOrdersList"><p style="text-align:center;color:#9CA3AF;padding:30px;">Loading deliveries...</p></div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -72,198 +81,169 @@
   firebase.initializeApp({ projectId: "go-groc-f488d" });
   var db = firebase.firestore();
 
-  // TRIPLE PERSISTENT LOGIN READER (NATIVE SHAREDPREFS -> LOCALSTORAGE -> 365-DAY COOKIE)
-  function getCookie(cname) {
-    var name = cname + "=", ca = document.cookie.split(";");
-    for (var i = 0; i < ca.length; i++) {
-      var c = ca[i].trim();
-      if (c.indexOf(name) === 0) return decodeURIComponent(c.substring(name.length));
-    }
-    return "";
-  }
-  function setCookie(cname, cvalue) {
-    var d = new Date(); d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
-    document.cookie = cname + "=" + encodeURIComponent(cvalue) + ";expires=" + d.toUTCString() + ";path=/";
+  var riderProf = null;
+  try { riderProf = JSON.parse(localStorage.getItem("gg_rider_prof") || "null"); } catch (e) {}
+  var riderOnline = true;
+  var rTab = "my";
+  var allOrders = [];
+  var rAudioCtx = null, rInitLoaded = false, rKnownIds = {};
+
+  function unlockRiderAudio() {
+    if (!rAudioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) rAudioCtx = new AC(); }
+    if (rAudioCtx && rAudioCtx.state === "suspended") rAudioCtx.resume();
   }
 
-  function loadSavedRider() {
-    if (window.GoGrocNative && window.GoGrocNative.getRider) {
-      try {
-        var nat = window.GoGrocNative.getRider();
-        if (nat && nat.indexOf("|") !== -1) {
-          var parts = nat.split("|");
-          if (parts[0] && parts[1]) return { name: parts[0], phone: parts[1] };
-        }
-      } catch (e) {}
-    }
-    var ls = JSON.parse(localStorage.getItem("gg_rider_profile") || "null");
-    if (ls && ls.phone) return ls;
-    var ck = getCookie("gg_rider_ck");
-    if (ck && ck.indexOf("|") !== -1) {
-      var p = ck.split("|");
-      if (p[0] && p[1]) return { name: p[0], phone: p[1] };
-    }
-    return null;
-  }
-
-  function persistRider(r) {
-    localStorage.setItem("gg_rider_profile", JSON.stringify(r));
-    setCookie("gg_rider_ck", r.name + "|" + r.phone);
-    if (window.GoGrocNative && window.GoGrocNative.saveRider) {
-      window.GoGrocNative.saveRider(r.name, r.phone);
-    }
-  }
-
-  var rider = loadSavedRider();
-  var isOnline = true;
-  var curTab = "avail";
-  var orders = [];
-  var knownIds = {}, firstLoad = true, audioCtx = null;
-
-  function unlockAudio() {
-    if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  }
-  function ringAlert() {
-    unlockAudio();
-    if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
-    if (!audioCtx) return;
-    var now = audioCtx.currentTime;
-    [880, 1174.66].forEach(function(f, idx) {
-      var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-      osc.frequency.setValueAtTime(f, now + idx * 0.2);
-      g.gain.setValueAtTime(0.5, now + idx * 0.2);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(now + idx * 0.2); osc.stop(now + idx * 0.2 + 0.18);
+  function playRiderRingtone() {
+    if (!riderOnline) return;
+    unlockRiderAudio();
+    if (navigator.vibrate) navigator.vibrate([500, 150, 500]);
+    if (!rAudioCtx) return;
+    var now = rAudioCtx.currentTime, notes = [1046.5, 1318.5, 1567.98, 2093.0];
+    notes.forEach(function(f, i) {
+      var o = rAudioCtx.createOscillator(), g = rAudioCtx.createGain();
+      o.type = "square"; o.frequency.setValueAtTime(f, now + i * 0.18);
+      g.gain.setValueAtTime(0.001, now + i * 0.18);
+      g.gain.exponentialRampToValueAtTime(0.95, now + i * 0.18 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.16);
+      o.connect(g); g.connect(rAudioCtx.destination);
+      o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.17);
     });
   }
 
   function initRiderSession() {
-    if (!rider || !rider.phone) return;
-    persistRider(rider);
-    document.getElementById("loginOverlay").style.display = "none";
-    document.getElementById("riderSub").textContent = rider.name + " • " + rider.phone;
-    db.collection("riders").doc(rider.phone).set({
-      name: rider.name,
-      phone: rider.phone,
-      online: isOnline,
-      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    if (!riderProf || !riderProf.phone) return;
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("rHeaderSub").textContent = riderProf.name + " • " + riderProf.phone;
+    db.collection("riders").doc(riderProf.phone).set({
+      name: riderProf.name, phone: riderProf.phone, online: riderOnline
     }, { merge: true });
+    renderRiderOrders();
   }
-
-  if (rider && rider.phone) initRiderSession();
+  if (riderProf && riderProf.phone) initRiderSession();
 
   function riderLogin() {
     var name = document.getElementById("rNameInp").value.trim();
     var phone = document.getElementById("rPhoneInp").value.replace(/\D/g, "");
-    if (!name || phone.length < 10) { alert("Enter your Name & 10-digit Phone!"); return; }
-    rider = { name: name, phone: phone.slice(-10) };
+    if (!name || phone.length < 10) { alert("Enter Name & 10-digit Mobile Number!"); return; }
+    riderProf = { name: name, phone: phone.slice(-10) };
+    localStorage.setItem("gg_rider_prof", JSON.stringify(riderProf));
+    unlockRiderAudio();
     initRiderSession();
   }
 
   function riderLogout() {
-    if (!confirm("Logout from Rider App?")) return;
-    if (rider && rider.phone) db.collection("riders").doc(rider.phone).set({ online: false }, { merge: true });
-    localStorage.removeItem("gg_rider_profile");
-    setCookie("gg_rider_ck", "");
-    if (window.GoGrocNative && window.GoGrocNative.saveRider) window.GoGrocNative.saveRider("", "");
+    if (!confirm("Logout from Rider app?")) return;
+    if (riderProf && riderProf.phone) db.collection("riders").doc(riderProf.phone).set({ online: false }, { merge: true });
+    localStorage.removeItem("gg_rider_prof");
     location.reload();
   }
 
-  function toggleOnline() {
-    isOnline = !isOnline;
+  function toggleRiderOnline() {
+    riderOnline = !riderOnline;
     var btn = document.getElementById("onlineBtn");
-    btn.textContent = isOnline ? "🟢 ONLINE" : "🔴 OFFLINE";
-    btn.style.background = isOnline ? "#22C55E" : "#475569";
-    btn.style.color = isOnline ? "#000" : "#fff";
-    if (rider && rider.phone) db.collection("riders").doc(rider.phone).set({ online: isOnline }, { merge: true });
+    btn.textContent = riderOnline ? "● ONLINE" : "○ OFFLINE";
+    btn.style.background = riderOnline ? "#2ECC71" : "#374151";
+    btn.style.color = riderOnline ? "#000" : "#D1D5DB";
+    if (riderProf && riderProf.phone) db.collection("riders").doc(riderProf.phone).set({ online: riderOnline }, { merge: true });
   }
 
-  function setTab(t) {
-    curTab = t;
-    document.getElementById("tAvail").className = t === "avail" ? "tab active" : "tab";
-    document.getElementById("tActive").className = t === "active" ? "tab active" : "tab";
-    document.getElementById("tDone").className = t === "done" ? "tab active" : "tab";
-    render();
+  function setRTab(t) {
+    rTab = t;
+    document.getElementById("tabMy").className = t === "my" ? "tab-btn active" : "tab-btn";
+    document.getElementById("tabDone").className = t === "done" ? "tab-btn active" : "tab-btn";
+    renderRiderOrders();
   }
 
-  function acceptOrder(oid) {
-    if (!rider) return;
-    db.collection("orders").doc(oid).update({
-      riderPhone: rider.phone,
-      riderName: rider.name,
-      status: "Out for Delivery"
-    });
-    setTab("active");
+  function acceptPoolOrder(oid) {
+    if (!riderProf) return;
+    db.collection("orders").doc(oid).update({ riderPhone: riderProf.phone, riderName: riderProf.name });
   }
 
-  function completeOrder(oid) {
-    if (!confirm("Confirm delivery completed & payment collected?")) return;
-    db.collection("orders").doc(oid).update({ status: "Completed" });
+  function updateOrderStep(oid, nextStatus, expectedPin) {
+    if (nextStatus === "Completed" && expectedPin) {
+      var entered = prompt("Ask Customer for 4-Digit Delivery PIN:");
+      if (entered === null) return;
+      if (entered.trim() !== String(expectedPin)) {
+        alert("❌ Wrong Delivery PIN! Please ask the customer for the 4-digit PIN shown on their order screen.");
+        return;
+      }
+    }
+    db.collection("orders").doc(oid).update({ status: nextStatus });
   }
 
   db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snap) {
-    var newAvail = false;
+    var hasNew = false;
     snap.docs.forEach(function(d) {
-      var data = d.data();
-      if (!knownIds[d.id]) {
-        knownIds[d.id] = true;
-        if (!firstLoad && (data.status === "Placed" || data.status === "Preparing") && !data.riderPhone) newAvail = true;
-      }
+      if (!rKnownIds[d.id]) { rKnownIds[d.id] = true; if (rInitLoaded) hasNew = true; }
     });
-    firstLoad = false;
-    if (newAvail && isOnline) {
-      ringAlert();
-      document.getElementById("alertBar").style.display = "block";
+    rInitLoaded = true;
+    if (hasNew) {
+      playRiderRingtone();
+      document.getElementById("riderAlertBanner").style.display = "block";
     }
-    orders = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-    render();
+    allOrders = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    renderRiderOrders();
   });
 
-  function render() {
-    if (!rider) return;
-    var todayStr = new Date().toDateString(), trips = 0, earn = 0, cash = 0;
-    var avail = [], active = [], done = [];
+  function renderRiderOrders() {
+    if (!riderProf) return;
+    var todayStr = new Date().toDateString(), todayTrips = 0, todayEarn = 0, cashHand = 0;
+    var myActive = [], myDone = [];
 
-    orders.forEach(function(o) {
+    allOrders.forEach(function(o) {
       var st = o.status || "Placed";
-      if (st === "Completed" && o.riderPhone === rider.phone) {
-        done.push(o);
-        var isToday = o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr;
-        if (isToday) { trips++; earn += (typeof o.deliveryCharge === "number" ? o.deliveryCharge : 30); }
-        if (!o.riderSettled && (o.paymentMethod || "COD") === "COD") cash += Number(o.total) || 0;
-      } else if (st !== "Completed" && st !== "Cancelled") {
-        if (o.riderPhone === rider.phone) active.push(o);
-        else if (!o.riderPhone) avail.push(o);
+      var isMine = (o.riderPhone === riderProf.phone);
+      var isPool = (!o.riderPhone || o.riderPhone === "");
+      var delFee = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
+
+      if (isMine && st === "Completed") {
+        myDone.push(o);
+        if (o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr) {
+          todayTrips++; todayEarn += delFee;
+        }
+        if (!o.riderSettled && (o.paymentMethod || "COD").indexOf("COD") !== -1) {
+          cashHand += Number(o.total) || 0;
+        }
+      } else if (st !== "Completed" && st !== "Cancelled" && st !== "Rejected") {
+        if (isMine || isPool) myActive.push(o);
       }
     });
 
-    document.getElementById("stTrips").textContent = trips;
-    document.getElementById("stEarn").textContent = "₹" + earn;
-    document.getElementById("stCash").textContent = "₹" + cash;
-    document.getElementById("cAvail").textContent = avail.length;
-    document.getElementById("cActive").textContent = active.length;
-    document.getElementById("cDone").textContent = done.length;
+    document.getElementById("rTodayTrips").textContent = todayTrips;
+    document.getElementById("rTodayEarn").textContent = "₹" + todayEarn;
+    document.getElementById("rCashHand").textContent = "₹" + cashHand;
 
-    var list = curTab === "avail" ? avail : (curTab === "active" ? active : done);
-    var box = document.getElementById("ordersContainer");
+    var list = rTab === "my" ? myActive : myDone;
+    var box = document.getElementById("rOrdersList");
     if (!list.length) {
-      box.innerHTML = '<p style="text-align:center;color:#64748B;padding:40px 20px;">No deliveries in this tab.</p>';
+      box.innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">No deliveries here right now.</p>';
       return;
     }
 
+    var steps = ["Placed", "Preparing", "Out for Delivery", "Completed"];
     box.innerHTML = list.map(function(o) {
-      var itTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(", ");
-      var actionBtn = "";
-      if (curTab === "avail") actionBtn = '<button class="btn-step" onclick="acceptOrder(\'' + o.id + '\')">✅ Accept Delivery</button>';
-      else if (curTab === "active") actionBtn = '<button class="btn-step" style="background:#3B82F6;color:#fff;" onclick="completeOrder(\'' + o.id + '\')">🎉 Mark Delivered</button>';
+      var isMine = (o.riderPhone === riderProf.phone);
+      var itemsTxt = (o.items || []).map(function(i) { return i.qty + "x " + i.name; }).join(" • ");
+      var actionArea = !isMine
+        ? '<button class="btn-green" style="margin-top:8px;" onclick="acceptPoolOrder(\'' + o.id + '\')">✅ Accept Delivery</button>'
+        : '<div class="status-btns">' + steps.map(function(s) {
+            return '<button class="st-btn ' + (o.status === s ? 'active' : '') + '" onclick="updateOrderStep(\'' + o.id + '\',\'' + s + '\',\'' + (o.deliveryPin || '') + '\')">' + s + '</button>';
+          }).join("") + '</div>';
 
-      return '<div class="ord-card">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>#' + o.id.slice(0,6).toUpperCase() + '</b><span style="color:#FACC15;font-weight:900;">₹' + o.total + ' (' + (o.paymentMethod || "COD") + ')</span></div>' +
-        '<div style="font-size:14px;font-weight:800;margin-bottom:3px;">' + o.customerName + '</div>' +
-        '<div style="font-size:12px;color:#CBD5E1;margin-bottom:8px;">📍 ' + o.address + '</div>' +
-        '<div style="background:#0F172A;padding:8px;border-radius:8px;font-size:12px;color:#94A3B8;">' + itTxt + '</div>' +
-        '<div class="act-row"><a href="tel:' + o.phone + '" class="btn-call">📞 Call</a>' + actionBtn + '</div>' +
+      return '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<b>#' + o.id.slice(0,6).toUpperCase() + ' • ' + (o.paymentMethod || 'COD') + '</b>' +
+          '<span style="background:#2ECC71;color:#000;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:900;">' + (o.status || 'Placed') + '</span>' +
+        '</div>' +
+        '<div style="font-size:14px;font-weight:800;">👤 ' + o.customerName + ' (' + o.phone + ')</div>' +
+        '<div style="font-size:12px;color:#D1D5DB;margin:4px 0 8px;">📍 ' + o.address + '</div>' +
+        '<div style="background:#0E1319;padding:8px;border-radius:8px;font-size:12px;color:#9CA3AF;margin-bottom:8px;">' + itemsTxt + '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span style="font-size:12px;color:#9CA3AF;">Collect / Bill:</span>' +
+          '<b style="font-size:16px;color:#2ECC71;">₹' + o.total + '</b>' +
+        '</div>' +
+        actionArea +
+        '<a href="tel:' + o.phone + '" class="btn-call">📞 Call Customer</a>' +
       '</div>';
     }).join("");
   }
