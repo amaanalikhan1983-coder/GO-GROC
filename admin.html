@@ -11,7 +11,7 @@
   .pin-card { background: #131820; border: 1px solid #263142; border-radius: 18px; padding: 24px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
   .pin-inp { width: 100%; background: #0E1319; border: 1px solid #2ECC71; color: #fff; padding: 14px; border-radius: 12px; font-size: 22px; text-align: center; letter-spacing: 8px; margin: 14px 0; outline: none; }
   header { background: #11161D; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1F2937; gap: 8px; }
-  .logo { color: #2ECC71; font-size: 20px; font-weight: 900; text-shadow: 0 0 12px rgba(46,204,113,0.3); }
+  .logo { color: #2ECC71; font-size: 20px; font-weight: 900; }
   .hdr-btns { display: flex; gap: 6px; align-items: center; }
   .tabs { display: flex; background: #11161D; border-bottom: 1px solid #1F2937; }
   .tab { flex: 1; text-align: center; padding: 12px; font-weight: 800; font-size: 13px; color: #6B7280; cursor: pointer; border-bottom: 3px solid transparent; }
@@ -24,7 +24,7 @@
   .stat-lbl { font-size: 10px; color: #9CA3AF; font-weight: 800; letter-spacing: 0.3px; }
   .stat-val { font-size: 19px; font-weight: 900; color: #2ECC71; margin-top: 2px; }
   .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; overflow-x: auto; }
-  .sub-tab { flex: 1; min-width: 75px; background: #131820; border: 1px solid #263142; color: #9CA3AF; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
+  .sub-tab { flex: 1; min-width: 72px; background: #131820; border: 1px solid #263142; color: #9CA3AF; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
   .sub-tab.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
   .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; white-space: nowrap; }
@@ -44,7 +44,8 @@
   .menu-thumb { width: 48px; height: 48px; border-radius: 8px; background: #1A212C; display: flex; align-items: center; justify-content: center; font-size: 26px; overflow: hidden; flex-shrink: 0; margin-right: 10px; }
   .menu-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .toggle-btn { padding: 6px 9px; border-radius: 8px; border: none; font-weight: 700; font-size: 11px; cursor: pointer; }
-  .inv-line { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+  .inv-line { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; }
+  .pack-chk { width: 16px; height: 16px; accent-color: #2ECC71; margin-right: 7px; cursor: pointer; }
   .alert-banner { display: none; background: #DC2626; color: #fff; text-align: center; padding: 13px 10px; font-weight: 900; font-size: 14px; cursor: pointer; animation: pulseRed 1s infinite; }
   @keyframes pulseRed { 0%, 100% { background: #DC2626; } 50% { background: #991B1B; } }
   .var-box { background: #0E1319; border: 1px dashed #2D3748; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
@@ -112,6 +113,7 @@
     <div id="subDone" class="sub-tab" onclick="setOrderFilter('completed')">✅ Done (<span id="cntDone">0</span>)</div>
     <div id="subRiders" class="sub-tab" onclick="setOrderFilter('riders')">🛵 Riders (<span id="cntRiders">0</span>)</div>
     <div id="subVendor" class="sub-tab" onclick="setOrderFilter('vendor')">🤝 Vendors</div>
+    <div id="subReports" class="sub-tab" onclick="setOrderFilter('reports')">📊 Reports</div>
   </div>
   <div id="ordersList"><p style="text-align:center;color:#9CA3AF;padding:30px;">Loading orders...</p></div>
 </div>
@@ -356,13 +358,9 @@
   }
 
   var adminPin = localStorage.getItem("gg_cached_pin") || "1234";
-  if (localStorage.getItem("gg_admin_unlocked") === "1") {
-    document.getElementById("pinLock").style.display = "none";
-  }
+  if (localStorage.getItem("gg_admin_unlocked") === "1") document.getElementById("pinLock").style.display = "none";
 
-  document.getElementById("pinInp").addEventListener("input", function() {
-    if (this.value.trim() === adminPin) checkPin();
-  });
+  document.getElementById("pinInp").addEventListener("input", function() { if (this.value.trim() === adminPin) checkPin(); });
 
   function checkPin() {
     if (document.getElementById("pinInp").value.trim() === adminPin) {
@@ -370,114 +368,75 @@
       document.getElementById("pinErr").style.display = "none";
       document.getElementById("pinLock").style.display = "none";
       unlockAudio();
-    } else {
-      document.getElementById("pinErr").style.display = "block";
-    }
+    } else document.getElementById("pinErr").style.display = "block";
   }
 
   function lockAdminNow() {
     localStorage.removeItem("gg_admin_unlocked");
-    document.getElementById("pinInp").value = "";
-    document.getElementById("pinErr").style.display = "none";
+    document.getElementById("pinInp").value = ""; document.getElementById("pinErr").style.display = "none";
     document.getElementById("pinLock").style.display = "flex";
   }
 
   db.collection("settings").doc("security").onSnapshot(function(snap) {
-    if (snap.exists && snap.data().pin) {
-      adminPin = String(snap.data().pin);
-      localStorage.setItem("gg_cached_pin", adminPin);
-    }
+    if (snap.exists && snap.data().pin) { adminPin = String(snap.data().pin); localStorage.setItem("gg_cached_pin", adminPin); }
   });
 
   function saveNewPin() {
     var np = document.getElementById("newPinInp").value.trim();
     if (np.length < 4) { alert("Enter at least 4 digits!"); return; }
     db.collection("settings").doc("security").set({ pin: np }).then(function() {
-      adminPin = np;
-      localStorage.setItem("gg_cached_pin", np);
-      document.getElementById("newPinInp").value = "";
-      alert("Admin PIN updated!");
+      adminPin = np; localStorage.setItem("gg_cached_pin", np); document.getElementById("newPinInp").value = ""; alert("Admin PIN updated!");
     });
   }
 
   var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
   var customRingtoneData = localStorage.getItem("gg_custom_ringtone") || "";
   var customRingtoneName = localStorage.getItem("gg_custom_ringtone_name") || "";
-  var ringtoneAudioEl = null;
-  var alarmLoopTimer = null;
+  var ringtoneAudioEl = null, alarmLoopTimer = null;
 
   function updateRingtoneLabel() {
     var lbl = document.getElementById("ringtoneNameLbl");
-    if (!lbl) return;
-    lbl.textContent = customRingtoneName ? ("Active MP3: " + customRingtoneName) : "Active: Loud Built-in Phone Ringtone";
+    if (lbl) lbl.textContent = customRingtoneName ? ("Active MP3: " + customRingtoneName) : "Active: Loud Built-in Phone Ringtone";
   }
   updateRingtoneLabel();
 
   function saveCustomRingtone(event) {
     var file = event.target.files[0]; if (!file) return;
-    if (file.size > 2500000) { alert("Please choose an audio/ringtone file smaller than 2.5 MB!"); return; }
+    if (file.size > 2500000) { alert("Please choose an audio file smaller than 2.5 MB!"); return; }
     var reader = new FileReader();
     reader.onload = function(e) {
       try {
         localStorage.setItem("gg_custom_ringtone", e.target.result);
         localStorage.setItem("gg_custom_ringtone_name", file.name);
-        customRingtoneData = e.target.result;
-        customRingtoneName = file.name;
-        updateRingtoneLabel();
-        testLoudRingtone();
-      } catch (err) {
-        alert("Audio file too large for storage. Pick a shorter ringtone clip!");
-      }
+        customRingtoneData = e.target.result; customRingtoneName = file.name; updateRingtoneLabel(); testLoudRingtone();
+      } catch (err) { alert("Audio file too large!"); }
     };
     reader.readAsDataURL(file);
   }
 
   function resetDefaultRingtone() {
-    localStorage.removeItem("gg_custom_ringtone");
-    localStorage.removeItem("gg_custom_ringtone_name");
-    customRingtoneData = "";
-    customRingtoneName = "";
-    updateRingtoneLabel();
-    testLoudRingtone();
+    localStorage.removeItem("gg_custom_ringtone"); localStorage.removeItem("gg_custom_ringtone_name");
+    customRingtoneData = ""; customRingtoneName = ""; updateRingtoneLabel(); testLoudRingtone();
   }
 
   function unlockAudio() {
     if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(function(){});
-    }
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(function(){});
   }
 
   function playSynthPhoneRingtone() {
-    unlockAudio();
-    if (!audioCtx) return;
+    unlockAudio(); if (!audioCtx) return;
     var now = audioCtx.currentTime;
     var pattern = [
-      [1318.5, 1567.98, 0.00, 0.16],
-      [1567.98, 1975.53, 0.18, 0.16],
-      [1318.5, 1567.98, 0.36, 0.16],
-      [1975.53, 2349.32, 0.54, 0.32],
-      [1318.5, 1567.98, 1.15, 0.16],
-      [1567.98, 1975.53, 1.33, 0.16],
-      [1318.5, 1567.98, 1.51, 0.16],
-      [1975.53, 2349.32, 1.69, 0.32],
-      [1318.5, 1567.98, 2.30, 0.16],
-      [1567.98, 1975.53, 2.48, 0.16],
-      [1318.5, 1567.98, 2.66, 0.16],
-      [1975.53, 2349.32, 2.84, 0.35]
+      [1318.5, 1567.98, 0.00, 0.16], [1567.98, 1975.53, 0.18, 0.16], [1318.5, 1567.98, 0.36, 0.16], [1975.53, 2349.32, 0.54, 0.32],
+      [1318.5, 1567.98, 1.15, 0.16], [1567.98, 1975.53, 1.33, 0.16], [1318.5, 1567.98, 1.51, 0.16], [1975.53, 2349.32, 1.69, 0.32]
     ];
     pattern.forEach(function(note) {
       var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o1.type = "square"; o2.type = "triangle";
-      o1.frequency.setValueAtTime(note[0], now + note[2]);
-      o2.frequency.setValueAtTime(note[1], now + note[2]);
-      g.gain.setValueAtTime(0.001, now + note[2]);
-      g.gain.exponentialRampToValueAtTime(1.0, now + note[2] + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, now + note[2] + note[3]);
-      o1.connect(g); o2.connect(g); g.connect(audioCtx.destination);
-      o1.start(now + note[2]); o2.start(now + note[2]);
-      o1.stop(now + note[2] + note[3] + 0.01); o2.stop(now + note[2] + note[3] + 0.01);
+      o1.type = "square"; o2.type = "triangle"; o1.frequency.setValueAtTime(note[0], now + note[2]); o2.frequency.setValueAtTime(note[1], now + note[2]);
+      g.gain.setValueAtTime(0.001, now + note[2]); g.gain.exponentialRampToValueAtTime(1.0, now + note[2] + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + note[2] + note[3]);
+      o1.connect(g); o2.connect(g); g.connect(audioCtx.destination); o1.start(now + note[2]); o2.start(now + note[2]); o1.stop(now + note[2] + note[3] + 0.01); o2.stop(now + note[2] + note[3] + 0.01);
     });
   }
 
@@ -487,39 +446,28 @@
     if (customRingtoneData) {
       try {
         if (ringtoneAudioEl) { ringtoneAudioEl.pause(); ringtoneAudioEl.currentTime = 0; }
-        ringtoneAudioEl = new Audio(customRingtoneData);
-        ringtoneAudioEl.volume = 1.0;
-        ringtoneAudioEl.play().catch(function() { playSynthPhoneRingtone(); });
-        return;
+        ringtoneAudioEl = new Audio(customRingtoneData); ringtoneAudioEl.volume = 1.0;
+        ringtoneAudioEl.play().catch(function() { playSynthPhoneRingtone(); }); return;
       } catch (e) {}
     }
     playSynthPhoneRingtone();
   }
 
-  function testLoudRingtone() {
-    soundEnabled = true;
-    playLoudOrderBuzzer();
-  }
-
+  function testLoudRingtone() { soundEnabled = true; playLoudOrderBuzzer(); }
   function startOrderAlarmLoop() {
     playLoudOrderBuzzer();
     document.getElementById("newOrderBanner").style.display = "block";
     if (alarmLoopTimer) clearInterval(alarmLoopTimer);
     alarmLoopTimer = setInterval(function() {
-      if (document.getElementById("newOrderBanner").style.display === "block") {
-        playLoudOrderBuzzer();
-      } else {
-        clearInterval(alarmLoopTimer);
-      }
+      if (document.getElementById("newOrderBanner").style.display === "block") playLoudOrderBuzzer();
+      else clearInterval(alarmLoopTimer);
     }, 8000);
   }
-
   function dismissNewOrderAlarm() {
     document.getElementById("newOrderBanner").style.display = "none";
     if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
     if (ringtoneAudioEl) { ringtoneAudioEl.pause(); ringtoneAudioEl.currentTime = 0; }
   }
-
   function toggleSound(e) {
     if (e) e.stopPropagation();
     soundEnabled = !soundEnabled;
@@ -532,254 +480,135 @@
 
   function isWithinTimeRange(openStr, closeStr) {
     if (!openStr || !closeStr) return true;
-    var now = new Date();
-    var curMins = now.getHours() * 60 + now.getMinutes();
-    var oParts = openStr.split(":");
-    var cParts = closeStr.split(":");
-    var oMins = Number(oParts[0]) * 60 + Number(oParts[1]);
-    var cMins = Number(cParts[0]) * 60 + Number(cParts[1]);
-    if (cMins >= oMins) {
-      return curMins >= oMins && curMins < cMins;
-    } else {
-      return curMins >= oMins || curMins < cMins;
-    }
+    var now = new Date(), curMins = now.getHours() * 60 + now.getMinutes();
+    var oParts = openStr.split(":"), cParts = closeStr.split(":");
+    var oMins = Number(oParts[0]) * 60 + Number(oParts[1]), cMins = Number(cParts[0]) * 60 + Number(cParts[1]);
+    return (cMins >= oMins) ? (curMins >= oMins && curMins < cMins) : (curMins >= oMins || curMins < cMins);
   }
-
   function format12Hr(hhmm) {
     if (!hhmm) return "";
-    var p = hhmm.split(":");
-    var h = Number(p[0]), m = p[1] || "00";
-    var ampm = h >= 12 ? "PM" : "AM";
-    h = h % 12; if (h === 0) h = 12;
-    return h + ":" + m + " " + ampm;
+    var p = hhmm.split(":"), h = Number(p[0]), m = p[1] || "00", ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12; return h + ":" + m + " " + ampm;
   }
 
-  var sectionStates = {};
-  var sectionSchedules = {};
-
-  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) {
-    sectionStates = snap.exists ? snap.data() : {};
-    renderSectionToggles();
-  });
-
-  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) {
-    sectionSchedules = snap.exists ? snap.data() : {};
-    renderSectionToggles();
-  });
+  var sectionStates = {}, sectionSchedules = {};
+  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; renderSectionToggles(); });
+  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; renderSectionToggles(); });
 
   function isSectionCurrentlyOpen(tabName) {
     var sch = sectionSchedules[tabName];
-    if (sch && sch.auto) {
-      return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
-    }
+    if (sch && sch.auto) return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
     return sectionStates[tabName] !== false;
   }
-
   function toggleSectionState(tabName) {
-    var curOpen = isSectionCurrentlyOpen(tabName);
-    var upd = {};
-    upd[tabName] = !curOpen;
+    var curOpen = isSectionCurrentlyOpen(tabName), upd = {}; upd[tabName] = !curOpen;
     db.collection("settings").doc("sectionStates").set(upd, { merge: true });
     if (sectionSchedules[tabName] && sectionSchedules[tabName].auto) {
-      var sUpd = {};
-      sUpd[tabName] = Object.assign({}, sectionSchedules[tabName], { auto: false });
+      var sUpd = {}; sUpd[tabName] = Object.assign({}, sectionSchedules[tabName], { auto: false });
       db.collection("settings").doc("sectionSchedules").set(sUpd, { merge: true });
     }
   }
-
   function saveAllSectionSchedules() {
     var payload = {};
     storeTabsList.forEach(function(t, idx) {
-      var autoChk = document.getElementById("secAuto_" + idx);
-      var openInp = document.getElementById("secOpen_" + idx);
-      var closeInp = document.getElementById("secClose_" + idx);
-      if (autoChk && openInp && closeInp) {
-        payload[t.name] = {
-          auto: autoChk.checked,
-          open: openInp.value || "08:00",
-          close: closeInp.value || "22:00"
-        };
-      }
+      var autoChk = document.getElementById("secAuto_" + idx), openInp = document.getElementById("secOpen_" + idx), closeInp = document.getElementById("secClose_" + idx);
+      if (autoChk && openInp && closeInp) payload[t.name] = { auto: autoChk.checked, open: openInp.value || "08:00", close: closeInp.value || "22:00" };
     });
-    var btn = document.getElementById("saveSecSchedBtn");
-    btn.disabled = true; btn.textContent = "Saving Timings...";
+    var btn = document.getElementById("saveSecSchedBtn"); btn.disabled = true; btn.textContent = "Saving Timings...";
     db.collection("settings").doc("sectionSchedules").set(payload).then(function() {
-      btn.disabled = false; btn.textContent = "💾 Save Section Auto Timings";
-      alert("✅ Individual Section Auto Timings saved!");
+      btn.disabled = false; btn.textContent = "💾 Save Section Auto Timings"; alert("✅ Individual Section Auto Timings saved!");
     });
   }
-
   function renderSectionToggles() {
-    var box = document.getElementById("sectionTogglesList");
-    if (!box) return;
+    var box = document.getElementById("sectionTogglesList"); if (!box) return;
     if (!storeTabsList.length) { box.innerHTML = '<div style="font-size:12px;color:#9CA3AF;">Loading sections...</div>'; return; }
     box.innerHTML = storeTabsList.map(function(t, idx) {
-      var isOpen = isSectionCurrentlyOpen(t.name);
-      var sch = sectionSchedules[t.name] || { auto: false, open: "08:00", close: "22:00" };
-      var statusTxt = sch.auto
-        ? ('⏰ Auto (' + format12Hr(sch.open) + ' – ' + format12Hr(sch.close) + ') • Now ' + (isOpen ? 'OPEN' : 'CLOSED'))
-        : (isOpen ? 'Manual: OPEN for Orders' : 'Manual: CLOSED (Hidden)');
-
-      return '<div class="sec-sched-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#4ADE80' : '#F87171') + ';margin-top:2px;">' + statusTxt + '</div></div>' +
-          '<button onclick="toggleSectionState(\'' + t.name.replace(/'/g, "\\'") + '\')" style="background:' + (isOpen ? '#2ECC71' : '#EF4444') + ';color:' + (isOpen ? '#000' : '#fff') + ';border:none;padding:7px 14px;border-radius:20px;font-weight:900;font-size:11px;cursor:pointer;">' + (isOpen ? 'ON (OPEN)' : 'OFF (CLOSED)') + '</button>' +
-        '</div>' +
-        '<div style="border-top:1px solid #1F2937;padding-top:8px;display:flex;flex-direction:column;gap:6px;">' +
-          '<label style="font-size:12px;font-weight:700;color:#93C5FD;display:flex;align-items:center;gap:6px;cursor:pointer;">' +
-            '<input type="checkbox" id="secAuto_' + idx + '"' + (sch.auto ? ' checked' : '') + ' style="width:16px;height:16px;"> Enable Automatic Open/Close Time' +
-          '</label>' +
-          '<div class="row-2">' +
-            '<div><div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Open Time</div><input type="time" id="secOpen_' + idx + '" class="time-inp" value="' + (sch.open || '08:00') + '"></div>' +
-            '<div><div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Close Time</div><input type="time" id="secClose_' + idx + '" class="time-inp" value="' + (sch.close || '22:00') + '"></div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+      var isOpen = isSectionCurrentlyOpen(t.name), sch = sectionSchedules[t.name] || { auto: false, open: "08:00", close: "22:00" };
+      var statusTxt = sch.auto ? ('⏰ Auto (' + format12Hr(sch.open) + ' – ' + format12Hr(sch.close) + ') • Now ' + (isOpen ? 'OPEN' : 'CLOSED')) : (isOpen ? 'Manual: OPEN for Orders' : 'Manual: CLOSED (Hidden)');
+      return '<div class="sec-sched-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:14px;">' + t.icon + ' ' + t.name + '</b><div style="font-size:11px;color:' + (isOpen ? '#4ADE80' : '#F87171') + ';margin-top:2px;">' + statusTxt + '</div></div><button onclick="toggleSectionState(\'' + t.name.replace(/'/g, "\\'") + '\')" style="background:' + (isOpen ? '#2ECC71' : '#EF4444') + ';color:' + (isOpen ? '#000' : '#fff') + ';border:none;padding:7px 14px;border-radius:20px;font-weight:900;font-size:11px;cursor:pointer;">' + (isOpen ? 'ON (OPEN)' : 'OFF (CLOSED)') + '</button></div><div style="border-top:1px solid #1F2937;padding-top:8px;display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;font-weight:700;color:#93C5FD;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="secAuto_' + idx + '"' + (sch.auto ? ' checked' : '') + ' style="width:16px;height:16px;"> Enable Automatic Open/Close Time</label><div class="row-2"><div><div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Open Time</div><input type="time" id="secOpen_' + idx + '" class="time-inp" value="' + (sch.open || '08:00') + '"></div><div><div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Close Time</div><input type="time" id="secClose_' + idx + '" class="time-inp" value="' + (sch.close || '22:00') + '"></div></div></div></div>';
     }).join("");
   }
-
   setInterval(renderSectionToggles, 30000);
 
-  var occBannerBase64 = "";
-  var custNotifBase64 = "";
-  var riderNotifBase64 = "";
-
+  var occBannerBase64 = "", custNotifBase64 = "", riderNotifBase64 = "";
   function compressGalleryBanner(event, target) {
     var file = event.target.files[0]; if (!file) return;
     var reader = new FileReader();
     reader.onload = function(e) {
       var img = new Image();
       img.onload = function() {
-        var canvas = document.createElement("canvas");
-        var maxW = (target === "occ") ? 680 : 400;
+        var canvas = document.createElement("canvas"), maxW = (target === "occ") ? 680 : 400;
         var scale = img.width > maxW ? (maxW / img.width) : 1;
         canvas.width = img.width * scale; canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         var b64 = canvas.toDataURL("image/jpeg", (target === "occ") ? 0.68 : 0.55);
-        if (target === "occ") {
-          occBannerBase64 = b64;
-          var prev = document.getElementById("occPreviewImg");
-          prev.src = b64; prev.style.display = "block";
-        } else if (target === "custNotif") {
-          custNotifBase64 = b64;
-          document.getElementById("custNotifPrevImg").src = b64;
-          document.getElementById("custNotifPrevWrap").style.display = "block";
-        } else if (target === "riderNotif") {
-          riderNotifBase64 = b64;
-          document.getElementById("riderNotifPrevImg").src = b64;
-          document.getElementById("riderNotifPrevWrap").style.display = "block";
-        }
+        if (target === "occ") { occBannerBase64 = b64; var prev = document.getElementById("occPreviewImg"); prev.src = b64; prev.style.display = "block"; }
+        else if (target === "custNotif") { custNotifBase64 = b64; document.getElementById("custNotifPrevImg").src = b64; document.getElementById("custNotifPrevWrap").style.display = "block"; }
+        else if (target === "riderNotif") { riderNotifBase64 = b64; document.getElementById("riderNotifPrevImg").src = b64; document.getElementById("riderNotifPrevWrap").style.display = "block"; }
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   }
-
   function clearNotifImg(target) {
-    if (target === "custNotif") {
-      custNotifBase64 = "";
-      document.getElementById("custNotifFile").value = "";
-      document.getElementById("custNotifPrevWrap").style.display = "none";
-    } else if (target === "riderNotif") {
-      riderNotifBase64 = "";
-      document.getElementById("riderNotifFile").value = "";
-      document.getElementById("riderNotifPrevWrap").style.display = "none";
-    }
+    if (target === "custNotif") { custNotifBase64 = ""; document.getElementById("custNotifFile").value = ""; document.getElementById("custNotifPrevWrap").style.display = "none"; }
+    else if (target === "riderNotif") { riderNotifBase64 = ""; document.getElementById("riderNotifFile").value = ""; document.getElementById("riderNotifPrevWrap").style.display = "none"; }
   }
 
   db.collection("settings").doc("occasion").onSnapshot(function(snap) {
     if (snap.exists) {
-      var d = snap.data();
-      document.getElementById("occEnableChk").checked = !!d.enabled;
-      document.getElementById("occCapInp").value = d.caption || "";
-      if (d.image) {
-        occBannerBase64 = d.image;
-        var prev = document.getElementById("occPreviewImg");
-        prev.src = d.image; prev.style.display = "block";
-      }
+      var d = snap.data(); document.getElementById("occEnableChk").checked = !!d.enabled; document.getElementById("occCapInp").value = d.caption || "";
+      if (d.image) { occBannerBase64 = d.image; var prev = document.getElementById("occPreviewImg"); prev.src = d.image; prev.style.display = "block"; }
     }
   });
-
   function saveOccasionBanner() {
-    var enabled = document.getElementById("occEnableChk").checked;
-    var caption = document.getElementById("occCapInp").value.trim();
+    var enabled = document.getElementById("occEnableChk").checked, caption = document.getElementById("occCapInp").value.trim();
     if (enabled && !occBannerBase64) { alert("Please select a banner photo from Gallery first!"); return; }
-    var btn = document.getElementById("saveOccBtn");
-    btn.disabled = true; btn.textContent = "Saving...";
-    db.collection("settings").doc("occasion").set({
-      enabled: enabled, caption: caption, image: occBannerBase64
-    }).then(function() {
-      btn.disabled = false; btn.textContent = "Save Occasion Banner";
-      alert("Occasion Banner updated (" + (enabled ? "ON" : "OFF") + ")!");
+    var btn = document.getElementById("saveOccBtn"); btn.disabled = true; btn.textContent = "Saving...";
+    db.collection("settings").doc("occasion").set({ enabled: enabled, caption: caption, image: occBannerBase64 }).then(function() {
+      btn.disabled = false; btn.textContent = "Save Occasion Banner"; alert("Occasion Banner updated (" + (enabled ? "ON" : "OFF") + ")!");
     });
   }
 
   var savedCollectionIds = [];
   db.collection("settings").doc("collection").onSnapshot(function(snap) {
     if (snap.exists) {
-      var d = snap.data();
-      document.getElementById("collEnableChk").checked = !!d.enabled;
-      document.getElementById("collTitleInp").value = d.title || "";
-      document.getElementById("collSubInp").value = d.subtitle || "";
-      savedCollectionIds = Array.isArray(d.itemIds) ? d.itemIds : [];
-      renderCollectionPicker();
+      var d = snap.data(); document.getElementById("collEnableChk").checked = !!d.enabled;
+      document.getElementById("collTitleInp").value = d.title || ""; document.getElementById("collSubInp").value = d.subtitle || "";
+      savedCollectionIds = Array.isArray(d.itemIds) ? d.itemIds : []; renderCollectionPicker();
     }
   });
-
   function renderCollectionPicker() {
-    var box = document.getElementById("collPickList");
-    if (!box) return;
+    var box = document.getElementById("collPickList"); if (!box) return;
     box.innerHTML = allMenuDocs.map(function(m) {
       var chk = savedCollectionIds.indexOf(m.id) !== -1 ? " checked" : "";
       return '<label class="coll-pick-item"><input type="checkbox" class="coll-chk" value="' + m.id + '"' + chk + '><span>' + m.name + ' (₹' + m.price + ')</span></label>';
     }).join("");
   }
-
   function saveCollectionCard() {
-    var enabled = document.getElementById("collEnableChk").checked;
-    var title = document.getElementById("collTitleInp").value.trim() || "🔥 Most shopped near you";
-    var subtitle = document.getElementById("collSubInp").value.trim() || "Fast delivery in Makrana";
-    var ids = [];
-    document.querySelectorAll(".coll-chk:checked").forEach(function(el) { ids.push(el.value); });
-    db.collection("settings").doc("collection").set({
-      enabled: enabled, title: title, subtitle: subtitle, itemIds: ids
-    }).then(function() {
-      alert("Special Collection Card updated (" + (enabled ? "ON" : "OFF") + ")!");
-    });
+    var enabled = document.getElementById("collEnableChk").checked, title = document.getElementById("collTitleInp").value.trim() || "🔥 Most shopped near you", subtitle = document.getElementById("collSubInp").value.trim() || "Fast delivery in Makrana";
+    var ids = []; document.querySelectorAll(".coll-chk:checked").forEach(function(el) { ids.push(el.value); });
+    db.collection("settings").doc("collection").set({ enabled: enabled, title: title, subtitle: subtitle, itemIds: ids }).then(function() { alert("Special Collection Card updated!"); });
   }
 
   function sendCustomerNotification() {
-    var title = document.getElementById("custBcTitle").value.trim();
-    var msg = document.getElementById("custBcMsg").value.trim();
+    var title = document.getElementById("custBcTitle").value.trim(), msg = document.getElementById("custBcMsg").value.trim();
     if (!title || !msg) { alert("Enter Offer Title and Message!"); return; }
-    db.collection("settings").doc("broadcast_customer").set({
-      id: String(Date.now()), title: title, message: msg, image: custNotifBase64
-    }).then(function() {
-      document.getElementById("custBcTitle").value = "";
-      document.getElementById("custBcMsg").value = "";
-      clearNotifImg("custNotif");
-      alert("✅ Offer Notification sent to all Customers!");
+    db.collection("settings").doc("broadcast_customer").set({ id: String(Date.now()), title: title, message: msg, image: custNotifBase64 }).then(function() {
+      document.getElementById("custBcTitle").value = ""; document.getElementById("custBcMsg").value = ""; clearNotifImg("custNotif"); alert("✅ Offer Notification sent to all Customers!");
     });
   }
-
   function sendRiderNotification() {
-    var title = document.getElementById("riderBcTitle").value.trim();
-    var msg = document.getElementById("riderBcMsg").value.trim();
+    var title = document.getElementById("riderBcTitle").value.trim(), msg = document.getElementById("riderBcMsg").value.trim();
     if (!title || !msg) { alert("Enter Rider Alert Title and Message!"); return; }
-    db.collection("settings").doc("broadcast_rider").set({
-      id: String(Date.now()), title: title, message: msg, image: riderNotifBase64
-    }).then(function() {
-      document.getElementById("riderBcTitle").value = "";
-      document.getElementById("riderBcMsg").value = "";
-      clearNotifImg("riderNotif");
-      alert("✅ Alert Notification sent to all Riders!");
+    db.collection("settings").doc("broadcast_rider").set({ id: String(Date.now()), title: title, message: msg, image: riderNotifBase64 }).then(function() {
+      document.getElementById("riderBcTitle").value = ""; document.getElementById("riderBcMsg").value = ""; clearNotifImg("riderNotif"); alert("✅ Alert Notification sent to all Riders!");
     });
   }
 
   function scanProductImage(event) {
     var file = event.target.files[0]; if (!file) return;
-    var statusBox = document.getElementById("scanStatusBox");
-    statusBox.style.display = "block"; statusBox.textContent = "⏳ Scanning image text...";
+    var statusBox = document.getElementById("scanStatusBox"); statusBox.style.display = "block"; statusBox.textContent = "⏳ Scanning image text...";
     var reader = new FileReader();
     reader.onload = function(e) {
       if (typeof Tesseract === "undefined") { statusBox.textContent = "⚠️ Scanner still loading, try again in 2 sec."; return; }
@@ -789,28 +618,17 @@
         var nums = text.match(/\b\d{2,4}\b/g);
         if (lines.length) document.getElementById("itemName").value = lines[0];
         if (nums && nums.length) document.getElementById("itemPrice").value = nums[0];
-        statusBox.textContent = "✅ Scanned! Review Name & Price below.";
-        event.target.value = "";
+        statusBox.textContent = "✅ Scanned! Review Name & Price below."; event.target.value = "";
       });
     };
     reader.readAsDataURL(file);
   }
 
-  var storeTabsList = [];
-  var categoriesList = [];
-  var couponsList = [];
-  var allRidersList = [];
-  var storeOpen = true;
-  var orderFilter = "active";
-  var allOrdersDocs = [];
-  var compressedBase64 = "";
-  var currentEmoji = "";
-  var allMenuDocs = [];
+  var storeTabsList = [], categoriesList = [], couponsList = [], allRidersList = [], storeOpen = true, orderFilter = "active", allOrdersDocs = [], compressedBase64 = "", currentEmoji = "", allMenuDocs = [];
 
   function toggleBox(id, el) {
     var box = document.getElementById(id);
-    if (box.style.display === "none") { box.style.display = "block"; el.textContent = "Hide ▴"; }
-    else { box.style.display = "none"; el.textContent = "Show ▾"; }
+    if (box.style.display === "none") { box.style.display = "block"; el.textContent = "Hide ▴"; } else { box.style.display = "none"; el.textContent = "Show ▾"; }
   }
 
   db.collection("riders").onSnapshot(function(snap) {
@@ -818,67 +636,49 @@
     document.getElementById("cntRiders").textContent = allRidersList.filter(function(r) { return r.online; }).length;
     renderOrdersAdmin();
   });
-
-  function deleteRiderAccount(docId, rName) {
-    if (!confirm("Delete rider '" + rName + "' permanently?")) return;
-    db.collection("riders").doc(docId).delete();
-  }
-
+  function deleteRiderAccount(docId, rName) { if (confirm("Delete rider '" + rName + "' permanently?")) db.collection("riders").doc(docId).delete(); }
   function assignRiderToOrder(oid, phoneVal) {
     if (!phoneVal) { db.collection("orders").doc(oid).update({ riderPhone: "", riderName: "" }); return; }
     var rObj = allRidersList.find(function(x) { return x.phone === phoneVal; });
     db.collection("orders").doc(oid).update({ riderPhone: phoneVal, riderName: rObj ? rObj.name : phoneVal });
   }
-
   function settleRiderCash(rPhone, rName) {
     if (!confirm("Mark all COD cash collected by " + rName + " as settled?")) return;
     var batch = db.batch();
-    allOrdersDocs.forEach(function(o) {
-      if (o.riderPhone === rPhone && o.status === "Completed" && !o.riderSettled) {
-        batch.update(db.collection("orders").doc(o.id), { riderSettled: true });
-      }
-    });
+    allOrdersDocs.forEach(function(o) { if (o.riderPhone === rPhone && o.status === "Completed" && !o.riderSettled) batch.update(db.collection("orders").doc(o.id), { riderSettled: true }); });
     batch.commit();
   }
 
   db.collection("settings").doc("store").onSnapshot(function(snap) {
     if (snap.exists) {
-      var d = snap.data();
-      storeOpen = d.isOpen !== false;
+      var d = snap.data(); storeOpen = d.isOpen !== false;
       if (typeof d.deliveryCharge === "number") document.getElementById("delFeeInp").value = d.deliveryCharge;
       if (typeof d.minOrder === "number") document.getElementById("minOrdInp").value = d.minOrder;
       document.getElementById("singleCatLockChk").checked = d.singleCatLock !== false;
     }
     var btn = document.getElementById("storeToggleBtn");
     btn.textContent = storeOpen ? "STORE OPEN" : "STORE CLOSED";
-    btn.style.background = storeOpen ? "#2ECC71" : "#EF4444";
-    btn.style.color = storeOpen ? "#000" : "#fff";
+    btn.style.background = storeOpen ? "#2ECC71" : "#EF4444"; btn.style.color = storeOpen ? "#000" : "#fff";
   });
-
   function toggleStore() { db.collection("settings").doc("store").set({ isOpen: !storeOpen }, { merge: true }); }
   function saveStoreRules() {
-    var fee = Number(document.getElementById("delFeeInp").value);
-    var min = Number(document.getElementById("minOrdInp").value);
-    var lock = document.getElementById("singleCatLockChk").checked;
-    db.collection("settings").doc("store").set({ deliveryCharge: fee, minOrder: min, singleCatLock: lock }, { merge: true }).then(function() {
-      alert("Delivery & Cart Lock settings saved!");
-    });
+    db.collection("settings").doc("store").set({
+      deliveryCharge: Number(document.getElementById("delFeeInp").value),
+      minOrder: Number(document.getElementById("minOrdInp").value),
+      singleCatLock: document.getElementById("singleCatLockChk").checked
+    }, { merge: true }).then(function() { alert("Delivery & Cart Lock settings saved!"); });
   }
 
   db.collection("settings").doc("payments").onSnapshot(function(snap) {
     if (snap.exists) {
-      var d = snap.data();
-      document.getElementById("upiEnabledChk").checked = d.upiEnabled !== false;
-      document.getElementById("upiIdInp").value = d.upiId || "";
-      document.getElementById("upiNameInp").value = d.upiName || "";
+      var d = snap.data(); document.getElementById("upiEnabledChk").checked = d.upiEnabled !== false;
+      document.getElementById("upiIdInp").value = d.upiId || ""; document.getElementById("upiNameInp").value = d.upiName || "";
     }
   });
   function saveUpiSettings() {
     var upiEnabled = document.getElementById("upiEnabledChk").checked;
     db.collection("settings").doc("payments").set({
-      upiEnabled: upiEnabled,
-      upiId: document.getElementById("upiIdInp").value.trim(),
-      upiName: document.getElementById("upiNameInp").value.trim() || "GO-GROC"
+      upiEnabled: upiEnabled, upiId: document.getElementById("upiIdInp").value.trim(), upiName: document.getElementById("upiNameInp").value.trim() || "GO-GROC"
     }).then(function() { alert("UPI Settings Saved (" + (upiEnabled ? "ON" : "OFF") + ")!"); });
   }
 
@@ -889,21 +689,14 @@
     }).join("");
   }
   function addCoupon() {
-    var code = document.getElementById("cpCodeInp").value.trim().toUpperCase();
-    var off = Number(document.getElementById("cpOffInp").value);
-    var min = Number(document.getElementById("cpMinInp").value) || 99;
-    var oneTime = document.getElementById("cpOneTimeChk").checked;
+    var code = document.getElementById("cpCodeInp").value.trim().toUpperCase(), off = Number(document.getElementById("cpOffInp").value), min = Number(document.getElementById("cpMinInp").value) || 99, oneTime = document.getElementById("cpOneTimeChk").checked;
     if (!code || !off) return;
     var updated = couponsList.filter(function(c) { return c.code !== code; });
     updated.push({ code: code, off: off, min: min, oneTime: oneTime });
-    db.collection("settings").doc("coupons").set({ list: updated }).then(function() {
-      document.getElementById("cpCodeInp").value = ""; document.getElementById("cpOffInp").value = ""; document.getElementById("cpMinInp").value = "";
-    });
+    db.collection("settings").doc("coupons").set({ list: updated }).then(function() { document.getElementById("cpCodeInp").value = ""; document.getElementById("cpOffInp").value = ""; document.getElementById("cpMinInp").value = ""; });
   }
   function deleteCoupon(idx) { db.collection("settings").doc("coupons").set({ list: couponsList.filter(function(_, i) { return i !== idx; }) }); }
-  db.collection("settings").doc("coupons").onSnapshot(function(snap) {
-    couponsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : []; renderCouponsAdmin();
-  });
+  db.collection("settings").doc("coupons").onSnapshot(function(snap) { couponsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : []; renderCouponsAdmin(); });
 
   function renderStoreTabsUI() {
     var sel = document.getElementById("itemStoreTab"), prev = sel.value;
@@ -914,27 +707,16 @@
     }).join("");
     renderSectionToggles();
   }
-  function editStoreTab(idx) {
-    var t = storeTabsList[idx]; if (!t) return;
-    document.getElementById("editStoreTabIdx").value = idx; document.getElementById("stTabIcon").value = t.icon; document.getElementById("stTabName").value = t.name; document.getElementById("stTabTheme").value = t.theme || "green"; document.getElementById("saveStTabBtn").textContent = "Update Top Tab";
-  }
+  function editStoreTab(idx) { var t = storeTabsList[idx]; if (!t) return; document.getElementById("editStoreTabIdx").value = idx; document.getElementById("stTabIcon").value = t.icon; document.getElementById("stTabName").value = t.name; document.getElementById("stTabTheme").value = t.theme || "green"; document.getElementById("saveStTabBtn").textContent = "Update Top Tab"; }
   function saveStoreTab() {
     var idx = Number(document.getElementById("editStoreTabIdx").value), icon = document.getElementById("stTabIcon").value.trim() || "⚡", name = document.getElementById("stTabName").value.trim(), theme = document.getElementById("stTabTheme").value;
     if (!name) return;
     var updated = storeTabsList.slice();
     if (idx >= 0 && updated[idx]) updated[idx] = { name: name, icon: icon, theme: theme }; else updated.push({ name: name, icon: icon, theme: theme });
-    db.collection("settings").doc("storeTabs").set({ list: updated }).then(function() {
-      document.getElementById("editStoreTabIdx").value = "-1"; document.getElementById("stTabIcon").value = ""; document.getElementById("stTabName").value = ""; document.getElementById("saveStTabBtn").textContent = "+ Add Top Tab";
-    });
+    db.collection("settings").doc("storeTabs").set({ list: updated }).then(function() { document.getElementById("editStoreTabIdx").value = "-1"; document.getElementById("stTabIcon").value = ""; document.getElementById("stTabName").value = ""; document.getElementById("saveStTabBtn").textContent = "+ Add Top Tab"; });
   }
-  function deleteStoreTab(idx) {
-    if (storeTabsList.length <= 1) return;
-    db.collection("settings").doc("storeTabs").set({ list: storeTabsList.filter(function(_, i) { return i !== idx; }) });
-  }
-  db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
-    storeTabsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : [];
-    renderStoreTabsUI();
-  });
+  function deleteStoreTab(idx) { if (storeTabsList.length <= 1) return; db.collection("settings").doc("storeTabs").set({ list: storeTabsList.filter(function(_, i) { return i !== idx; }) }); }
+  db.collection("settings").doc("storeTabs").onSnapshot(function(snap) { storeTabsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : []; renderStoreTabsUI(); });
 
   function renderCategoryUI() {
     var sel = document.getElementById("itemCategory"), prevVal = sel.value;
@@ -944,47 +726,25 @@
       return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + c.icon + ' ' + c.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editCategory(' + idx + ')">Edit</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteCategory(' + idx + ')">Del</button></div></div>';
     }).join("");
   }
-  function editCategory(idx) {
-    var c = categoriesList[idx]; if (!c) return;
-    document.getElementById("editCatIdx").value = idx; document.getElementById("catEmojiInp").value = c.icon; document.getElementById("catNameInp").value = c.name; document.getElementById("saveCatBtn").textContent = "Update";
-  }
+  function editCategory(idx) { var c = categoriesList[idx]; if (!c) return; document.getElementById("editCatIdx").value = idx; document.getElementById("catEmojiInp").value = c.icon; document.getElementById("catNameInp").value = c.name; document.getElementById("saveCatBtn").textContent = "Update"; }
   function saveCategory() {
     var idx = Number(document.getElementById("editCatIdx").value), icon = document.getElementById("catEmojiInp").value.trim() || "📦", name = document.getElementById("catNameInp").value.trim();
     if (!name) return;
     var updated = categoriesList.slice();
     if (idx >= 0 && updated[idx]) updated[idx] = { name: name, icon: icon }; else updated.push({ name: name, icon: icon });
-    db.collection("settings").doc("categories").set({ list: updated }).then(function() {
-      document.getElementById("editCatIdx").value = "-1"; document.getElementById("catEmojiInp").value = ""; document.getElementById("catNameInp").value = ""; document.getElementById("saveCatBtn").textContent = "Add";
-    });
+    db.collection("settings").doc("categories").set({ list: updated }).then(function() { document.getElementById("editCatIdx").value = "-1"; document.getElementById("catEmojiInp").value = ""; document.getElementById("catNameInp").value = ""; document.getElementById("saveCatBtn").textContent = "Add"; });
   }
-  function deleteCategory(idx) {
-    if (categoriesList.length <= 1) return;
-    db.collection("settings").doc("categories").set({ list: categoriesList.filter(function(_, i) { return i !== idx; }) });
-  }
-  db.collection("settings").doc("categories").onSnapshot(function(snap) {
-    categoriesList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : [];
-    renderCategoryUI();
-  });
+  function deleteCategory(idx) { if (categoriesList.length <= 1) return; db.collection("settings").doc("categories").set({ list: categoriesList.filter(function(_, i) { return i !== idx; }) }); }
+  db.collection("settings").doc("categories").onSnapshot(function(snap) { categoriesList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : []; renderCategoryUI(); });
 
   function addVariantRow(label, price, mrp, inStock) {
     var stock = inStock !== false, box = document.getElementById("variantsContainer"), row = document.createElement("div");
     row.className = "var-row"; row.setAttribute("data-stock", stock ? "1" : "0");
-    row.innerHTML =
-      '<input type="text" class="input-box v-lbl" placeholder="Option" value="' + (label || "") + '" style="flex:2">' +
-      '<input type="number" class="input-box v-prc" placeholder="Price" value="' + (price || "") + '" style="flex:1">' +
-      '<input type="number" class="input-box v-mrp" placeholder="MRP" value="' + (mrp || "") + '" style="flex:1">' +
-      '<button type="button" onclick="toggleVarStockBtn(this)" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + ';border:none;padding:8px 7px;border-radius:8px;font-weight:800;font-size:11px;">' + (stock ? 'In' : 'Out') + '</button>' +
-      '<button type="button" onclick="this.parentElement.remove()" style="background:rgba(220,38,38,0.2);color:#F87171;border:none;padding:8px 8px;border-radius:8px;font-weight:800;">✕</button>';
+    row.innerHTML = '<input type="text" class="input-box v-lbl" placeholder="Option" value="' + (label || "") + '" style="flex:2"><input type="number" class="input-box v-prc" placeholder="Price" value="' + (price || "") + '" style="flex:1"><input type="number" class="input-box v-mrp" placeholder="MRP" value="' + (mrp || "") + '" style="flex:1"><button type="button" onclick="toggleVarStockBtn(this)" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + ';border:none;padding:8px 7px;border-radius:8px;font-weight:800;font-size:11px;">' + (stock ? 'In' : 'Out') + '</button><button type="button" onclick="this.parentElement.remove()" style="background:rgba(220,38,38,0.2);color:#F87171;border:none;padding:8px 8px;border-radius:8px;font-weight:800;">✕</button>';
     box.appendChild(row);
   }
-  function toggleVarStockBtn(btn) {
-    var row = btn.parentElement, nextIn = !(row.getAttribute("data-stock") === "1");
-    row.setAttribute("data-stock", nextIn ? "1" : "0"); btn.textContent = nextIn ? "In" : "Out"; btn.style.background = nextIn ? "#2ECC71" : "#374151";
-  }
-  function addSML() {
-    var base = Number(document.getElementById("itemPrice").value) || "";
-    addVariantRow("Small", base, "", true); addVariantRow("Medium", base ? base + 20 : "", "", true); addVariantRow("Large", base ? base + 40 : "", "", true);
-  }
+  function toggleVarStockBtn(btn) { var row = btn.parentElement, nextIn = !(row.getAttribute("data-stock") === "1"); row.setAttribute("data-stock", nextIn ? "1" : "0"); btn.textContent = nextIn ? "In" : "Out"; btn.style.background = nextIn ? "#2ECC71" : "#374151"; }
+  function addSML() { var base = Number(document.getElementById("itemPrice").value) || ""; addVariantRow("Small", base, "", true); addVariantRow("Medium", base ? base + 20 : "", "", true); addVariantRow("Large", base ? base + 40 : "", "", true); }
   function getVariantsFromForm() {
     var list = [];
     document.querySelectorAll("#variantsContainer .var-row").forEach(function(r) {
@@ -1005,19 +765,52 @@
 
   function setOrderFilter(f) {
     orderFilter = f;
-    ["subActive","subDone","subRiders","subVendor"].forEach(function(id) { document.getElementById(id).className = "sub-tab"; });
+    ["subActive","subDone","subRiders","subVendor","subReports"].forEach(function(id) { document.getElementById(id).className = "sub-tab"; });
     if (f === "active") document.getElementById("subActive").className = "sub-tab active";
     if (f === "completed") document.getElementById("subDone").className = "sub-tab active";
     if (f === "riders") document.getElementById("subRiders").className = "sub-tab active";
     if (f === "vendor") document.getElementById("subVendor").className = "sub-tab active";
+    if (f === "reports") document.getElementById("subReports").className = "sub-tab active";
     renderOrdersAdmin();
+  }
+
+  // SALES REPORT & 5-STAR CUSTOMER RATINGS TAB
+  function renderReportsAndRatings() {
+    var container = document.getElementById("ordersList");
+    var todayStr = new Date().toDateString();
+    var validOrds = allOrdersDocs.filter(function(o) { return (o.status || "") !== "Cancelled" && (o.status || "") !== "Rejected"; });
+    var todayGross = 0, allGross = 0, ratingSum = 0, ratingCount = 0, ratedList = [];
+
+    validOrds.forEach(function(o) {
+      var tot = Number(o.total) || 0;
+      allGross += tot;
+      if (o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr) todayGross += tot;
+      if (o.rating) { ratingSum += Number(o.rating); ratingCount++; ratedList.push(o); }
+    });
+    var avgRating = ratingCount ? (ratingSum / ratingCount).toFixed(1) : "5.0";
+
+    var html = '<div class="card" style="border-color:#2ECC71;">' +
+      '<h3 style="font-size:15px;color:#2ECC71;margin-bottom:8px;">📊 Business Sales Summary</h3>' +
+      '<div class="inv-line"><span>Today Total Order Volume</span><b style="color:#4ADE80;">₹' + todayGross + '</b></div>' +
+      '<div class="inv-line"><span>All-Time Gross Order Volume</span><b style="color:#60A5FA;">₹' + allGross + '</b></div>' +
+      '<div class="inv-line"><span>Customer Average Rating</span><b style="color:#FACC15;">⭐ ' + avgRating + ' / 5 (' + ratingCount + ' reviews)</b></div>' +
+    '</div>';
+
+    html += '<div class="card"><h3 style="font-size:15px;margin-bottom:8px;">⭐ Recent Customer Ratings</h3>' +
+      (ratedList.length ? ratedList.slice(0, 15).map(function(r) {
+        return '<div style="border-bottom:1px solid #1F2937;padding:7px 0;font-size:12px;">' +
+          '<div style="display:flex;justify-content:space-between;"><b>' + r.customerName + ' (#' + r.id.slice(0,6).toUpperCase() + ')</b><b style="color:#FACC15;">' + '⭐'.repeat(r.rating) + '</b></div>' +
+          (r.review ? '<div style="color:#9CA3AF;margin-top:2px;">"' + r.review + '"</div>' : '') +
+        '</div>';
+      }).join("") : '<div style="font-size:12px;color:#9CA3AF;">No customer ratings yet.</div>') +
+    '</div>';
+
+    container.innerHTML = html;
   }
 
   function renderRidersHisab() {
     var todayStr = new Date().toDateString(), container = document.getElementById("ordersList"), rMap = {};
-    allRidersList.forEach(function(r) {
-      rMap[r.phone] = { docId: r.id, name: r.name, phone: r.phone, online: !!r.online, todayTrips: 0, todayFee: 0, allTrips: 0, pendingCash: 0 };
-    });
+    allRidersList.forEach(function(r) { rMap[r.phone] = { docId: r.id, name: r.name, phone: r.phone, online: !!r.online, todayTrips: 0, todayFee: 0, allTrips: 0, pendingCash: 0 }; });
     allOrdersDocs.forEach(function(o) {
       if (o.status !== "Completed" || !o.riderPhone) return;
       if (!rMap[o.riderPhone]) rMap[o.riderPhone] = { docId: "", name: o.riderName || o.riderPhone, phone: o.riderPhone, online: false, todayTrips: 0, todayFee: 0, allTrips: 0, pendingCash: 0 };
@@ -1029,80 +822,42 @@
     var list = Object.keys(rMap).map(function(k) { return rMap[k]; });
     if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">No riders logged in yet.</p>'; return; }
     container.innerHTML = list.map(function(r) {
-      return '<div class="card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<div><b style="font-size:15px;">🛵 ' + r.name + '</b> <span style="font-size:11px;color:#9CA3AF;">(' + r.phone + ')</span></div>' +
-          '<span class="badge" style="background:' + (r.online ? '#2ECC71' : '#374151') + ';color:' + (r.online ? '#000' : '#D1D5DB') + ';">' + (r.online ? 'ONLINE' : 'OFFLINE') + '</span>' +
-        '</div>' +
-        '<div class="inv-line"><span>Today Deliveries / Total</span><b>' + r.todayTrips + ' / ' + r.allTrips + '</b></div>' +
-        '<div class="inv-line"><span>Today Delivery Fee Earned</span><b style="color:#60A5FA;">₹' + r.todayFee + '</b></div>' +
-        '<div class="inv-line"><span>Unsettled COD Cash in Hand</span><b style="color:#FACC15;">₹' + r.pendingCash + '</b></div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;">' +
-          '<a href="tel:' + r.phone + '" class="btn-call">CALL RIDER</a>' +
-          (r.pendingCash > 0 ? '<button class="btn-slip" style="background:#2ECC71;color:#000;" onclick="settleRiderCash(\'' + r.phone + '\',\'' + r.name + '\')">✓ Clear ₹' + r.pendingCash + '</button>' : '') +
-          (r.docId ? '<button class="btn-del" onclick="deleteRiderAccount(\'' + r.docId + '\',\'' + r.name.replace(/'/g, "\\'") + '\')">🗑️ Delete</button>' : '') +
-        '</div>' +
-      '</div>';
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;">🛵 ' + r.name + '</b> <span style="font-size:11px;color:#9CA3AF;">(' + r.phone + ')</span></div><span class="badge" style="background:' + (r.online ? '#2ECC71' : '#374151') + ';color:' + (r.online ? '#000' : '#D1D5DB') + ';">' + (r.online ? 'ONLINE' : 'OFFLINE') + '</span></div><div class="inv-line"><span>Today Deliveries / Total</span><b>' + r.todayTrips + ' / ' + r.allTrips + '</b></div><div class="inv-line"><span>Today Delivery Fee Earned</span><b style="color:#60A5FA;">₹' + r.todayFee + '</b></div><div class="inv-line"><span>Unsettled COD Cash in Hand</span><b style="color:#FACC15;">₹' + r.pendingCash + '</b></div><div style="display:flex;gap:8px;margin-top:10px;"><a href="tel:' + r.phone + '" class="btn-call">CALL RIDER</a>' + (r.pendingCash > 0 ? '<button class="btn-slip" style="background:#2ECC71;color:#000;" onclick="settleRiderCash(\'' + r.phone + '\',\'' + r.name + '\')">✓ Clear ₹' + r.pendingCash + '</button>' : '') + (r.docId ? '<button class="btn-del" onclick="deleteRiderAccount(\'' + r.docId + '\',\'' + r.name.replace(/'/g, "\\'") + '\')">🗑️ Delete</button>' : '') + '</div></div>';
     }).join("");
   }
 
   function classifyVendorDepartment(it, mDoc) {
     if (it.bucket === "Fast Food") return "Fast Food";
-    var cat = (mDoc && mDoc.category) ? mDoc.category.toLowerCase() : "";
-    var nm = (it.name || "").toLowerCase();
-    var st = (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab.toLowerCase() : "";
-
-    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer|roti|chicken/i.test(cat + " " + nm + " " + st)) {
-      return "Fast Food";
-    }
-    if (/veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak|carrot|gajar|banana|ginger|adarak|apple|mango/i.test(cat + " " + nm + " " + st)) {
-      return "Fruits & Veg";
-    }
-    if (/groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate|sugar|milk|amul|soap|salt|tea|tel|ladoo/i.test(cat + " " + nm + " " + st)) {
-      return "Grocery";
-    }
+    var cat = (mDoc && mDoc.category) ? mDoc.category.toLowerCase() : "", nm = (it.name || "").toLowerCase(), st = (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab.toLowerCase() : "";
+    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer|roti|chicken/i.test(cat + " " + nm + " " + st)) return "Fast Food";
+    if (/veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak|carrot|gajar|banana|ginger|adarak|apple|mango/i.test(cat + " " + nm + " " + st)) return "Fruits & Veg";
+    if (/groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate|sugar|milk|amul|soap|salt|tea|tel|ladoo/i.test(cat + " " + nm + " " + st)) return "Grocery";
     return (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab : "Grocery";
   }
 
   function renderVendorHisab() {
     var todayStr = new Date().toDateString(), map = {};
     allOrdersDocs.forEach(function(o) {
-      if ((o.status || "") === "Cancelled") return;
+      if ((o.status || "") === "Cancelled" || (o.status || "") === "Rejected") return;
       var isToday = o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr;
       (o.items || []).forEach(function(it) {
         var baseId = (it.key || "").split("::")[0];
         var mDoc = allMenuDocs.find(function(x) { return x.id === baseId || x.name === it.name; });
         var vName = classifyVendorDepartment(it, mDoc);
         if (!map[vName]) map[vName] = { todayItems: 0, allItems: 0, count: 0, todayLines: [], allLines: [] };
-        var qty = Number(it.qty) || 1;
-        var amt = (Number(it.price) || 0) * qty;
-        map[vName].allItems += amt;
-        map[vName].count += qty;
+        var qty = Number(it.qty) || 1, amt = (Number(it.price) || 0) * qty;
+        map[vName].allItems += amt; map[vName].count += qty;
         var lineTxt = qty + "x " + it.name + " (₹" + amt + ")";
         map[vName].allLines.push(lineTxt);
-        if (isToday) {
-          map[vName].todayItems += amt;
-          map[vName].todayLines.push(lineTxt);
-        }
+        if (isToday) { map[vName].todayItems += amt; map[vName].todayLines.push(lineTxt); }
       });
     });
     var keys = Object.keys(map), container = document.getElementById("ordersList");
     container.innerHTML = keys.length ? keys.map(function(v, idx) {
-      var icon = v === "Fast Food" ? "🍔" : (v === "Fruits & Veg" ? "🥦" : "🛒");
-      var boxId = "vItemsBox_" + idx;
+      var icon = v === "Fast Food" ? "🍔" : (v === "Fruits & Veg" ? "🥦" : "🛒"), boxId = "vItemsBox_" + idx;
       var showList = map[v].todayLines.length ? map[v].todayLines : map[v].allLines.slice(0, 15);
       var lblPrefix = map[v].todayLines.length ? "Today's Items: " : "Recent Items (Last 15): ";
-      return '<div class="card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-          '<b style="color:#FBBF24;font-size:15px;">' + icon + ' ' + v + '</b>' +
-          '<span onclick="toggleBox(\'' + boxId + '\', this)" style="font-size:11px;color:#2ECC71;font-weight:800;cursor:pointer;background:#0E1319;padding:4px 8px;border-radius:6px;border:1px solid #1F2937;">Show Items (' + map[v].count + ') ▾</span>' +
-        '</div>' +
-        '<div class="inv-line"><span>Today Item Sales</span><b style="color:#2ECC71;font-size:15px;">₹' + map[v].todayItems + '</b></div>' +
-        '<div class="inv-line"><span>All-Time Item Sales</span><b style="color:#60A5FA;font-size:15px;">₹' + map[v].allItems + '</b></div>' +
-        '<div id="' + boxId + '" style="display:none;font-size:11px;color:#9CA3AF;margin-top:8px;background:#0E1319;padding:8px;border-radius:8px;line-height:1.45;max-height:130px;overflow-y:auto;">' +
-          '<b style="color:#E5E7EB;">' + lblPrefix + '</b>' + showList.join(" • ") +
-        '</div>' +
-      '</div>';
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#FBBF24;font-size:15px;">' + icon + ' ' + v + '</b><span onclick="toggleBox(\'' + boxId + '\', this)" style="font-size:11px;color:#2ECC71;font-weight:800;cursor:pointer;background:#0E1319;padding:4px 8px;border-radius:6px;border:1px solid #1F2937;">Show Items (' + map[v].count + ') ▾</span></div><div class="inv-line"><span>Today Item Sales</span><b style="color:#2ECC71;font-size:15px;">₹' + map[v].todayItems + '</b></div><div class="inv-line"><span>All-Time Item Sales</span><b style="color:#60A5FA;font-size:15px;">₹' + map[v].allItems + '</b></div><div id="' + boxId + '" style="display:none;font-size:11px;color:#9CA3AF;margin-top:8px;background:#0E1319;padding:8px;border-radius:8px;line-height:1.45;max-height:130px;overflow-y:auto;"><b style="color:#E5E7EB;">' + lblPrefix + '</b>' + showList.join(" • ") + '</div></div>';
     }).join("") : '<p style="text-align:center;color:#9CA3AF;padding:30px;">No vendor data yet.</p>';
   }
 
@@ -1110,11 +865,11 @@
     var todayStr = new Date().toDateString(), todayCount = 0, todayDelSales = 0, allCount = 0, allDelSales = 0, activeList = [], doneList = [];
     allOrdersDocs.forEach(function(o) {
       var st = (o.status || ""), delEarn = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
-      if (st !== "Cancelled") {
+      if (st !== "Cancelled" && st !== "Rejected") {
         allCount++; allDelSales += delEarn;
         if (o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr) { todayCount++; todayDelSales += delEarn; }
       }
-      if (st === "Completed" || st === "Cancelled") doneList.push(o); else activeList.push(o);
+      if (st === "Completed" || st === "Cancelled" || st === "Rejected") doneList.push(o); else activeList.push(o);
     });
     document.getElementById("statTodayCount").textContent = todayCount;
     document.getElementById("statTodaySales").textContent = "₹" + todayDelSales;
@@ -1126,12 +881,15 @@
 
     if (orderFilter === "riders") { renderRidersHisab(); return; }
     if (orderFilter === "vendor") { renderVendorHisab(); return; }
+    if (orderFilter === "reports") { renderReportsAndRatings(); return; }
 
     var list = orderFilter === "active" ? activeList : doneList, container = document.getElementById("ordersList");
     if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">No ' + orderFilter + ' orders.</p>'; return; }
 
     container.innerHTML = list.map(function(o) {
-      var itemsHtml = (o.items || []).map(function(i) { return '<div class="inv-line"><span>' + i.qty + 'x ' + i.name + '</span><b>₹' + (i.price * i.qty) + '</b></div>'; }).join("");
+      var itemsHtml = (o.items || []).map(function(i) {
+        return '<label class="inv-line" style="cursor:pointer;"><span style="display:flex;align-items:center;"><input type="checkbox" class="pack-chk"> ' + i.qty + 'x ' + i.name + '</span><b>₹' + (i.price * i.qty) + '</b></label>';
+      }).join("");
       var statuses = ["Placed", "Preparing", "Out for Delivery", "Completed"];
       var riderOpts = '<option value="">🌐 Open Pool</option>' + allRidersList.map(function(r) {
         return '<option value="' + r.phone + '"' + (o.riderPhone === r.phone ? ' selected' : '') + '>' + r.name + ' (' + r.phone + ')</option>';
@@ -1139,15 +897,20 @@
       var ordTime = (o.createdAt && o.createdAt.seconds)
         ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
         : "Just now";
+      var pinTag = o.deliveryPin ? ' <span style="background:rgba(255,184,0,0.2);color:#FACC15;padding:2px 7px;border-radius:6px;font-size:11px;">PIN: ' + o.deliveryPin + '</span>' : '';
+      var acceptRejectRow = (o.status === "Placed")
+        ? '<div style="display:flex;gap:6px;margin-bottom:8px;"><button onclick="setOrderStatus(\'' + o.id + '\',\'Preparing\')" style="flex:1;background:#2ECC71;color:#000;border:none;padding:8px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">✅ Accept & Pack</button><button onclick="setOrderStatus(\'' + o.id + '\',\'Rejected\')" style="flex:1;background:rgba(239,68,68,0.2);color:#F87171;border:1px solid #EF4444;padding:8px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Reject</button></div>'
+        : '';
 
       return '<div class="card">' +
         '<div class="order-top">' +
-          '<div><b>#' + o.id.slice(0,6).toUpperCase() + ' (' + (o.paymentMethod || 'COD') + ')</b><div style="font-size:11px;color:#93C5FD;font-weight:700;margin-top:2px;">🕒 ' + ordTime + '</div></div>' +
+          '<div><b>#' + o.id.slice(0,6).toUpperCase() + ' (' + (o.paymentMethod || 'COD') + ')</b>' + pinTag + '<div style="font-size:11px;color:#93C5FD;font-weight:700;margin-top:2px;">🕒 ' + ordTime + '</div></div>' +
           '<span class="badge">' + (o.status || 'Placed') + '</span>' +
         '</div>' +
         '<div style="font-size:13px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
         '<div style="font-size:12px;color:#9CA3AF;margin-bottom:8px;">📍 ' + o.address + '</div>' +
-        '<div style="background:#0E1319;padding:8px;border-radius:8px;margin-bottom:8px;">' + itemsHtml + '</div>' +
+        acceptRejectRow +
+        '<div style="background:#0E1319;padding:8px;border-radius:8px;margin-bottom:8px;"><div style="font-size:10px;color:#6B7280;font-weight:800;margin-bottom:4px;">PACKING CHECKLIST (TAP TO TICK):</div>' + itemsHtml + '</div>' +
         '<div style="font-size:15px;font-weight:800;color:#2ECC71;text-align:right;">Total: ₹' + o.total + (o.couponCode ? ' <span style="font-size:11px;color:#FACC15;">(' + o.couponCode + ')</span>' : '') + '</div>' +
         '<div class="rider-assign-bar"><span style="font-size:12px;color:#93C5FD;">🛵 Rider:</span><select onchange="assignRiderToOrder(\'' + o.id + '\', this.value)" style="flex:1;background:#1A212C;color:#fff;border:1px solid #2D3748;padding:6px;border-radius:6px;">' + riderOpts + '</select></div>' +
         '<div class="status-btns">' + statuses.map(function(s) { return '<button class="st-btn ' + (o.status === s ? 'active' : '') + '" onclick="setOrderStatus(\'' + o.id + '\',\'' + s + '\')">' + s + '</button>'; }).join("") + '</div>' +
@@ -1157,26 +920,15 @@
   }
 
   db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snap) {
-    var hasNew = false;
-    var latestOrd = null;
+    var hasNew = false, latestOrd = null;
     snap.docs.forEach(function(d) {
-      if (!knownOrderIds[d.id]) {
-        knownOrderIds[d.id] = true;
-        if (initialOrdersLoaded) {
-          hasNew = true;
-          latestOrd = Object.assign({ id: d.id }, d.data());
-        }
-      }
+      if (!knownOrderIds[d.id]) { knownOrderIds[d.id] = true; if (initialOrdersLoaded) { hasNew = true; latestOrd = Object.assign({ id: d.id }, d.data()); } }
     });
     initialOrdersLoaded = true;
     if (hasNew) {
       startOrderAlarmLoop();
       if ("Notification" in window && Notification.permission === "granted" && latestOrd) {
-        try {
-          new Notification("🚨 New GO-GROC Order #" + latestOrd.id.slice(0,6).toUpperCase(), {
-            body: (latestOrd.customerName || "Customer") + " • ₹" + (latestOrd.total || 0)
-          });
-        } catch (e) {}
+        try { new Notification("🚨 New GO-GROC Order #" + latestOrd.id.slice(0,6).toUpperCase(), { body: (latestOrd.customerName || "Customer") + " • ₹" + (latestOrd.total || 0) }); } catch (e) {}
       }
     }
     allOrdersDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
@@ -1250,8 +1002,7 @@
 
   db.collection("menu").onSnapshot(function(snap) {
     allMenuDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-    renderMenuAdminList();
-    renderCollectionPicker();
+    renderMenuAdminList(); renderCollectionPicker();
   });
 
   function toggleStock(id, cur) { db.collection("menu").doc(id).update({ inStock: !cur }); }
