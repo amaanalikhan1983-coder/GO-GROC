@@ -34,6 +34,7 @@
   .action-row { display: flex; gap: 6px; }
   .btn-call { flex: 1; background: #FACC15; color: #000; text-align: center; text-decoration: none; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; }
   .btn-slip { flex: 1; background: #2563EB; color: #fff; border: none; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .btn-edit-ord { flex: 1; background: #2563EB; color: #fff; border: none; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
   .btn-del { flex: 0.8; background: rgba(220,38,38,0.18); color: #F87171; border: 1px solid #EF4444; padding: 9px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
   .input-box { width: 100%; background: #0E1319; border: 1px solid #2D3748; color: #F9FAFB; padding: 11px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; outline: none; }
   .input-box:focus { border-color: #2ECC71; }
@@ -61,6 +62,12 @@
   .coll-pick-list { max-height: 165px; overflow-y: auto; background: #0E1319; border: 1px solid #1F2937; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
   .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #1A212C; }
   .gal-pick-btn { width: 100%; background: #1A212C; border: 1px dashed #4B5563; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
+
+  /* EDIT ORDER MODAL */
+  .eo-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9998; display: none; align-items: flex-end; justify-content: center; }
+  .eo-sheet { background: #131820; border-top: 1px solid #263142; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px; max-height: 90vh; overflow-y: auto; }
+  .eo-row { display: flex; gap: 5px; margin-bottom: 8px; align-items: center; }
+  .eo-row input { background: #0E1319; border: 1px solid #2D3748; color: #fff; padding: 8px 6px; border-radius: 8px; font-size: 12px; outline: none; }
 </style>
 </head>
 <body onclick="unlockAudio()">
@@ -332,6 +339,35 @@
     <h3 style="font-size:15px;margin-bottom:8px;">🔐 Change Admin PIN</h3>
     <input type="text" id="newPinInp" class="input-box" maxlength="6" inputmode="numeric" placeholder="New 4-Digit PIN">
     <button class="btn-primary" style="background:#3B82F6;color:#fff;" onclick="saveNewPin()">Update Admin PIN</button>
+  </div>
+</div>
+
+<!-- EDIT ORDER MODAL -->
+<div id="editOrderModal" class="eo-modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="eo-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b id="eoTitle" style="font-size:16px;color:#2ECC71;">✏️ Edit Order</b>
+      <button onclick="document.getElementById('editOrderModal').style.display='none'" style="background:#1F2937;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-weight:800;">✕</button>
+    </div>
+    <input type="hidden" id="eoOrderId">
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:6px;">Item Name • Qty • Price (per unit)</div>
+    <div id="eoItemsBox"></div>
+    <button type="button" onclick="addEoRow('', 1, '')" style="width:100%;background:#1A212C;color:#93C5FD;border:1px dashed #3B82F6;padding:8px;border-radius:8px;font-weight:800;font-size:12px;margin:4px 0 12px;cursor:pointer;">+ Add Manual Item</button>
+    <div class="row-2">
+      <div>
+        <div style="font-size:10px;color:#9CA3AF;margin-bottom:3px;">Delivery Fee (₹)</div>
+        <input type="number" id="eoDelInp" class="input-box" value="30" oninput="calcEoTotal()">
+      </div>
+      <div>
+        <div style="font-size:10px;color:#9CA3AF;margin-bottom:3px;">Discount (₹)</div>
+        <input type="number" id="eoDiscInp" class="input-box" value="0" oninput="calcEoTotal()">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#0E1319;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:15px;">
+      <span style="color:#D1D5DB;">New Total:</span>
+      <b id="eoTotalLbl" style="color:#2ECC71;font-size:18px;">₹0</b>
+    </div>
+    <button class="btn-primary" onclick="saveEditedOrder()">💾 Save Updated Order</button>
   </div>
 </div>
 
@@ -774,7 +810,6 @@
     renderOrdersAdmin();
   }
 
-  // SALES REPORT & 5-STAR CUSTOMER RATINGS TAB
   function renderReportsAndRatings() {
     var container = document.getElementById("ordersList");
     var todayStr = new Date().toDateString();
@@ -914,9 +949,75 @@
         '<div style="font-size:15px;font-weight:800;color:#2ECC71;text-align:right;">Total: ₹' + o.total + (o.couponCode ? ' <span style="font-size:11px;color:#FACC15;">(' + o.couponCode + ')</span>' : '') + '</div>' +
         '<div class="rider-assign-bar"><span style="font-size:12px;color:#93C5FD;">🛵 Rider:</span><select onchange="assignRiderToOrder(\'' + o.id + '\', this.value)" style="flex:1;background:#1A212C;color:#fff;border:1px solid #2D3748;padding:6px;border-radius:6px;">' + riderOpts + '</select></div>' +
         '<div class="status-btns">' + statuses.map(function(s) { return '<button class="st-btn ' + (o.status === s ? 'active' : '') + '" onclick="setOrderStatus(\'' + o.id + '\',\'' + s + '\')">' + s + '</button>'; }).join("") + '</div>' +
-        '<div class="action-row"><a href="tel:' + o.phone + '" class="btn-call">CALL</a><button class="btn-del" onclick="removeOrder(\'' + o.id + '\')">DEL</button></div>' +
+        '<div class="action-row"><a href="tel:' + o.phone + '" class="btn-call">CALL</a><button class="btn-edit-ord" onclick="openEditOrder(\'' + o.id + '\')">✏️ EDIT</button><button class="btn-del" onclick="removeOrder(\'' + o.id + '\')">DEL</button></div>' +
       '</div>';
     }).join("");
+  }
+
+  // EDIT ORDER FUNCTIONS
+  function openEditOrder(oid) {
+    var o = allOrdersDocs.find(function(x) { return x.id === oid; });
+    if (!o) return;
+    document.getElementById("eoOrderId").value = oid;
+    document.getElementById("eoTitle").textContent = "✏️ Edit Order #" + oid.slice(0,6).toUpperCase();
+    document.getElementById("eoItemsBox").innerHTML = "";
+    (o.items || []).forEach(function(it) {
+      addEoRow(it.name || "", Number(it.qty) || 1, Number(it.price) || 0);
+    });
+    document.getElementById("eoDelInp").value = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
+    document.getElementById("eoDiscInp").value = Number(o.discount) || 0;
+    calcEoTotal();
+    document.getElementById("editOrderModal").style.display = "flex";
+  }
+
+  function addEoRow(name, qty, price) {
+    var box = document.getElementById("eoItemsBox");
+    var row = document.createElement("div");
+    row.className = "eo-row";
+    row.innerHTML =
+      '<input type="text" class="eo-name" placeholder="Item name" value="' + String(name).replace(/"/g, "&quot;") + '" style="flex:2.2">' +
+      '<input type="number" class="eo-qty" placeholder="Qty" min="1" value="' + qty + '" oninput="calcEoTotal()" style="flex:0.7;text-align:center;">' +
+      '<input type="number" class="eo-price" placeholder="₹" value="' + price + '" oninput="calcEoTotal()" style="flex:0.9;text-align:center;">' +
+      '<button type="button" onclick="this.parentElement.remove();calcEoTotal();" style="background:rgba(220,38,38,0.2);color:#F87171;border:none;padding:8px 9px;border-radius:8px;font-weight:800;cursor:pointer;">✕</button>';
+    box.appendChild(row);
+    calcEoTotal();
+  }
+
+  function calcEoTotal() {
+    var sub = 0;
+    document.querySelectorAll("#eoItemsBox .eo-row").forEach(function(r) {
+      var q = Number(r.querySelector(".eo-qty").value) || 0;
+      var p = Number(r.querySelector(".eo-price").value) || 0;
+      sub += q * p;
+    });
+    var del = Number(document.getElementById("eoDelInp").value) || 0;
+    var disc = Number(document.getElementById("eoDiscInp").value) || 0;
+    var total = Math.max(0, sub - disc + del);
+    document.getElementById("eoTotalLbl").textContent = "₹" + total;
+    return { sub: sub, del: del, disc: disc, total: total };
+  }
+
+  function saveEditedOrder() {
+    var oid = document.getElementById("eoOrderId").value;
+    if (!oid) return;
+    var items = [];
+    document.querySelectorAll("#eoItemsBox .eo-row").forEach(function(r) {
+      var nm = r.querySelector(".eo-name").value.trim();
+      var q = Number(r.querySelector(".eo-qty").value) || 0;
+      var p = Number(r.querySelector(".eo-price").value) || 0;
+      if (nm && q > 0) items.push({ key: "manual::" + Date.now() + Math.random().toString(36).slice(2,5), name: nm, qty: q, price: p });
+    });
+    if (!items.length) { alert("Add at least 1 item!"); return; }
+    var totals = calcEoTotal();
+    db.collection("orders").doc(oid).update({
+      items: items,
+      subtotal: totals.sub,
+      deliveryCharge: totals.del,
+      discount: totals.disc,
+      total: totals.total
+    }).then(function() {
+      document.getElementById("editOrderModal").style.display = "none";
+    });
   }
 
   db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snap) {
