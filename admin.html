@@ -70,7 +70,7 @@
   .eo-row input { background: #0E1319; border: 1px solid #2D3748; color: #fff; padding: 8px 6px; border-radius: 8px; font-size: 12px; outline: none; }
 </style>
 </head>
-<body onclick="unlockAudio()">
+<body onclick="unlockAudio(); keepScreenAwake();">
 
 <div id="pinLock">
   <div class="pin-card">
@@ -83,7 +83,7 @@
   </div>
 </div>
 
-<div id="newOrderBanner" class="alert-banner" onclick="dismissNewOrderAlarm()">🚨 NEW ORDER RECEIVED! (Tap here to stop Ringtone)</div>
+<div id="newOrderBanner" class="alert-banner" onclick="dismissNewOrderAlarm()">🚨 NEW ORDER RECEIVED! (Accept Order or Tap to Mute)</div>
 
 <header>
   <div>
@@ -214,14 +214,33 @@
 <!-- SETTINGS & OFFERS SECTION -->
 <div id="settingsSection" class="section">
   <div class="card" style="border-color:#FACC15;">
-    <h3 style="font-size:15px;margin-bottom:4px;color:#FACC15;">🔔 Order Alert Ringtone (Loud Sound)</h3>
-    <div id="ringtoneNameLbl" style="font-size:12px;color:#4ADE80;font-weight:700;margin-bottom:10px;">Active: Loud Built-in Phone Ringtone</div>
+    <h3 style="font-size:15px;margin-bottom:4px;color:#FACC15;">🔔 Order Alert Ringtone (Loud Continuous Sound)</h3>
+    <div id="ringtoneNameLbl" style="font-size:12px;color:#4ADE80;font-weight:700;margin-bottom:10px;">Active: Loud Built-in Continuous Buzzer</div>
     <input type="file" id="ringtoneFileInp" accept="audio/*" style="display:none;" onchange="saveCustomRingtone(event)">
     <button type="button" class="gal-pick-btn" style="border-color:#FACC15;color:#FEF08A;" onclick="document.getElementById('ringtoneFileInp').click()">🎵 Choose Custom Ringtone (MP3 / Audio) from Phone</button>
     <div class="row-2">
-      <button type="button" class="btn-primary" style="background:#FACC15;color:#000;" onclick="testLoudRingtone()">🔊 Test Ringtone</button>
+      <button type="button" class="btn-primary" style="background:#FACC15;color:#000;" onclick="testLoudRingtone()">🔊 Test Buzzer</button>
       <button type="button" class="btn-primary" style="background:#1F2937;color:#fff;" onclick="resetDefaultRingtone()">Reset Default</button>
     </div>
+  </div>
+
+  <div class="card" style="border-color:#3B82F6;">
+    <h3 style="font-size:15px;margin-bottom:4px;color:#60A5FA;">🏪 Main Store Auto Open / Close Time</h3>
+    <div id="mainStoreSchedStatus" style="font-size:11px;color:#9CA3AF;margin-bottom:8px;">Manual Mode</div>
+    <label style="font-size:12px;font-weight:700;color:#93C5FD;display:flex;align-items:center;gap:6px;margin-bottom:8px;cursor:pointer;">
+      <input type="checkbox" id="mainStoreAutoChk" style="width:16px;height:16px;"> Enable Automatic Store Open / Close
+    </label>
+    <div class="row-2" style="margin-bottom:10px;">
+      <div>
+        <div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Store Open Time</div>
+        <input type="time" id="mainStoreOpenInp" class="time-inp" value="08:00">
+      </div>
+      <div>
+        <div style="font-size:10px;color:#9CA3AF;margin-bottom:2px;">Store Close Time</div>
+        <input type="time" id="mainStoreCloseInp" class="time-inp" value="00:00">
+      </div>
+    </div>
+    <button class="btn-primary" style="background:#3B82F6;color:#fff;" onclick="saveMainStoreSchedule()">💾 Save Main Store Timing</button>
   </div>
 
   <div class="card" style="border-color:#2ECC71;">
@@ -404,6 +423,7 @@
       document.getElementById("pinErr").style.display = "none";
       document.getElementById("pinLock").style.display = "none";
       unlockAudio();
+      keepScreenAwake();
     } else document.getElementById("pinErr").style.display = "block";
   }
 
@@ -425,14 +445,30 @@
     });
   }
 
+  // MAX-LOUDNESS CONTINUOUS BUZZER + VIBRATION + WAKE LOCK
   var soundEnabled = true, audioCtx = null, initialOrdersLoaded = false, knownOrderIds = {};
   var customRingtoneData = localStorage.getItem("gg_custom_ringtone") || "";
   var customRingtoneName = localStorage.getItem("gg_custom_ringtone_name") || "";
-  var ringtoneAudioEl = null, alarmLoopTimer = null;
+  var ringtoneAudioEl = null, alarmLoopTimer = null, wakeLockObj = null;
+
+  function keepScreenAwake() {
+    if ("wakeLock" in navigator && !wakeLockObj) {
+      navigator.wakeLock.request("screen").then(function(wl) {
+        wakeLockObj = wl;
+        wl.addEventListener("release", function() { wakeLockObj = null; });
+      }).catch(function() {});
+    }
+  }
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") {
+      unlockAudio();
+      keepScreenAwake();
+    }
+  });
 
   function updateRingtoneLabel() {
     var lbl = document.getElementById("ringtoneNameLbl");
-    if (lbl) lbl.textContent = customRingtoneName ? ("Active MP3: " + customRingtoneName) : "Active: Loud Built-in Phone Ringtone";
+    if (lbl) lbl.textContent = customRingtoneName ? ("Active MP3: " + customRingtoneName) : "Active: Loud Built-in Continuous Buzzer";
   }
   updateRingtoneLabel();
 
@@ -462,48 +498,101 @@
   }
 
   function playSynthPhoneRingtone() {
-    unlockAudio(); if (!audioCtx) return;
+    unlockAudio();
+    if (!audioCtx) return;
     var now = audioCtx.currentTime;
+
+    var comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-50, now);
+    comp.knee.setValueAtTime(40, now);
+    comp.ratio.setValueAtTime(12, now);
+    comp.attack.setValueAtTime(0, now);
+    comp.release.setValueAtTime(0.25, now);
+
+    var masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(1.5, now);
+
+    comp.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
     var pattern = [
-      [1318.5, 1567.98, 0.00, 0.16], [1567.98, 1975.53, 0.18, 0.16], [1318.5, 1567.98, 0.36, 0.16], [1975.53, 2349.32, 0.54, 0.32],
-      [1318.5, 1567.98, 1.15, 0.16], [1567.98, 1975.53, 1.33, 0.16], [1318.5, 1567.98, 1.51, 0.16], [1975.53, 2349.32, 1.69, 0.32]
+      [1400, 1900, 0.00, 0.22],
+      [1900, 2400, 0.24, 0.22],
+      [1400, 1900, 0.48, 0.22],
+      [1900, 2400, 0.72, 0.35],
+      [1400, 1900, 1.25, 0.22],
+      [1900, 2400, 1.49, 0.22],
+      [1400, 1900, 1.73, 0.22],
+      [1900, 2400, 1.97, 0.35]
     ];
+
     pattern.forEach(function(note) {
-      var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o1.type = "square"; o2.type = "triangle"; o1.frequency.setValueAtTime(note[0], now + note[2]); o2.frequency.setValueAtTime(note[1], now + note[2]);
-      g.gain.setValueAtTime(0.001, now + note[2]); g.gain.exponentialRampToValueAtTime(1.0, now + note[2] + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + note[2] + note[3]);
-      o1.connect(g); o2.connect(g); g.connect(audioCtx.destination); o1.start(now + note[2]); o2.start(now + note[2]); o1.stop(now + note[2] + note[3] + 0.01); o2.stop(now + note[2] + note[3] + 0.01);
+      var o1 = audioCtx.createOscillator();
+      var o2 = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o1.type = "sawtooth";
+      o2.type = "square";
+      o1.frequency.setValueAtTime(note[0], now + note[2]);
+      o2.frequency.setValueAtTime(note[1], now + note[2]);
+      g.gain.setValueAtTime(0.001, now + note[2]);
+      g.gain.exponentialRampToValueAtTime(1.0, now + note[2] + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, now + note[2] + note[3]);
+      o1.connect(g);
+      o2.connect(g);
+      g.connect(comp);
+      o1.start(now + note[2]);
+      o2.start(now + note[2]);
+      o1.stop(now + note[2] + note[3] + 0.02);
+      o2.stop(now + note[2] + note[3] + 0.02);
     });
   }
 
   function playLoudOrderBuzzer() {
     if (!soundEnabled) return;
-    if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 600]);
+    if (navigator.vibrate) {
+      navigator.vibrate([800, 200, 800, 200, 800, 200, 800]);
+    }
     if (customRingtoneData) {
       try {
         if (ringtoneAudioEl) { ringtoneAudioEl.pause(); ringtoneAudioEl.currentTime = 0; }
-        ringtoneAudioEl = new Audio(customRingtoneData); ringtoneAudioEl.volume = 1.0;
-        ringtoneAudioEl.play().catch(function() { playSynthPhoneRingtone(); }); return;
+        ringtoneAudioEl = new Audio(customRingtoneData);
+        ringtoneAudioEl.volume = 1.0;
+        ringtoneAudioEl.play().catch(function() { playSynthPhoneRingtone(); });
+        return;
       } catch (e) {}
     }
     playSynthPhoneRingtone();
   }
 
   function testLoudRingtone() { soundEnabled = true; playLoudOrderBuzzer(); }
-  function startOrderAlarmLoop() {
-    playLoudOrderBuzzer();
-    document.getElementById("newOrderBanner").style.display = "block";
-    if (alarmLoopTimer) clearInterval(alarmLoopTimer);
-    alarmLoopTimer = setInterval(function() {
-      if (document.getElementById("newOrderBanner").style.display === "block") playLoudOrderBuzzer();
-      else clearInterval(alarmLoopTimer);
-    }, 8000);
+
+  function hasPendingPlacedOrder() {
+    return allOrdersDocs.some(function(o) {
+      return (o.status || "Placed") === "Placed";
+    });
   }
+
+  function startOrderAlarmLoop() {
+    keepScreenAwake();
+    document.getElementById("newOrderBanner").style.display = "block";
+    playLoudOrderBuzzer();
+    if (alarmLoopTimer) return;
+    alarmLoopTimer = setInterval(function() {
+      if (hasPendingPlacedOrder() && soundEnabled) {
+        playLoudOrderBuzzer();
+      } else {
+        dismissNewOrderAlarm();
+      }
+    }, 3500);
+  }
+
   function dismissNewOrderAlarm() {
     document.getElementById("newOrderBanner").style.display = "none";
     if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
     if (ringtoneAudioEl) { ringtoneAudioEl.pause(); ringtoneAudioEl.currentTime = 0; }
+    if (navigator.vibrate) navigator.vibrate(0);
   }
+
   function toggleSound(e) {
     if (e) e.stopPropagation();
     soundEnabled = !soundEnabled;
@@ -527,6 +616,38 @@
     h = h % 12; if (h === 0) h = 12; return h + ":" + m + " " + ampm;
   }
 
+  // MAIN STORE AUTO OPEN / CLOSE SCHEDULE
+  var mainStoreSchedule = { auto: false, open: "08:00", close: "00:00" };
+
+  function saveMainStoreSchedule() {
+    var auto = document.getElementById("mainStoreAutoChk").checked;
+    var openT = document.getElementById("mainStoreOpenInp").value || "08:00";
+    var closeT = document.getElementById("mainStoreCloseInp").value || "00:00";
+    mainStoreSchedule = { auto: auto, open: openT, close: closeT };
+    db.collection("settings").doc("store").set({ mainSchedule: mainStoreSchedule }, { merge: true }).then(function() {
+      syncMainStoreAutoState();
+      alert("✅ Main Store Auto Timing saved!");
+    });
+  }
+
+  function syncMainStoreAutoState() {
+    var lbl = document.getElementById("mainStoreSchedStatus");
+    if (!lbl) return;
+    if (!mainStoreSchedule.auto) {
+      lbl.textContent = "Manual Mode (Use top STORE OPEN/CLOSED button)";
+      lbl.style.color = "#9CA3AF";
+      return;
+    }
+    var shouldBeOpen = isWithinTimeRange(mainStoreSchedule.open, mainStoreSchedule.close);
+    lbl.textContent = "⏰ Auto (" + format12Hr(mainStoreSchedule.open) + " – " + format12Hr(mainStoreSchedule.close) + ") • Should be " + (shouldBeOpen ? "OPEN" : "CLOSED");
+    lbl.style.color = shouldBeOpen ? "#4ADE80" : "#F87171";
+    if (storeOpen !== shouldBeOpen) {
+      db.collection("settings").doc("store").set({ isOpen: shouldBeOpen }, { merge: true });
+    }
+  }
+  setInterval(syncMainStoreAutoState, 30000);
+
+  // INDIVIDUAL SECTION AUTO OPEN / CLOSE
   var sectionStates = {}, sectionSchedules = {};
   db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; renderSectionToggles(); });
   db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; renderSectionToggles(); });
@@ -691,12 +812,26 @@
       if (typeof d.deliveryCharge === "number") document.getElementById("delFeeInp").value = d.deliveryCharge;
       if (typeof d.minOrder === "number") document.getElementById("minOrdInp").value = d.minOrder;
       document.getElementById("singleCatLockChk").checked = d.singleCatLock !== false;
+      if (d.mainSchedule) {
+        mainStoreSchedule = d.mainSchedule;
+        document.getElementById("mainStoreAutoChk").checked = !!mainStoreSchedule.auto;
+        document.getElementById("mainStoreOpenInp").value = mainStoreSchedule.open || "08:00";
+        document.getElementById("mainStoreCloseInp").value = mainStoreSchedule.close || "00:00";
+        syncMainStoreAutoState();
+      }
     }
     var btn = document.getElementById("storeToggleBtn");
     btn.textContent = storeOpen ? "STORE OPEN" : "STORE CLOSED";
     btn.style.background = storeOpen ? "#2ECC71" : "#EF4444"; btn.style.color = storeOpen ? "#000" : "#fff";
   });
-  function toggleStore() { db.collection("settings").doc("store").set({ isOpen: !storeOpen }, { merge: true }); }
+
+  function toggleStore() {
+    db.collection("settings").doc("store").set({
+      isOpen: !storeOpen,
+      mainSchedule: Object.assign({}, mainStoreSchedule, { auto: false })
+    }, { merge: true });
+  }
+
   function saveStoreRules() {
     db.collection("settings").doc("store").set({
       deliveryCharge: Number(document.getElementById("delFeeInp").value),
@@ -1026,17 +1161,23 @@
       if (!knownOrderIds[d.id]) { knownOrderIds[d.id] = true; if (initialOrdersLoaded) { hasNew = true; latestOrd = Object.assign({ id: d.id }, d.data()); } }
     });
     initialOrdersLoaded = true;
-    if (hasNew) {
+    allOrdersDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    if (hasNew || hasPendingPlacedOrder()) {
       startOrderAlarmLoop();
-      if ("Notification" in window && Notification.permission === "granted" && latestOrd) {
+      if (hasNew && "Notification" in window && Notification.permission === "granted" && latestOrd) {
         try { new Notification("🚨 New GO-GROC Order #" + latestOrd.id.slice(0,6).toUpperCase(), { body: (latestOrd.customerName || "Customer") + " • ₹" + (latestOrd.total || 0) }); } catch (e) {}
       }
+    } else {
+      dismissNewOrderAlarm();
     }
-    allOrdersDocs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     renderOrdersAdmin();
   });
 
-  function setOrderStatus(id, status) { dismissNewOrderAlarm(); db.collection("orders").doc(id).update({ status: status }); }
+  function setOrderStatus(id, status) {
+    db.collection("orders").doc(id).update({ status: status }).then(function() {
+      if (!hasPendingPlacedOrder()) dismissNewOrderAlarm();
+    });
+  }
   function removeOrder(id) { if (confirm("Delete order?")) db.collection("orders").doc(id).delete(); }
 
   function compressImage(event) {
