@@ -23,8 +23,9 @@
   .stat-box { background: #131820; border: 1px solid #1F2937; border-radius: 12px; padding: 11px; }
   .stat-lbl { font-size: 10px; color: #9CA3AF; font-weight: 800; letter-spacing: 0.3px; }
   .stat-val { font-size: 19px; font-weight: 900; color: #2ECC71; margin-top: 2px; }
-  .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; overflow-x: auto; }
-  .sub-tab { flex: 1; min-width: 72px; background: #131820; border: 1px solid #263142; color: #9CA3AF; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab { flex: 0 0 auto; background: #131820; border: 1px solid #263142; color: #9CA3AF; padding: 8px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; }
   .sub-tab.active { background: #2ECC71; color: #000; border-color: #2ECC71; }
   .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
   .badge { background: #2ECC71; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; white-space: nowrap; }
@@ -118,6 +119,7 @@
   <div class="sub-tabs">
     <div id="subActive" class="sub-tab active" onclick="setOrderFilter('active')">🔥 Active (<span id="cntActive">0</span>)</div>
     <div id="subDone" class="sub-tab" onclick="setOrderFilter('completed')">✅ Done (<span id="cntDone">0</span>)</div>
+    <div id="subRejected" class="sub-tab" onclick="setOrderFilter('rejected')">❌ Rejected (<span id="cntRejected">0</span>)</div>
     <div id="subRiders" class="sub-tab" onclick="setOrderFilter('riders')">🛵 Riders (<span id="cntRiders">0</span>)</div>
     <div id="subVendor" class="sub-tab" onclick="setOrderFilter('vendor')">🤝 Vendors</div>
     <div id="subReports" class="sub-tab" onclick="setOrderFilter('reports')">📊 Reports</div>
@@ -936,9 +938,13 @@
 
   function setOrderFilter(f) {
     orderFilter = f;
-    ["subActive","subDone","subRiders","subVendor","subReports"].forEach(function(id) { document.getElementById(id).className = "sub-tab"; });
+    ["subActive","subDone","subRejected","subRiders","subVendor","subReports"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.className = "sub-tab";
+    });
     if (f === "active") document.getElementById("subActive").className = "sub-tab active";
     if (f === "completed") document.getElementById("subDone").className = "sub-tab active";
+    if (f === "rejected") document.getElementById("subRejected").className = "sub-tab active";
     if (f === "riders") document.getElementById("subRiders").className = "sub-tab active";
     if (f === "vendor") document.getElementById("subVendor").className = "sub-tab active";
     if (f === "reports") document.getElementById("subReports").className = "sub-tab active";
@@ -1032,14 +1038,17 @@
   }
 
   function renderOrdersAdmin() {
-    var todayStr = new Date().toDateString(), todayCount = 0, todayDelSales = 0, allCount = 0, allDelSales = 0, activeList = [], doneList = [];
+    var todayStr = new Date().toDateString(), todayCount = 0, todayDelSales = 0, allCount = 0, allDelSales = 0;
+    var activeList = [], doneList = [], rejectedList = [];
     allOrdersDocs.forEach(function(o) {
       var st = (o.status || ""), delEarn = (typeof o.deliveryCharge === "number") ? o.deliveryCharge : 30;
       if (st !== "Cancelled" && st !== "Rejected") {
         allCount++; allDelSales += delEarn;
         if (o.createdAt && o.createdAt.seconds && new Date(o.createdAt.seconds * 1000).toDateString() === todayStr) { todayCount++; todayDelSales += delEarn; }
       }
-      if (st === "Completed" || st === "Cancelled" || st === "Rejected") doneList.push(o); else activeList.push(o);
+      if (st === "Completed") doneList.push(o);
+      else if (st === "Cancelled" || st === "Rejected") rejectedList.push(o);
+      else activeList.push(o);
     });
     document.getElementById("statTodayCount").textContent = todayCount;
     document.getElementById("statTodaySales").textContent = "₹" + todayDelSales;
@@ -1047,13 +1056,15 @@
     document.getElementById("statAllSales").textContent = "₹" + allDelSales;
     document.getElementById("cntActive").textContent = activeList.length;
     document.getElementById("cntDone").textContent = doneList.length;
+    document.getElementById("cntRejected").textContent = rejectedList.length;
     updateInstallStatDisplay();
 
     if (orderFilter === "riders") { renderRidersHisab(); return; }
     if (orderFilter === "vendor") { renderVendorHisab(); return; }
     if (orderFilter === "reports") { renderReportsAndRatings(); return; }
 
-    var list = orderFilter === "active" ? activeList : doneList, container = document.getElementById("ordersList");
+    var list = orderFilter === "active" ? activeList : (orderFilter === "rejected" ? rejectedList : doneList);
+    var container = document.getElementById("ordersList");
     if (!list.length) { container.innerHTML = '<p style="text-align:center;color:#9CA3AF;padding:30px;">No ' + orderFilter + ' orders.</p>'; return; }
 
     container.innerHTML = list.map(function(o) {
@@ -1075,7 +1086,7 @@
       return '<div class="card">' +
         '<div class="order-top">' +
           '<div><b>#' + o.id.slice(0,6).toUpperCase() + ' (' + (o.paymentMethod || 'COD') + ')</b>' + pinTag + '<div style="font-size:11px;color:#93C5FD;font-weight:700;margin-top:2px;">🕒 ' + ordTime + '</div></div>' +
-          '<span class="badge">' + (o.status || 'Placed') + '</span>' +
+          '<span class="badge" style="' + ((o.status === 'Rejected' || o.status === 'Cancelled') ? 'background:#EF4444;color:#fff;' : '') + '">' + (o.status || 'Placed') + '</span>' +
         '</div>' +
         '<div style="font-size:13px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
         '<div style="font-size:12px;color:#9CA3AF;margin-bottom:8px;">📍 ' + o.address + '</div>' +
