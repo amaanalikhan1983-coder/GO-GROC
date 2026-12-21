@@ -415,6 +415,20 @@
   </div>
 </div>
 
+<!-- CUSTOM BRANDED CONFIRM POPUP (NO GITHUB URL) -->
+<div id="ggConfirmBg" class="gg-popup-bg" onclick="if(event.target===this)closeGgConfirm()">
+  <div class="gg-popup-card">
+    <div style="font-size:13px;font-weight:900;color:#0B66C3;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
+    <div style="font-size:36px;margin-bottom:8px;">⚠️</div>
+    <h3 id="ggConfirmTitle" style="font-size:18px;font-weight:900;margin-bottom:6px;">Cancel Order?</h3>
+    <div id="ggConfirmMsg" style="font-size:14px;color:#475569;line-height:1.45;margin-bottom:18px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeGgConfirm()" style="flex:1;background:#F1F5F9;color:#1E293B;border:1px solid #CBD5E1;padding:12px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;">Nahi</button>
+      <button onclick="runGgConfirm()" style="flex:1;background:#DC2626;color:#FFFFFF;border:none;padding:12px;border-radius:12px;font-weight:900;font-size:14px;cursor:pointer;">Haan, Cancel</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -443,6 +457,23 @@
   function closeGgPopup() {
     document.getElementById("ggPopupBg").style.display = "none";
     if (popupCallback) { var fn = popupCallback; popupCallback = null; fn(); }
+  }
+
+  var confirmCallback = null;
+  function showGgConfirm(title, msg, cb) {
+    document.getElementById("ggConfirmTitle").textContent = title || "Confirm";
+    document.getElementById("ggConfirmMsg").innerHTML = msg || "";
+    confirmCallback = cb || null;
+    document.getElementById("ggConfirmBg").style.display = "flex";
+  }
+  function closeGgConfirm() {
+    document.getElementById("ggConfirmBg").style.display = "none";
+    confirmCallback = null;
+  }
+  function runGgConfirm() {
+    var fn = confirmCallback;
+    closeGgConfirm();
+    if (fn) fn();
   }
 
   function safeGet(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
@@ -475,6 +506,7 @@
   pushBackTrap();
 
   window.addEventListener("popstate", function() {
+    if (document.getElementById("ggConfirmBg").style.display === "flex") { closeGgConfirm(); pushBackTrap(); return; }
     if (document.getElementById("ggPopupBg").style.display === "flex") { closeGgPopup(); pushBackTrap(); return; }
     if (document.getElementById("upiPayModal").style.display === "flex") { document.getElementById("upiPayModal").style.display = "none"; pushBackTrap(); return; }
     if (document.getElementById("cartModal").style.display === "flex") { document.getElementById("cartModal").style.display = "none"; pushBackTrap(); return; }
@@ -1110,7 +1142,7 @@
     }
   }
 
-  // CUSTOMER CANCEL ORDER (ONLY WHILE STATUS IS "Placed")
+  // CUSTOMER CANCEL ORDER WITH CUSTOM GO-GROC POPUP (NO GITHUB URL)
   function cancelMyOrder(oid) {
     var ord = userOrderHistory.find(function(x) { return x.id === oid; });
     if (!ord) return;
@@ -1119,11 +1151,13 @@
       showGgPopup("⚠️", "Cancel Nahi Ho Sakta", "Ye order ab <b>" + esc(ord.status) + "</b> ho chuka hai, isliye ab cancel nahi ho sakta.");
       return;
     }
-    if (!confirm("Kya aap order #" + oid.slice(0,6).toUpperCase() + " cancel karna chahte hain?")) return;
-    db.collection("orders").doc(oid).update({ status: "Cancelled" }).then(function() {
-      showGgPopup("❌", "Order Cancelled", "Aapka order <b>#" + oid.slice(0,6).toUpperCase() + "</b> cancel kar diya gaya hai.");
-    }).catch(function(e) {
-      showGgPopup("⚠️", "Error", "Order cancel nahi ho paya: " + esc(e.message));
+    var shortId = oid.slice(0,6).toUpperCase();
+    showGgConfirm("Cancel Order?", "Kya aap order <b>#" + shortId + "</b> cancel karna chahte hain?", function() {
+      db.collection("orders").doc(oid).update({ status: "Cancelled" }).then(function() {
+        showGgPopup("❌", "Order Cancelled", "Aapka order <b>#" + shortId + "</b> cancel kar diya gaya hai.");
+      }).catch(function(e) {
+        showGgPopup("⚠️", "Error", "Order cancel nahi ho paya: " + esc(e.message));
+      });
     });
   }
 
