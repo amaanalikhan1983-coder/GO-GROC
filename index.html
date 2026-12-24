@@ -647,12 +647,12 @@
   if (!cacheCats) document.getElementById("homeCatGrid").innerHTML = [1,2,3,4,5,6,7,8].map(function() { return '<div class="skel" style="height:86px;"></div>'; }).join("");
   if (!cacheMenu) document.getElementById("homeProdGrid").innerHTML = [1,2,3,4].map(function() { return '<div class="skel" style="height:185px;"></div>'; }).join("");
 
-  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; syncStoreStatusPill(); renderStoreTabs(); renderHome(); });
-  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; syncStoreStatusPill(); renderStoreTabs(); renderHome(); });
-  setInterval(function() { syncStoreStatusPill(); renderStoreTabs(); renderHome(); if (pdProductId) renderProductDetail(); }, 30000);
+  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); });
+  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); });
+  setInterval(function() { syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); if (pdProductId) renderProductDetail(); }, 30000);
 
   db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
-    if (snap.exists && Array.isArray(snap.data().list)) { storeTabs = snap.data().list; safeSet("gg_cache_tabs", storeTabs); syncStoreStatusPill(); renderStoreTabs(); renderHome(); }
+    if (snap.exists && Array.isArray(snap.data().list)) { storeTabs = snap.data().list; safeSet("gg_cache_tabs", storeTabs); syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); }
   });
   db.collection("settings").doc("categories").onSnapshot(function(snap) {
     if (snap.exists && Array.isArray(snap.data().list)) { categories = snap.data().list; safeSet("gg_cache_cats", categories); renderCategories(); }
@@ -799,7 +799,14 @@
     document.getElementById("collSub").textContent = collectionCfg.subtitle || "Fast delivery in Makrana";
     document.getElementById("collItemsBox").innerHTML = picks.map(function(m) {
       var thumb = m.image ? '<img src="' + m.image + '">' : esc(m.emoji || "🛒");
-      return '<div class="coll-row"><div class="coll-thumb" onclick="openProductDetail(\'' + m.id + '\')">' + thumb + '</div><div style="flex:1;min-width:0;cursor:pointer;" onclick="openProductDetail(\'' + m.id + '\')"><div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div><div style="font-size:12px;font-weight:900;color:#0B66C3;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#94A3B8;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div></div><button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button></div>';
+      var closedSec = isSectionClosedForItem(m);
+      var inStock = (m.inStock !== false) && !closedSec;
+      var actionHtml = closedSec
+        ? '<span style="font-size:11px;color:#DC2626;font-weight:800;padding:4px 8px;">Closed</span>'
+        : (!inStock
+            ? '<span style="font-size:11px;color:#DC2626;font-weight:800;padding:4px 8px;">Out</span>'
+            : '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>');
+      return '<div class="coll-row" style="' + (!inStock || closedSec ? 'opacity:0.65;' : '') + '"><div class="coll-thumb" onclick="openProductDetail(\'' + m.id + '\')">' + thumb + '</div><div style="flex:1;min-width:0;cursor:pointer;" onclick="openProductDetail(\'' + m.id + '\')"><div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div><div style="font-size:12px;font-weight:900;color:#0B66C3;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#94A3B8;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div></div>' + actionHtml + '</div>';
     }).join("");
     wrap.style.display = "block";
   }
@@ -885,9 +892,11 @@
 
   function addFromProductDetail() {
     var m = menuItems.find(function(x) { return x.id === pdProductId; }); if (!m) return;
+    if (m.inStock === false) { showGgPopup("😔", "Out of Stock", "<b>" + esc(m.name) + "</b> is currently out of stock!"); return; }
     var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
     if (hasVars) {
       var v = m.variants[pdSelectedVarIdx] || m.variants[0];
+      if (v.inStock === false) { showGgPopup("😔", "Out of Stock", "<b>" + esc(m.name + " (" + v.label + ")") + "</b> is currently out of stock!"); return; }
       attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", price: Number(v.price) || 0, bucket: getItemBucket(m) });
     } else attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
   }
@@ -939,6 +948,7 @@
     var m = menuItems.find(function(x) { return x.id === id; }); if (!m) return;
     var closedSec = isSectionClosedForItem(m);
     if (closedSec) { showGgPopup("⏰", "Section Closed", "<b>" + esc(closedSec) + "</b> is currently closed!"); return; }
+    if (m.inStock === false) { showGgPopup("😔", "Out of Stock", "<b>" + esc(m.name) + "</b> is currently out of stock!"); return; }
     if (Array.isArray(m.variants) && m.variants.length > 0) { openProductDetail(id); return; }
     attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
   }
@@ -1026,6 +1036,10 @@
       var cm = menuItems.find(function(x) { return x.id === cid || x.name === cart[ci].name; });
       if (cm && isSectionClosedForItem(cm)) {
         showGgPopup("⏰", "Item Closed", "<b>" + esc(cart[ci].name) + "</b> ki category abhi band hai. Kripya ise cart se hata kar order karein.");
+        return;
+      }
+      if (cm && cm.inStock === false) {
+        showGgPopup("😔", "Out of Stock", "<b>" + esc(cart[ci].name) + "</b> abhi Out of Stock hai. Kripya ise cart se hata kar order karein.");
         return;
       }
     }
@@ -1116,11 +1130,16 @@
     }
     var addedCount = 0;
     var closedSkipped = 0;
+    var outSkipped = 0;
     ord.items.forEach(function(it) {
       var baseId = (it.key || "").split("::")[0];
       var m = menuItems.find(function(x) { return x.id === baseId || x.name === it.name; });
       if (m && isSectionClosedForItem(m)) {
         closedSkipped++;
+        return;
+      }
+      if (m && m.inStock === false) {
+        outSkipped++;
         return;
       }
       var unitPrice = m ? (Number(m.price) || Number(it.price) || 0) : (Number(it.price) || 0);
@@ -1135,6 +1154,8 @@
     if (addedCount > 0) {
       saveCart();
       openCartModal();
+    } else if (outSkipped > 0) {
+      showGgPopup("😔", "Out of Stock", "Is order ke items abhi Out of Stock hain!");
     } else if (closedSkipped > 0) {
       showGgPopup("⏰", "Category Closed", "Is order ke items ki category abhi band hai!");
     } else {
