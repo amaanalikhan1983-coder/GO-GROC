@@ -15,6 +15,20 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: #F5F8FA; color: #1E293B; padding-bottom: 88px; }
 
+  /* SHIMMER LOADING (BLINKIT / ZEPTO STYLE) */
+  @keyframes ggShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .shimmer-box {
+    width: 100%;
+    height: 100%;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+    background-size: 200% 100%;
+    animation: ggShimmer 1.3s ease-in-out infinite;
+  }
+
   /* CLEAN DAYLIGHT + BRAND BLUE-GREEN HEADER */
   .top-wrap { background: #0B66C3; color: #FFFFFF; padding: 10px 12px 13px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 14px rgba(11,102,195,0.2); }
   .top-strip { background: #78C236; color: #052E16; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 8px; margin-bottom: 8px; text-align: center; letter-spacing: 0.2px; }
@@ -115,7 +129,7 @@
   .saved-addr-chip { display: flex; justify-content: space-between; align-items: center; background: #EFF6FF; border: 1px solid #0B66C3; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; }
   .gps-btn { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 10px; }
 
-  .skel { background: #E2E8F0; border-radius: 12px; }
+  .skel { background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%); background-size: 200% 100%; animation: ggShimmer 1.3s ease-in-out infinite; border-radius: 12px; }
 
   /* PURE WHITE BOTTOM NAVIGATION */
   .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; height: 60px; z-index: 100; }
@@ -482,6 +496,7 @@
 
   var cacheTabs = safeGet("gg_cache_tabs"), cacheCats = safeGet("gg_cache_cats"), cacheMenu = safeGet("gg_cache_menu");
   var storeTabs = cacheTabs || [], categories = cacheCats || [], menuItems = cacheMenu || [];
+  var menuLoaded = false;
   var sectionStates = {}, sectionSchedules = {};
   var activeView = "home", activeTab = "ALL", activeCat = "ALL";
   var cart = safeGet("gg_cart") || [], wishlist = safeGet("gg_wish") || [], prof = safeGet("gg_prof");
@@ -659,6 +674,7 @@
   });
   db.collection("menu").onSnapshot(function(snap) {
     menuItems = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    menuLoaded = true;
     var lightMenu = menuItems.map(function(m) { return { id: m.id, name: m.name, storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants }; });
     safeSet("gg_cache_menu", lightMenu); renderCategories(); renderCollectionCard(); renderHome();
     if (pdProductId) renderProductDetail();
@@ -771,14 +787,14 @@
 
     document.getElementById("homeCatGrid").innerHTML = visibleCats.slice(0, 8).map(function(c) {
       var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
-      var visual = sample ? '<img src="' + sample.image + '">' : esc(c.icon || "📦");
+      var visual = sample ? '<img src="' + sample.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(c.icon || "📦"));
       var act = activeCat === c.name ? " active" : "";
       return '<div class="cat-tile' + act + '" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + esc(c.name) + '</div></div>';
     }).join("");
 
     document.getElementById("allCatGrid").innerHTML = categories.map(function(c) {
       var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
-      var visual = sample ? '<img src="' + sample.image + '">' : esc(c.icon || "📦");
+      var visual = sample ? '<img src="' + sample.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(c.icon || "📦"));
       return '<div class="cat-tile" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\');switchView(\'home\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + esc(c.name) + '</div></div>';
     }).join("");
   }
@@ -798,7 +814,7 @@
     document.getElementById("collTitle").textContent = collectionCfg.title || "🔥 Most shopped near you";
     document.getElementById("collSub").textContent = collectionCfg.subtitle || "Fast delivery in Makrana";
     document.getElementById("collItemsBox").innerHTML = picks.map(function(m) {
-      var thumb = m.image ? '<img src="' + m.image + '">' : esc(m.emoji || "🛒");
+      var thumb = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
       var closedSec = isSectionClosedForItem(m);
       var inStock = (m.inStock !== false) && !closedSec;
       var actionHtml = closedSec
@@ -830,10 +846,12 @@
       else if (inCart) btnHtml = '<div class="qty-box"><button onclick="changeQty(\'' + key + '\',-1)">-</button><span>' + inCart.qty + '</span><button onclick="changeQty(\'' + key + '\',1)">+</button></div>';
       else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>';
 
+      var imgHtml = m.image ? '<img loading="lazy" src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
+
       return '<div class="p-card" style="' + (closedSec ? 'opacity:0.65;' : '') + '">' +
         (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
         '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
-        '<div class="p-click-area" onclick="openProductDetail(\'' + m.id + '\')"><div class="p-img">' + (m.image ? '<img loading="lazy" src="' + m.image + '">' : esc(m.emoji || "🛒")) + '</div><div class="p-name">' + esc(m.name) + '</div><div class="p-var">' + (hasVars ? m.variants.length + ' options' : esc(m.desc || m.category || '')) + '</div></div>' +
+        '<div class="p-click-area" onclick="openProductDetail(\'' + m.id + '\')"><div class="p-img">' + imgHtml + '</div><div class="p-name">' + esc(m.name) + '</div><div class="p-var">' + (hasVars ? m.variants.length + ' options' : esc(m.desc || m.category || '')) + '</div></div>' +
         '<div class="p-bot"><div><span class="p-price">₹' + price + '</span>' + (mrp > price ? '<span class="p-mrp">₹' + mrp + '</span>' : '') + '</div>' + btnHtml + '</div>' +
       '</div>';
     } catch (err) { return ""; }
@@ -852,7 +870,7 @@
   function renderProductDetail() {
     var m = menuItems.find(function(x) { return x.id === pdProductId; }); if (!m) return;
     document.getElementById("pdWishBtn").textContent = wishlist.indexOf(m.id) !== -1 ? "❤️" : "🤍";
-    document.getElementById("pdHeroImg").innerHTML = m.image ? '<img src="' + m.image + '">' : esc(m.emoji || "🛒");
+    document.getElementById("pdHeroImg").innerHTML = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
     var exp = document.getElementById("pdExploreLink");
     exp.textContent = "Explore all " + (m.category || "Items") + " ›";
     exp.onclick = function() { closeProductDetail(); selectCat(m.category || "ALL"); switchView("home"); };
