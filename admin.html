@@ -191,6 +191,7 @@
       <input type="number" id="itemPrice" class="input-box" placeholder="Base Price ₹ *">
     </div>
     <input type="text" id="itemDesc" class="input-box" placeholder="Short Description">
+    <input type="text" id="itemRestaurant" class="input-box" placeholder="🍽️ Restaurant / Hotel Name (Optional - e.g. Royal Fast Food)">
 
     <div class="var-box">
       <div style="font-size:12px;font-weight:800;color:#2ECC71;margin-bottom:6px;">Sizes / Custom Options</div>
@@ -209,7 +210,7 @@
   </div>
 
   <h4 style="margin-bottom:8px;color:#D1D5DB;">Current Menu Items (<span id="menuCount">0</span>)</h4>
-  <input type="text" id="adminMenuSearch" class="input-box" placeholder="🔍 Search item in menu..." oninput="renderMenuAdminList()">
+  <input type="text" id="adminMenuSearch" class="input-box" placeholder="🔍 Search item or restaurant in menu..." oninput="renderMenuAdminList()">
   <div id="menuList"></div>
 </div>
 
@@ -1214,6 +1215,7 @@
     document.getElementById("itemName").value = m.name || ""; document.getElementById("itemStoreTab").value = m.storeTab || "ALL";
     document.getElementById("itemCategory").value = m.category || ""; document.getElementById("itemMrp").value = m.mrp || "";
     document.getElementById("itemPrice").value = m.price || ""; document.getElementById("itemDesc").value = m.desc || "";
+    document.getElementById("itemRestaurant").value = m.restaurant || "";
     document.getElementById("variantsContainer").innerHTML = "";
     (m.variants || []).forEach(function(v) { addVariantRow(v.label, v.price, v.mrp, v.inStock !== false); });
     compressedBase64 = m.image || ""; currentEmoji = m.emoji || "🛒";
@@ -1226,6 +1228,7 @@
   function resetForm() {
     document.getElementById("editItemId").value = ""; document.getElementById("formTitle").textContent = "Add New Item";
     document.getElementById("itemName").value = ""; document.getElementById("itemMrp").value = ""; document.getElementById("itemPrice").value = ""; document.getElementById("itemDesc").value = "";
+    document.getElementById("itemRestaurant").value = "";
     document.getElementById("variantsContainer").innerHTML = ""; document.getElementById("itemPhoto").value = "";
     document.getElementById("previewImg").style.display = "none";
     document.getElementById("addItemBtn").textContent = "Add Item to Menu"; document.getElementById("cancelEditBtn").style.display = "none";
@@ -1234,22 +1237,23 @@
 
   function saveMenuItem() {
     var editId = document.getElementById("editItemId").value, name = document.getElementById("itemName").value.trim(), storeTab = document.getElementById("itemStoreTab").value, category = document.getElementById("itemCategory").value;
-    var mrp = Number(document.getElementById("itemMrp").value) || 0, price = Number(document.getElementById("itemPrice").value), desc = document.getElementById("itemDesc").value.trim(), variants = getVariantsFromForm();
+    var mrp = Number(document.getElementById("itemMrp").value) || 0, price = Number(document.getElementById("itemPrice").value), desc = document.getElementById("itemDesc").value.trim(), restaurant = document.getElementById("itemRestaurant").value.trim(), variants = getVariantsFromForm();
     if (!name || (!price && !variants.length)) { alert("Enter name and price!"); return; }
     if (!price && variants.length) price = variants[0].price;
-    var data = { name: name, storeTab: storeTab, category: category, mrp: mrp, price: price, desc: desc, variants: variants, image: compressedBase64, emoji: currentEmoji || "🛒" };
+    var data = { name: name, restaurant: restaurant, storeTab: storeTab, category: category, mrp: mrp, price: price, desc: desc, variants: variants, image: compressedBase64, emoji: currentEmoji || "🛒" };
     var op = editId ? db.collection("menu").doc(editId).update(data) : db.collection("menu").add(Object.assign(data, { inStock: true }));
     op.then(resetForm);
   }
 
   function renderMenuAdminList() {
     var q = (document.getElementById("adminMenuSearch").value || "").toLowerCase();
-    var filtered = allMenuDocs.filter(function(m) { return (m.name || "").toLowerCase().indexOf(q) !== -1; });
+    var filtered = allMenuDocs.filter(function(m) { return (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.restaurant || "").toLowerCase().indexOf(q) !== -1; });
     document.getElementById("menuCount").textContent = allMenuDocs.length;
     document.getElementById("menuList").innerHTML = filtered.map(function(m) {
       var stock = m.inStock !== false;
       var thumb = m.image ? '<img src="' + m.image + '">' : (m.emoji || "🛒");
-      return '<div class="menu-row"><div style="display:flex;align-items:center;flex:1;"><div class="menu-thumb">' + thumb + '</div><div><div style="font-size:10px;color:#2ECC71;">' + (m.category || '') + '</div><div style="font-weight:700;font-size:13px;">' + m.name + '</div><div style="color:#2ECC71;font-weight:700;">₹' + m.price + '</div></div></div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editMenu(\'' + m.id + '\')">Edit</button><button class="toggle-btn" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + '" onclick="toggleStock(\'' + m.id + '\',' + stock + ')">' + (stock ? 'In' : 'Out') + '</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteMenu(\'' + m.id + '\')">Del</button></div></div>';
+      var restTag = m.restaurant ? ' <span style="color:#FBBF24;font-size:10px;">• 🍽️ ' + m.restaurant + '</span>' : '';
+      return '<div class="menu-row"><div style="display:flex;align-items:center;flex:1;"><div class="menu-thumb">' + thumb + '</div><div><div style="font-size:10px;color:#2ECC71;">' + (m.category || '') + restTag + '</div><div style="font-weight:700;font-size:13px;">' + m.name + '</div><div style="color:#2ECC71;font-weight:700;">₹' + m.price + '</div></div></div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editMenu(\'' + m.id + '\')">Edit</button><button class="toggle-btn" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + '" onclick="toggleStock(\'' + m.id + '\',' + stock + ')">' + (stock ? 'In' : 'Out') + '</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteMenu(\'' + m.id + '\')">Del</button></div></div>';
     }).join("");
   }
 
