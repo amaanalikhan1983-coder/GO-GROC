@@ -85,6 +85,31 @@
   .cat-icon-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
   .cat-lbl { font-size: 11px; font-weight: 800; color: #1E293B; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+  /* RESTAURANT / HOTEL FILTER CHIPS UNDER POPULAR RIGHT NOW */
+  .rest-chips-row { display: none; gap: 7px; padding: 0 12px 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .rest-chips-row::-webkit-scrollbar { display: none; }
+  .rest-chip { flex: 0 0 auto; background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .rest-chip.active { background: #0B66C3; color: #FFFFFF; border-color: #0B66C3; }
+
+  /* RESTAURANT PILL BADGE ON PRODUCT CARD */
+  .p-rest-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    color: #C2410C;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-bottom: 4px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* CRISP WHITE PRODUCT CARDS */
   .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
   .p-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
@@ -103,7 +128,7 @@
   .qty-box button { background: transparent; border: none; color: #FFFFFF; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
   .qty-box span { font-size: 12px; font-weight: 900; padding: 0 4px; }
 
-  /* CLASSIC SINGLE-LINE FLOATING CART BAR (NO ANIMATION) */
+  /* CLASSIC SINGLE-LINE FLOATING CART BAR */
   .cart-bar { position: fixed; bottom: 68px; left: 12px; right: 12px; background: #0B66C3; color: #FFFFFF; padding: 12px 16px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(11,102,195,0.3); z-index: 95; cursor: pointer; }
 
   /* PRODUCT DETAIL PAGE */
@@ -234,6 +259,10 @@
     <div id="prodSecTitle" class="sec-title">Popular Right Now</div>
     <div id="clearCatBtn" onclick="selectCat('ALL')" style="display:none;font-size:12px;font-weight:800;color:#DC2626;cursor:pointer;">Show All ✕</div>
   </div>
+
+  <!-- RESTAURANT / HOTEL FILTER CHIPS BAR -->
+  <div id="restChipsRow" class="rest-chips-row"></div>
+
   <div id="homeProdGrid" class="prod-grid"></div>
 </div>
 
@@ -269,6 +298,7 @@
       <span style="color:#FF6B00;">★ 4.8 (Freshly Packed)</span>
     </div>
     <div class="pd-card">
+      <div id="pdRestBadgeWrap" style="display:none;margin-bottom:6px;"><span id="pdRestBadge" class="p-rest-badge" style="font-size:11px;padding:3px 9px;"></span></div>
       <div id="pdExploreLink" style="font-size:12px;font-weight:800;color:#0B66C3;margin-bottom:4px;cursor:pointer;">Explore all ›</div>
       <h2 id="pdTitle" style="font-size:20px;font-weight:900;margin-bottom:4px;"></h2>
       <div id="pdSelectedLbl" style="font-size:12px;color:#64748B;margin-bottom:6px;"></div>
@@ -498,7 +528,7 @@
   var storeTabs = cacheTabs || [], categories = cacheCats || [], menuItems = cacheMenu || [];
   var menuLoaded = false;
   var sectionStates = {}, sectionSchedules = {};
-  var activeView = "home", activeTab = "ALL", activeCat = "ALL";
+  var activeView = "home", activeTab = "ALL", activeCat = "ALL", activeRest = "ALL";
   var cart = safeGet("gg_cart") || [], wishlist = safeGet("gg_wish") || [], prof = safeGet("gg_prof");
   var savedAddresses = safeGet("gg_saved_addrs") || [], selectedAddrType = "House";
   var usedCouponsLocal = safeGet("gg_used_coupons") || [], userOrderHistory = [];
@@ -531,7 +561,7 @@
     if (activeView !== "home") { switchView("home"); pushBackTrap(); return; }
     var searchBox = document.getElementById("searchInp");
     if (searchBox && searchBox.value.trim() !== "") { searchBox.value = ""; renderHome(); pushBackTrap(); return; }
-    if (activeCat !== "ALL" || activeTab !== "ALL") { selectStoreTab("ALL"); window.scrollTo({ top: 0, behavior: "smooth" }); pushBackTrap(); return; }
+    if (activeRest !== "ALL" || activeCat !== "ALL" || activeTab !== "ALL") { selectStoreTab("ALL"); window.scrollTo({ top: 0, behavior: "smooth" }); pushBackTrap(); return; }
     var now = Date.now();
     if (now - lastBackPressTime < 2200) history.back();
     else { lastBackPressTime = now; showExitToast(); pushBackTrap(); }
@@ -675,8 +705,8 @@
   db.collection("menu").onSnapshot(function(snap) {
     menuItems = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     menuLoaded = true;
-    var lightMenu = menuItems.map(function(m) { return { id: m.id, name: m.name, storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants }; });
-    safeSet("gg_cache_menu", lightMenu); renderCategories(); renderCollectionCard(); renderHome();
+    var lightMenu = menuItems.map(function(m) { return { id: m.id, name: m.name, restaurant: m.restaurant || "", storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants }; });
+    safeSet("gg_cache_menu", lightMenu); renderCategories(); renderCollectionCard(); renderRestaurantChips(); renderHome();
     if (pdProductId) renderProductDetail();
   });
 
@@ -772,10 +802,10 @@
   }
 
   function selectStoreTab(name) {
-    activeTab = name; activeCat = "ALL";
+    activeTab = name; activeCat = "ALL"; activeRest = "ALL";
     document.getElementById("clearCatBtn").style.display = "none";
     document.getElementById("prodSecTitle").textContent = name === "ALL" ? "Popular Right Now" : (name + " Items");
-    renderStoreTabs(); renderCategories(); renderHome();
+    renderStoreTabs(); renderCategories(); renderRestaurantChips(); renderHome();
   }
 
   function renderCategories() {
@@ -800,10 +830,43 @@
   }
 
   function selectCat(catName) {
-    activeCat = catName;
+    activeCat = catName; activeRest = "ALL";
     document.getElementById("clearCatBtn").style.display = catName === "ALL" ? "none" : "block";
     document.getElementById("prodSecTitle").textContent = catName === "ALL" ? (activeTab === "ALL" ? "Popular Right Now" : activeTab + " Items") : catName;
-    renderCategories(); renderHome();
+    renderCategories(); renderRestaurantChips(); renderHome();
+  }
+
+  // RESTAURANT / HOTEL FILTER CHIPS
+  function renderRestaurantChips() {
+    var row = document.getElementById("restChipsRow");
+    if (!row) return;
+    var rMap = {};
+    menuItems.forEach(function(m) {
+      if (!m || !m.restaurant) return;
+      if (activeCat !== "ALL" && (m.category || "").toLowerCase() !== activeCat.toLowerCase()) return;
+      if (activeTab !== "ALL" && !belongsToTab(m, activeTab)) return;
+      var rn = String(m.restaurant).trim();
+      if (rn) rMap[rn] = true;
+    });
+    var rests = Object.keys(rMap).sort();
+    if (!rests.length) {
+      row.style.display = "none";
+      row.innerHTML = "";
+      return;
+    }
+    var html = '<div class="rest-chip' + (activeRest === "ALL" ? ' active' : '') + '" onclick="selectRest(\'ALL\')">🍽️ All</div>';
+    html += rests.map(function(r) {
+      var safeR = r.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return '<div class="rest-chip' + (activeRest === r ? ' active' : '') + '" onclick="selectRest(\'' + safeR + '\')">🏨 ' + esc(r) + '</div>';
+    }).join("");
+    row.innerHTML = html;
+    row.style.display = "flex";
+  }
+
+  function selectRest(name) {
+    activeRest = name;
+    renderRestaurantChips();
+    renderHome();
   }
 
   function renderCollectionCard() {
@@ -817,12 +880,13 @@
       var thumb = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
       var closedSec = isSectionClosedForItem(m);
       var inStock = (m.inStock !== false) && !closedSec;
+      var restMini = m.restaurant ? '<div style="font-size:10px;color:#C2410C;font-weight:800;">🍽️ ' + esc(m.restaurant) + '</div>' : '';
       var actionHtml = closedSec
         ? '<span style="font-size:11px;color:#DC2626;font-weight:800;padding:4px 8px;">Closed</span>'
         : (!inStock
             ? '<span style="font-size:11px;color:#DC2626;font-weight:800;padding:4px 8px;">Out</span>'
             : '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>');
-      return '<div class="coll-row" style="' + (!inStock || closedSec ? 'opacity:0.65;' : '') + '"><div class="coll-thumb" onclick="openProductDetail(\'' + m.id + '\')">' + thumb + '</div><div style="flex:1;min-width:0;cursor:pointer;" onclick="openProductDetail(\'' + m.id + '\')"><div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div><div style="font-size:12px;font-weight:900;color:#0B66C3;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#94A3B8;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div></div>' + actionHtml + '</div>';
+      return '<div class="coll-row" style="' + (!inStock || closedSec ? 'opacity:0.65;' : '') + '"><div class="coll-thumb" onclick="openProductDetail(\'' + m.id + '\')">' + thumb + '</div><div style="flex:1;min-width:0;cursor:pointer;" onclick="openProductDetail(\'' + m.id + '\')">' + restMini + '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.name) + '</div><div style="font-size:12px;font-weight:900;color:#0B66C3;">₹' + (Number(m.price)||0) + (Number(m.mrp) > Number(m.price) ? ' <span style="color:#94A3B8;text-decoration:line-through;font-weight:600;">₹' + m.mrp + '</span>' : '') + '</div></div>' + actionHtml + '</div>';
     }).join("");
     wrap.style.display = "block";
   }
@@ -847,11 +911,12 @@
       else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>';
 
       var imgHtml = m.image ? '<img loading="lazy" src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
+      var restBadgeHtml = m.restaurant ? '<div class="p-rest-badge">🍽️ ' + esc(m.restaurant) + '</div>' : '';
 
       return '<div class="p-card" style="' + (closedSec ? 'opacity:0.65;' : '') + '">' +
         (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
         '<div class="wish-btn" onclick="toggleWish(\'' + m.id + '\')">' + (isWished ? '❤️' : '🤍') + '</div>' +
-        '<div class="p-click-area" onclick="openProductDetail(\'' + m.id + '\')"><div class="p-img">' + imgHtml + '</div><div class="p-name">' + esc(m.name) + '</div><div class="p-var">' + (hasVars ? m.variants.length + ' options' : esc(m.desc || m.category || '')) + '</div></div>' +
+        '<div class="p-click-area" onclick="openProductDetail(\'' + m.id + '\')"><div class="p-img">' + imgHtml + '</div>' + restBadgeHtml + '<div class="p-name">' + esc(m.name) + '</div><div class="p-var">' + (hasVars ? m.variants.length + ' options' : esc(m.desc || m.category || '')) + '</div></div>' +
         '<div class="p-bot"><div><span class="p-price">₹' + price + '</span>' + (mrp > price ? '<span class="p-mrp">₹' + mrp + '</span>' : '') + '</div>' + btnHtml + '</div>' +
       '</div>';
     } catch (err) { return ""; }
@@ -863,7 +928,7 @@
   function togglePdWish() { if (!pdProductId) return; toggleWish(pdProductId); renderProductDetail(); }
   function shareCurrentProduct() {
     var m = menuItems.find(function(x) { return x.id === pdProductId; }); if (!m) return;
-    var txt = "Order " + m.name + " (₹" + m.price + ") on GO-GROC Makrana!";
+    var txt = "Order " + m.name + (m.restaurant ? " from " + m.restaurant : "") + " (₹" + m.price + ") on GO-GROC Makrana!";
     if (navigator.share) navigator.share({ title: m.name, text: txt }).catch(function(){}); else showGgPopup("📤", m.name, txt);
   }
 
@@ -871,6 +936,13 @@
     var m = menuItems.find(function(x) { return x.id === pdProductId; }); if (!m) return;
     document.getElementById("pdWishBtn").textContent = wishlist.indexOf(m.id) !== -1 ? "❤️" : "🤍";
     document.getElementById("pdHeroImg").innerHTML = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
+    var rWrap = document.getElementById("pdRestBadgeWrap");
+    if (m.restaurant) {
+      document.getElementById("pdRestBadge").textContent = "🍽️ " + m.restaurant;
+      rWrap.style.display = "block";
+    } else {
+      rWrap.style.display = "none";
+    }
     var exp = document.getElementById("pdExploreLink");
     exp.textContent = "Explore all " + (m.category || "Items") + " ›";
     exp.onclick = function() { closeProductDetail(); selectCat(m.category || "ALL"); switchView("home"); };
@@ -923,9 +995,15 @@
     var q = (document.getElementById("searchInp").value || "").toLowerCase().trim();
     var filtered = menuItems.filter(function(m) {
       if (!m || !m.name) return false;
-      if (q) return (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.category || "").toLowerCase().indexOf(q) !== -1;
-      if (activeCat !== "ALL") return (m.category || "").toLowerCase() === activeCat.toLowerCase();
-      return belongsToTab(m, activeTab);
+      if (q) {
+        return (m.name || "").toLowerCase().indexOf(q) !== -1 ||
+               (m.category || "").toLowerCase().indexOf(q) !== -1 ||
+               (m.restaurant || "").toLowerCase().indexOf(q) !== -1;
+      }
+      if (activeCat !== "ALL" && (m.category || "").toLowerCase() !== activeCat.toLowerCase()) return false;
+      if (activeTab !== "ALL" && !belongsToTab(m, activeTab)) return false;
+      if (activeRest !== "ALL" && String(m.restaurant || "").trim() !== activeRest) return false;
+      return true;
     });
     var grid = document.getElementById("homeProdGrid");
     if (!menuItems.length) return;
@@ -1277,7 +1355,7 @@
 
   if (storeTabs.length) renderStoreTabs();
   if (categories.length) renderCategories();
-  if (menuItems.length) renderHome();
+  if (menuItems.length) { renderRestaurantChips(); renderHome(); }
   saveCart();
 </script>
 </body>
