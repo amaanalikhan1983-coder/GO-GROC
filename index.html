@@ -15,7 +15,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: #F5F8FA; color: #1E293B; padding-bottom: 88px; }
 
-  /* SHIMMER LOADING (BLINKIT / ZEPTO STYLE) */
   @keyframes ggShimmer {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
@@ -29,7 +28,6 @@
     animation: ggShimmer 1.3s ease-in-out infinite;
   }
 
-  /* CLEAN DAYLIGHT + BRAND BLUE-GREEN HEADER */
   .top-wrap { background: #0B66C3; color: #FFFFFF; padding: 10px 12px 13px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 14px rgba(11,102,195,0.2); }
   .top-strip { background: #78C236; color: #052E16; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 8px; margin-bottom: 8px; text-align: center; letter-spacing: 0.2px; }
   .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
@@ -47,7 +45,6 @@
   .search-inp { width: 100%; background: #FFFFFF; border: none; border-radius: 11px; padding: 10px 13px; font-size: 14px; color: #1E293B; outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
   .search-inp::placeholder { color: #64748B; }
 
-  /* 3-COLUMN STORE TABS */
   .store-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 10px 12px 2px; }
   .s-tab { padding: 9px 6px; border-radius: 12px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; border: 1.5px solid #E2E8F0; background: #FFFFFF; color: #1E293B; line-height: 1.25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
   .s-tab.active.green, .s-tab.active.blue { background: #0B66C3; color: #FFFFFF; border-color: #0B66C3; }
@@ -58,13 +55,11 @@
   .s-tab.active .status-mini.open { background: rgba(255,255,255,0.25); color: #FFFFFF; }
   .status-mini.closed { background: #FEE2E2; color: #B91C1C; }
 
-  /* OCCASION BANNER */
   .occasion-wrap { padding: 10px 12px 2px; display: none; }
   .occasion-banner { width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid #E2E8F0; box-shadow: 0 3px 10px rgba(15,23,42,0.06); position: relative; background: #FFFFFF; }
   .occasion-banner img { width: 100%; max-height: 165px; object-fit: cover; display: block; }
   .occasion-cap { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(15,23,42,0.85)); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 800; }
 
-  /* SPECIAL COLLECTION CARD */
   .coll-wrap { padding: 10px 12px 2px; display: none; }
   .coll-card { background: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 12px; box-shadow: 0 3px 10px rgba(11,102,195,0.06); }
   .coll-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -75,7 +70,6 @@
   .coll-thumb { width: 42px; height: 42px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; padding: 2px; }
   .coll-thumb img { width: 100%; height: 100%; object-fit: contain; }
 
-  /* CATEGORIES */
   .sec-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 8px; }
   .sec-title { font-size: 16px; font-weight: 900; color: #1E293B; }
   .cat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px; }
@@ -85,13 +79,11 @@
   .cat-icon-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
   .cat-lbl { font-size: 11px; font-weight: 800; color: #1E293B; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* RESTAURANT / HOTEL FILTER CHIPS UNDER POPULAR RIGHT NOW */
   .rest-chips-row { display: none; gap: 7px; padding: 0 12px 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .rest-chips-row::-webkit-scrollbar { display: none; }
   .rest-chip { flex: 0 0 auto; background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
   .rest-chip.active { background: #0B66C3; color: #FFFFFF; border-color: #0B66C3; }
 
-  /* RESTAURANT PILL BADGE ON PRODUCT CARD */
   .p-rest-badge {
     display: inline-flex;
     align-items: center;
@@ -110,7 +102,6 @@
     text-overflow: ellipsis;
   }
 
-  /* CRISP WHITE PRODUCT CARDS */
   .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
   .p-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
   .disc-tag { position: absolute; top: 8px; left: 8px; background: #FF6B00; color: #FFFFFF; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px; z-index: 2; }
@@ -128,10 +119,8 @@
   .qty-box button { background: transparent; border: none; color: #FFFFFF; font-weight: 900; font-size: 15px; padding: 4px 9px; cursor: pointer; }
   .qty-box span { font-size: 12px; font-weight: 900; padding: 0 4px; }
 
-  /* CLASSIC SINGLE-LINE FLOATING CART BAR */
   .cart-bar { position: fixed; bottom: 68px; left: 12px; right: 12px; background: #0B66C3; color: #FFFFFF; padding: 12px 16px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(11,102,195,0.3); z-index: 95; cursor: pointer; }
 
-  /* PRODUCT DETAIL PAGE */
   .pd-page { position: fixed; inset: 0; background: #F5F8FA; z-index: 250; display: none; flex-direction: column; }
   .pd-scroll { flex: 1; overflow-y: auto; padding-bottom: 86px; }
   .pd-hero { background: #FFFFFF; padding: 14px; position: relative; border-bottom: 1px solid #E2E8F0; }
@@ -156,7 +145,6 @@
 
   .skel { background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%); background-size: 200% 100%; animation: ggShimmer 1.3s ease-in-out infinite; border-radius: 12px; }
 
-  /* PURE WHITE BOTTOM NAVIGATION */
   .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; height: 60px; z-index: 100; }
   .b-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #64748B; cursor: pointer; }
   .b-item.active { color: #0B66C3; font-weight: 900; }
@@ -174,7 +162,6 @@
   .min-ord-banner.warn { background: #FFF7ED; border: 1px solid #FDBA74; color: #C2410C; }
   .min-ord-banner.ok { background: #DCFCE7; border: 1px solid #86EFAC; color: #15803D; }
 
-  /* LIVE BIKE DELIVERY TRACKER */
   .ord-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px; margin: 10px 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
   .bike-road-wrap { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 10px 8px; margin: 10px 0; }
   .road-track { position: relative; height: 28px; display: flex; align-items: center; margin: 0 10px 6px; }
@@ -260,9 +247,7 @@
     <div id="clearCatBtn" onclick="selectCat('ALL')" style="display:none;font-size:12px;font-weight:800;color:#DC2626;cursor:pointer;">Show All ✕</div>
   </div>
 
-  <!-- RESTAURANT / HOTEL FILTER CHIPS BAR -->
   <div id="restChipsRow" class="rest-chips-row"></div>
-
   <div id="homeProdGrid" class="prod-grid"></div>
 </div>
 
@@ -330,7 +315,6 @@
   </div>
 </div>
 
-<!-- CLASSIC SINGLE-LINE FLOATING CART BAR -->
 <div id="cartBar" class="cart-bar" onclick="openCartModal()">
   <div>
     <div id="cartCountTxt" style="font-size:12px;font-weight:700;color:#DBEAFE;">1 Item</div>
@@ -459,7 +443,6 @@
   </div>
 </div>
 
-<!-- CUSTOM BRANDED CONFIRM POPUP (NO GITHUB URL) -->
 <div id="ggConfirmBg" class="gg-popup-bg" onclick="if(event.target===this)closeGgConfirm()">
   <div class="gg-popup-card">
     <div style="font-size:13px;font-weight:900;color:#0B66C3;letter-spacing:0.5px;margin-bottom:6px;">GO-GROC ⚡</div>
@@ -527,7 +510,7 @@
   var cacheTabs = safeGet("gg_cache_tabs"), cacheCats = safeGet("gg_cache_cats"), cacheMenu = safeGet("gg_cache_menu");
   var storeTabs = cacheTabs || [], categories = cacheCats || [], menuItems = cacheMenu || [];
   var menuLoaded = false;
-  var sectionStates = {}, sectionSchedules = {};
+  var sectionStates = {}, sectionSchedules = {}, sectionVisibility = {};
   var activeView = "home", activeTab = "ALL", activeCat = "ALL", activeRest = "ALL";
   var cart = safeGet("gg_cart") || [], wishlist = safeGet("gg_wish") || [], prof = safeGet("gg_prof");
   var savedAddresses = safeGet("gg_saved_addrs") || [], selectedAddrType = "House";
@@ -583,6 +566,23 @@
     var sch = sectionSchedules[tabName];
     if (sch && sch.auto) return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
     return sectionStates[tabName] !== false;
+  }
+  // Hides section manually OR automatically when closed (if autoHide is enabled in Admin)
+  function isSectionVisibleOnHome(tabName) {
+    if (sectionVisibility[tabName] === false) return false;
+    var sch = sectionSchedules[tabName];
+    if (sch && sch.autoHide && !isSectionOpenNow(tabName)) return false;
+    return true;
+  }
+  function isItemHiddenOnHome(m) {
+    if (!m) return false;
+    var tabKey = (m.storeTab && m.storeTab !== "ALL") ? m.storeTab : "";
+    if (tabKey && !isSectionVisibleOnHome(tabKey)) return true;
+    for (var i = 0; i < storeTabs.length; i++) {
+      var tName = storeTabs[i].name;
+      if (!isSectionVisibleOnHome(tName) && belongsToTab(m, tName)) return true;
+    }
+    return false;
   }
   function getClosedReasonForSection(tabName) {
     var sch = sectionSchedules[tabName];
@@ -692,12 +692,23 @@
   if (!cacheCats) document.getElementById("homeCatGrid").innerHTML = [1,2,3,4,5,6,7,8].map(function() { return '<div class="skel" style="height:86px;"></div>'; }).join("");
   if (!cacheMenu) document.getElementById("homeProdGrid").innerHTML = [1,2,3,4].map(function() { return '<div class="skel" style="height:185px;"></div>'; }).join("");
 
-  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); });
-  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); });
-  setInterval(function() { syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); if (pdProductId) renderProductDetail(); }, 30000);
+  function refreshAllSectionViews() {
+    if (activeTab !== "ALL" && !isSectionVisibleOnHome(activeTab)) activeTab = "ALL";
+    syncStoreStatusPill();
+    renderStoreTabs();
+    renderCategories();
+    renderRestaurantChips();
+    renderCollectionCard();
+    renderHome();
+  }
+
+  db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; refreshAllSectionViews(); });
+  db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; refreshAllSectionViews(); });
+  db.collection("settings").doc("sectionVisibility").onSnapshot(function(snap) { sectionVisibility = snap.exists ? snap.data() : {}; refreshAllSectionViews(); });
+  setInterval(function() { refreshAllSectionViews(); if (pdProductId) renderProductDetail(); }, 30000);
 
   db.collection("settings").doc("storeTabs").onSnapshot(function(snap) {
-    if (snap.exists && Array.isArray(snap.data().list)) { storeTabs = snap.data().list; safeSet("gg_cache_tabs", storeTabs); syncStoreStatusPill(); renderStoreTabs(); renderCollectionCard(); renderHome(); }
+    if (snap.exists && Array.isArray(snap.data().list)) { storeTabs = snap.data().list; safeSet("gg_cache_tabs", storeTabs); refreshAllSectionViews(); }
   });
   db.collection("settings").doc("categories").onSnapshot(function(snap) {
     if (snap.exists && Array.isArray(snap.data().list)) { categories = snap.data().list; safeSet("gg_cache_cats", categories); renderCategories(); }
@@ -793,7 +804,8 @@
 
   function renderStoreTabs() {
     var allBtn = '<div class="s-tab' + (activeTab === "ALL" ? ' active blue' : '') + '" onclick="selectStoreTab(\'ALL\')"><div>🌐 All</div><span class="status-mini open">Explore</span></div>';
-    document.getElementById("storeTabsRow").innerHTML = allBtn + storeTabs.map(function(t) {
+    var visibleTabs = storeTabs.filter(function(t) { return isSectionVisibleOnHome(t.name); });
+    document.getElementById("storeTabsRow").innerHTML = allBtn + visibleTabs.map(function(t) {
       var act = (activeTab === t.name) ? (" active " + (t.theme || "blue")) : "";
       var isOpen = isSectionOpenNow(t.name);
       var statusPill = isOpen ? '<span class="status-mini open">Open</span>' : '<span class="status-mini closed">Closed</span>';
@@ -810,20 +822,24 @@
 
   function renderCategories() {
     var visibleCats = categories.filter(function(c) {
-      if (activeTab === "ALL") return true;
-      return menuItems.some(function(m) { return m.category === c.name && belongsToTab(m, activeTab); });
+      return menuItems.some(function(m) {
+        if (isItemHiddenOnHome(m)) return false;
+        if (m.category !== c.name) return false;
+        if (activeTab !== "ALL") return belongsToTab(m, activeTab);
+        return true;
+      });
     });
     if (!visibleCats.length) visibleCats = categories;
 
     document.getElementById("homeCatGrid").innerHTML = visibleCats.slice(0, 8).map(function(c) {
-      var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
+      var sample = menuItems.find(function(m) { return !isItemHiddenOnHome(m) && m.category === c.name && m.image; });
       var visual = sample ? '<img src="' + sample.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(c.icon || "📦"));
       var act = activeCat === c.name ? " active" : "";
       return '<div class="cat-tile' + act + '" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + esc(c.name) + '</div></div>';
     }).join("");
 
-    document.getElementById("allCatGrid").innerHTML = categories.map(function(c) {
-      var sample = menuItems.find(function(m) { return m.category === c.name && m.image; });
+    document.getElementById("allCatGrid").innerHTML = visibleCats.map(function(c) {
+      var sample = menuItems.find(function(m) { return !isItemHiddenOnHome(m) && m.category === c.name && m.image; });
       var visual = sample ? '<img src="' + sample.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(c.icon || "📦"));
       return '<div class="cat-tile" onclick="selectCat(\'' + c.name.replace(/'/g, "\\'") + '\');switchView(\'home\')"><div class="cat-icon-box">' + visual + '</div><div class="cat-lbl">' + esc(c.name) + '</div></div>';
     }).join("");
@@ -836,24 +852,19 @@
     renderCategories(); renderRestaurantChips(); renderHome();
   }
 
-  // RESTAURANT / HOTEL FILTER CHIPS
   function renderRestaurantChips() {
     var row = document.getElementById("restChipsRow");
     if (!row) return;
     var rMap = {};
     menuItems.forEach(function(m) {
-      if (!m || !m.restaurant) return;
+      if (!m || !m.restaurant || isItemHiddenOnHome(m)) return;
       if (activeCat !== "ALL" && (m.category || "").toLowerCase() !== activeCat.toLowerCase()) return;
       if (activeTab !== "ALL" && !belongsToTab(m, activeTab)) return;
       var rn = String(m.restaurant).trim();
       if (rn) rMap[rn] = true;
     });
     var rests = Object.keys(rMap).sort();
-    if (!rests.length) {
-      row.style.display = "none";
-      row.innerHTML = "";
-      return;
-    }
+    if (!rests.length) { row.style.display = "none"; row.innerHTML = ""; return; }
     var html = '<div class="rest-chip' + (activeRest === "ALL" ? ' active' : '') + '" onclick="selectRest(\'ALL\')">🍽️ All</div>';
     html += rests.map(function(r) {
       var safeR = r.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -872,7 +883,7 @@
   function renderCollectionCard() {
     var wrap = document.getElementById("collWrap");
     if (!collectionCfg || !collectionCfg.enabled || !Array.isArray(collectionCfg.itemIds) || !collectionCfg.itemIds.length) { wrap.style.display = "none"; return; }
-    var picks = collectionCfg.itemIds.map(function(id) { return menuItems.find(function(m) { return m.id === id; }); }).filter(Boolean);
+    var picks = collectionCfg.itemIds.map(function(id) { return menuItems.find(function(m) { return m.id === id; }); }).filter(function(m) { return m && !isItemHiddenOnHome(m); });
     if (!picks.length) { wrap.style.display = "none"; return; }
     document.getElementById("collTitle").textContent = collectionCfg.title || "🔥 Most shopped near you";
     document.getElementById("collSub").textContent = collectionCfg.subtitle || "Fast delivery in Makrana";
@@ -937,12 +948,8 @@
     document.getElementById("pdWishBtn").textContent = wishlist.indexOf(m.id) !== -1 ? "❤️" : "🤍";
     document.getElementById("pdHeroImg").innerHTML = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
     var rWrap = document.getElementById("pdRestBadgeWrap");
-    if (m.restaurant) {
-      document.getElementById("pdRestBadge").textContent = "🍽️ " + m.restaurant;
-      rWrap.style.display = "block";
-    } else {
-      rWrap.style.display = "none";
-    }
+    if (m.restaurant) { document.getElementById("pdRestBadge").textContent = "🍽️ " + m.restaurant; rWrap.style.display = "block"; }
+    else rWrap.style.display = "none";
     var exp = document.getElementById("pdExploreLink");
     exp.textContent = "Explore all " + (m.category || "Items") + " ›";
     exp.onclick = function() { closeProductDetail(); selectCat(m.category || "ALL"); switchView("home"); };
@@ -995,6 +1002,7 @@
     var q = (document.getElementById("searchInp").value || "").toLowerCase().trim();
     var filtered = menuItems.filter(function(m) {
       if (!m || !m.name) return false;
+      if (isItemHiddenOnHome(m)) return false;
       if (q) {
         return (m.name || "").toLowerCase().indexOf(q) !== -1 ||
                (m.category || "").toLowerCase().indexOf(q) !== -1 ||
@@ -1213,7 +1221,7 @@
   }
 
   function renderWish() {
-    var list = menuItems.filter(function(m) { return wishlist.indexOf(m.id) !== -1; });
+    var list = menuItems.filter(function(m) { return wishlist.indexOf(m.id) !== -1 && !isItemHiddenOnHome(m); });
     document.getElementById("wishProdGrid").innerHTML = list.length ? list.map(productCardHtml).join("") : '<p style="grid-column:1/-1;text-align:center;color:#64748B;padding:30px;">No saved items yet.</p>';
   }
 
@@ -1224,20 +1232,12 @@
       showGgPopup("🛑", "Store Closed", "Abhi store aur sabhi categories band hain. Kripya khulne par reorder karein!");
       return;
     }
-    var addedCount = 0;
-    var closedSkipped = 0;
-    var outSkipped = 0;
+    var addedCount = 0, closedSkipped = 0, outSkipped = 0;
     ord.items.forEach(function(it) {
       var baseId = (it.key || "").split("::")[0];
       var m = menuItems.find(function(x) { return x.id === baseId || x.name === it.name; });
-      if (m && isSectionClosedForItem(m)) {
-        closedSkipped++;
-        return;
-      }
-      if (m && m.inStock === false) {
-        outSkipped++;
-        return;
-      }
+      if (m && isSectionClosedForItem(m)) { closedSkipped++; return; }
+      if (m && m.inStock === false) { outSkipped++; return; }
       var unitPrice = m ? (Number(m.price) || Number(it.price) || 0) : (Number(it.price) || 0);
       var bucket = m ? getItemBucket(m) : "General";
       if (storeCfg.singleCatLock && cart.length > 0 && cart[0].bucket !== bucket) return;
@@ -1247,19 +1247,12 @@
       else cart.push({ key: itemKey, name: it.name, price: unitPrice, qty: Number(it.qty) || 1, bucket: bucket });
       addedCount++;
     });
-    if (addedCount > 0) {
-      saveCart();
-      openCartModal();
-    } else if (outSkipped > 0) {
-      showGgPopup("😔", "Out of Stock", "Is order ke items abhi Out of Stock hain!");
-    } else if (closedSkipped > 0) {
-      showGgPopup("⏰", "Category Closed", "Is order ke items ki category abhi band hai!");
-    } else {
-      showGgPopup("🛍️", "Different Category", "Please clear your current basket first to reorder items from a different category.");
-    }
+    if (addedCount > 0) { saveCart(); openCartModal(); }
+    else if (outSkipped > 0) showGgPopup("😔", "Out of Stock", "Is order ke items abhi Out of Stock hain!");
+    else if (closedSkipped > 0) showGgPopup("⏰", "Category Closed", "Is order ke items ki category abhi band hai!");
+    else showGgPopup("🛍️", "Different Category", "Please clear your current basket first to reorder items from a different category.");
   }
 
-  // CUSTOMER CANCEL ORDER WITH CUSTOM GO-GROC POPUP (NO GITHUB URL)
   function cancelMyOrder(oid) {
     var ord = userOrderHistory.find(function(x) { return x.id === oid; });
     if (!ord) return;
@@ -1318,10 +1311,7 @@
 
         var pinHtml = (!isDone && !isCancelled && o.deliveryPin) ? '<div class="pin-chip"><span>🔐 Share Delivery PIN with Rider:</span><b style="font-size:15px;color:#FF6B00;letter-spacing:2px;">' + esc(o.deliveryPin) + '</b></div>' : '';
         var riderHtml = o.riderPhone ? '<div class="rider-pill"><span>🛵 Rider: <b>' + esc(o.riderName || "Assigned") + '</b></span><a href="tel:' + esc(o.riderPhone) + '" style="background:#0B66C3;color:#FFFFFF;text-decoration:none;padding:4px 10px;border-radius:6px;font-weight:800;">📞 Call Rider</a></div>' : '';
-
-        var cancelBtnHtml = isPlaced
-          ? '<button onclick="cancelMyOrder(\'' + o.id + '\')" style="background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">❌ Cancel</button>'
-          : '';
+        var cancelBtnHtml = isPlaced ? '<button onclick="cancelMyOrder(\'' + o.id + '\')" style="background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">❌ Cancel</button>' : '';
 
         var rateHtml = "";
         if (isDone) {
