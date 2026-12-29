@@ -208,6 +208,16 @@
 
   <h4 style="margin-bottom:8px;color:#D1D5DB;">Current Menu Items (<span id="menuCount">0</span>)</h4>
   <input type="text" id="adminMenuSearch" class="input-box" placeholder="🔍 Search item or restaurant in menu..." oninput="renderMenuAdminList()">
+  <div class="row-2" style="margin-bottom:10px;">
+    <select id="adminMenuStockFilter" class="input-box" style="margin-bottom:0;" onchange="renderMenuAdminList()">
+      <option value="ALL">📦 All Stock</option>
+      <option value="IN">🟢 In Stock Only</option>
+      <option value="OUT">🔴 Out of Stock Only</option>
+    </select>
+    <select id="adminMenuCatFilter" class="input-box" style="margin-bottom:0;" onchange="renderMenuAdminList()">
+      <option value="ALL">📁 All Categories</option>
+    </select>
+  </div>
   <div id="menuList"></div>
 </div>
 
@@ -873,6 +883,16 @@
     var sel = document.getElementById("itemCategory"), prevVal = sel.value;
     sel.innerHTML = categoriesList.map(function(c) { return '<option value="' + c.name + '">' + c.icon + ' ' + c.name + '</option>'; }).join("");
     if (prevVal) sel.value = prevVal;
+
+    var fSel = document.getElementById("adminMenuCatFilter");
+    if (fSel) {
+      var prevF = fSel.value || "ALL";
+      fSel.innerHTML = '<option value="ALL">📁 All Categories</option>' + categoriesList.map(function(c) {
+        return '<option value="' + c.name + '">' + c.icon + ' ' + c.name + '</option>';
+      }).join("");
+      fSel.value = prevF;
+    }
+
     document.getElementById("catListAdmin").innerHTML = categoriesList.map(function(c, idx) {
       return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">' + c.icon + ' ' + c.name + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editCategory(' + idx + ')">Edit</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteCategory(' + idx + ')">Del</button></div></div>';
     }).join("");
@@ -964,9 +984,9 @@
   function classifyVendorDepartment(it, mDoc) {
     if (it.bucket === "Fast Food") return "Fast Food";
     var cat = (mDoc && mDoc.category) ? mDoc.category.toLowerCase() : "", nm = (it.name || "").toLowerCase(), st = (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab.toLowerCase() : "";
-    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer|roti|chicken/i.test(cat + " " + nm + " " + st)) return "Fast Food";
+    if (/fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted|tikka|chaap|paneer|roti|chicken|cold|chocolate|chip|biscuit|snack/i.test(cat + " " + nm + " " + st)) return "Fast Food";
     if (/veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak|carrot|gajar|banana|ginger|adarak|apple|mango/i.test(cat + " " + nm + " " + st)) return "Fruits & Veg";
-    if (/groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate|sugar|milk|amul|soap|salt|tea|tel|ladoo/i.test(cat + " " + nm + " " + st)) return "Grocery";
+    if (/groc|kirana|atta|rice|dal|dairy|bread|daily|essential|oil|masala|sugar|milk|amul|soap|salt|tea|tel|ladoo/i.test(cat + " " + nm + " " + st)) return "Grocery";
     return (mDoc && mDoc.storeTab && mDoc.storeTab !== "ALL") ? mDoc.storeTab : "Grocery";
   }
 
@@ -1179,14 +1199,24 @@
 
   function renderMenuAdminList() {
     var q = (document.getElementById("adminMenuSearch").value || "").toLowerCase();
-    var filtered = allMenuDocs.filter(function(m) { return (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.restaurant || "").toLowerCase().indexOf(q) !== -1; });
-    document.getElementById("menuCount").textContent = allMenuDocs.length;
-    document.getElementById("menuList").innerHTML = filtered.map(function(m) {
+    var stockF = document.getElementById("adminMenuStockFilter") ? document.getElementById("adminMenuStockFilter").value : "ALL";
+    var catF = document.getElementById("adminMenuCatFilter") ? document.getElementById("adminMenuCatFilter").value : "ALL";
+
+    var filtered = allMenuDocs.filter(function(m) {
+      var matchQ = (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.restaurant || "").toLowerCase().indexOf(q) !== -1;
+      var isIn = m.inStock !== false;
+      var matchStock = (stockF === "ALL") || (stockF === "IN" && isIn) || (stockF === "OUT" && !isIn);
+      var matchCat = (catF === "ALL") || ((m.category || "") === catF);
+      return matchQ && matchStock && matchCat;
+    });
+
+    document.getElementById("menuCount").textContent = filtered.length + " / " + allMenuDocs.length;
+    document.getElementById("menuList").innerHTML = filtered.length ? filtered.map(function(m) {
       var stock = m.inStock !== false;
       var thumb = m.image ? '<img src="' + m.image + '">' : (m.emoji || "🛒");
       var restTag = m.restaurant ? ' <span style="color:#FBBF24;font-size:10px;">• 🍽️ ' + m.restaurant + '</span>' : '';
       return '<div class="menu-row"><div style="display:flex;align-items:center;flex:1;"><div class="menu-thumb">' + thumb + '</div><div><div style="font-size:10px;color:#2ECC71;">' + (m.category || '') + restTag + '</div><div style="font-weight:700;font-size:13px;">' + m.name + '</div><div style="color:#2ECC71;font-weight:700;">₹' + m.price + '</div></div></div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editMenu(\'' + m.id + '\')">Edit</button><button class="toggle-btn" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + '" onclick="toggleStock(\'' + m.id + '\',' + stock + ')">' + (stock ? 'In' : 'Out') + '</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteMenu(\'' + m.id + '\')">Del</button></div></div>';
-    }).join("");
+    }).join("") : '<p style="text-align:center;color:#9CA3AF;padding:24px;">No matching items.</p>';
   }
 
   db.collection("menu").onSnapshot(function(snap) {
