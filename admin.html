@@ -64,6 +64,11 @@
   .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #1A212C; }
   .gal-pick-btn { width: 100%; background: #1A212C; border: 1px dashed #4B5563; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
 
+  /* MULTI-HOTEL CHECKBOX CHIPS */
+  .rest-pick-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .rest-pick-lbl { display: inline-flex; align-items: center; gap: 5px; background: #1A212C; border: 1px solid #374151; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; color: #E5E7EB; }
+  .rest-pick-lbl input { width: 14px; height: 14px; accent-color: #F59E0B; }
+
   .eo-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9998; display: none; align-items: flex-end; justify-content: center; }
   .eo-sheet { background: #131820; border-top: 1px solid #263142; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px; max-height: 90vh; overflow-y: auto; }
   .eo-row { display: flex; gap: 5px; margin-bottom: 8px; align-items: center; }
@@ -164,6 +169,22 @@
     </div>
   </div>
 
+  <!-- NEW: MANAGE HOTELS / RESTAURANTS -->
+  <div class="card" style="border-color:#F59E0B;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="font-size:15px;color:#FBBF24;">🏨 Manage Hotels / Restaurants</h3>
+      <span onclick="toggleBox('restManagerBody', this)" style="font-size:12px;color:#FBBF24;font-weight:700;cursor:pointer;">Show ▾</span>
+    </div>
+    <div id="restManagerBody" style="display:none;">
+      <input type="hidden" id="editRestIdx" value="-1">
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input type="text" id="restNameInp" class="input-box" placeholder="Hotel / Restaurant Name (e.g. Bheem)" style="flex:1;margin-bottom:0;">
+        <button id="saveRestBtn" onclick="saveRestaurant()" style="background:#F59E0B;color:#000;border:none;padding:0 14px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;">Add</button>
+      </div>
+      <div id="restListAdmin"></div>
+    </div>
+  </div>
+
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h3 id="formTitle" style="font-size:16px;">Add New Item</h3>
@@ -188,7 +209,13 @@
       <input type="number" id="itemPrice" class="input-box" placeholder="Base Price ₹ *">
     </div>
     <input type="text" id="itemDesc" class="input-box" placeholder="Short Description">
-    <input type="text" id="itemRestaurant" class="input-box" placeholder="🍽️ Restaurant / Hotel Name (Optional - e.g. Royal Fast Food)">
+
+    <!-- MULTI-HOTEL PICKER (TICK 1, 2, OR MORE HOTELS) -->
+    <div class="var-box" style="border-color:#F59E0B;">
+      <div style="font-size:12px;font-weight:800;color:#FBBF24;margin-bottom:4px;">🏨 Select Hotel / Restaurant(s) (Optional)</div>
+      <div style="font-size:10px;color:#9CA3AF;margin-bottom:6px;">Ek se zyada hotel par milti ho to sab par tick kar do:</div>
+      <div id="itemRestaurantsPick" class="rest-pick-wrap"></div>
+    </div>
 
     <div class="var-box">
       <div style="font-size:12px;font-weight:800;color:#2ECC71;margin-bottom:6px;">Sizes / Custom Options</div>
@@ -601,7 +628,6 @@
   }
   setInterval(syncMainStoreAutoState, 30000);
 
-  // INDIVIDUAL SECTION AUTO OPEN / CLOSE + CUSTOMER PAGE SHOW/HIDE (MANUAL + AUTO)
   var sectionStates = {}, sectionSchedules = {}, sectionVisibility = {};
   db.collection("settings").doc("sectionStates").onSnapshot(function(snap) { sectionStates = snap.exists ? snap.data() : {}; renderSectionToggles(); });
   db.collection("settings").doc("sectionSchedules").onSnapshot(function(snap) { sectionSchedules = snap.exists ? snap.data() : {}; renderSectionToggles(); });
@@ -612,9 +638,7 @@
     if (sch && sch.auto) return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
     return sectionStates[tabName] !== false;
   }
-  function isSectionVisible(tabName) {
-    return sectionVisibility[tabName] !== false;
-  }
+  function isSectionVisible(tabName) { return sectionVisibility[tabName] !== false; }
   function toggleSectionState(tabName) {
     var curOpen = isSectionCurrentlyOpen(tabName), upd = {}; upd[tabName] = !curOpen;
     db.collection("settings").doc("sectionStates").set(upd, { merge: true });
@@ -635,12 +659,7 @@
       var openInp = document.getElementById("secOpen_" + idx);
       var closeInp = document.getElementById("secClose_" + idx);
       if (autoChk && openInp && closeInp) {
-        payload[t.name] = {
-          auto: autoChk.checked,
-          autoHide: autoHideChk ? autoHideChk.checked : false,
-          open: openInp.value || "08:00",
-          close: closeInp.value || "22:00"
-        };
+        payload[t.name] = { auto: autoChk.checked, autoHide: autoHideChk ? autoHideChk.checked : false, open: openInp.value || "08:00", close: closeInp.value || "22:00" };
       }
     });
     var btn = document.getElementById("saveSecSchedBtn"); btn.disabled = true; btn.textContent = "Saving Timings...";
@@ -652,8 +671,7 @@
     var box = document.getElementById("sectionTogglesList"); if (!box) return;
     if (!storeTabsList.length) { box.innerHTML = '<div style="font-size:12px;color:#9CA3AF;">Loading sections...</div>'; return; }
     box.innerHTML = storeTabsList.map(function(t, idx) {
-      var isOpen = isSectionCurrentlyOpen(t.name);
-      var isVis = isSectionVisible(t.name);
+      var isOpen = isSectionCurrentlyOpen(t.name), isVis = isSectionVisible(t.name);
       var sch = sectionSchedules[t.name] || { auto: false, autoHide: false, open: "08:00", close: "22:00" };
       var statusTxt = sch.auto ? ('⏰ Auto (' + format12Hr(sch.open) + ' – ' + format12Hr(sch.close) + ') • Now ' + (isOpen ? 'OPEN' : 'CLOSED')) : (isOpen ? 'Manual: OPEN for Orders' : 'Manual: CLOSED');
       var visLabel = (!isVis) ? '🙈 Customer Page: HIDDEN (Manual)' : (sch.autoHide && !isOpen ? '🙈 Auto-Hidden (Section Closed)' : '👁️ Customer Page: SHOWN');
@@ -771,12 +789,72 @@
     reader.readAsDataURL(file);
   }
 
-  var storeTabsList = [], categoriesList = [], couponsList = [], allRidersList = [], storeOpen = true, orderFilter = "active", allOrdersDocs = [], compressedBase64 = "", currentEmoji = "", allMenuDocs = [];
+  var storeTabsList = [], categoriesList = [], restaurantsList = [], couponsList = [], allRidersList = [], storeOpen = true, orderFilter = "active", allOrdersDocs = [], compressedBase64 = "", currentEmoji = "", allMenuDocs = [];
 
   function toggleBox(id, el) {
     var box = document.getElementById(id);
     if (box.style.display === "none") { box.style.display = "block"; el.textContent = "Hide ▴"; } else { box.style.display = "none"; el.textContent = "Show ▾"; }
   }
+
+  // MULTI-RESTAURANT HELPER
+  function getItemRestaurantsAdmin(m) {
+    var arr = [];
+    if (m && Array.isArray(m.restaurants)) {
+      m.restaurants.forEach(function(r) { var s = String(r || "").trim(); if (s && arr.indexOf(s) === -1) arr.push(s); });
+    }
+    if (m && m.restaurant) {
+      String(m.restaurant).split(",").forEach(function(r) { var s = r.trim(); if (s && arr.indexOf(s) === -1) arr.push(s); });
+    }
+    return arr;
+  }
+
+  // HOTEL / RESTAURANT MANAGER (ONCE ADDED, JUST TICK)
+  function renderRestaurantsUI(selectedArr) {
+    var listEl = document.getElementById("restListAdmin");
+    if (listEl) {
+      listEl.innerHTML = restaurantsList.length ? restaurantsList.map(function(r, idx) {
+        return '<div class="cat-pill-row"><div style="font-size:13px;font-weight:700;">🏨 ' + r + '</div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editRestaurant(' + idx + ')">Edit</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteRestaurant(' + idx + ')">Del</button></div></div>';
+      }).join("") : '<div style="font-size:12px;color:#9CA3AF;padding:4px 0;">Abhi koi hotel add nahi hai. Upar naam daal kar Add dabao.</div>';
+    }
+    var pickBox = document.getElementById("itemRestaurantsPick");
+    if (!pickBox) return;
+    var curSelected = Array.isArray(selectedArr) ? selectedArr : getCheckedRestaurants();
+    pickBox.innerHTML = restaurantsList.length ? restaurantsList.map(function(r) {
+      var chk = curSelected.indexOf(r) !== -1 ? " checked" : "";
+      return '<label class="rest-pick-lbl"><input type="checkbox" class="item-rest-chk" value="' + r.replace(/"/g, "&quot;") + '"' + chk + '> ' + r + '</label>';
+    }).join("") : '<span style="font-size:11px;color:#9CA3AF;">Pehle upar "Manage Hotels / Restaurants" mein hotel add karo.</span>';
+  }
+  function getCheckedRestaurants() {
+    var arr = [];
+    document.querySelectorAll(".item-rest-chk:checked").forEach(function(el) { arr.push(el.value); });
+    return arr;
+  }
+  function editRestaurant(idx) {
+    var r = restaurantsList[idx]; if (!r) return;
+    document.getElementById("editRestIdx").value = idx;
+    document.getElementById("restNameInp").value = r;
+    document.getElementById("saveRestBtn").textContent = "Update";
+  }
+  function saveRestaurant() {
+    var idx = Number(document.getElementById("editRestIdx").value);
+    var name = document.getElementById("restNameInp").value.trim();
+    if (!name) return;
+    var updated = restaurantsList.slice();
+    if (idx >= 0 && updated[idx] !== undefined) updated[idx] = name;
+    else if (updated.indexOf(name) === -1) updated.push(name);
+    db.collection("settings").doc("restaurants").set({ list: updated }).then(function() {
+      document.getElementById("editRestIdx").value = "-1";
+      document.getElementById("restNameInp").value = "";
+      document.getElementById("saveRestBtn").textContent = "Add";
+    });
+  }
+  function deleteRestaurant(idx) {
+    db.collection("settings").doc("restaurants").set({ list: restaurantsList.filter(function(_, i) { return i !== idx; }) });
+  }
+  db.collection("settings").doc("restaurants").onSnapshot(function(snap) {
+    restaurantsList = (snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : [];
+    renderRestaurantsUI();
+  });
 
   db.collection("riders").onSnapshot(function(snap) {
     allRidersList = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
@@ -1058,6 +1136,8 @@
         ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
         : "Just now";
       var pinTag = o.deliveryPin ? ' <span style="background:rgba(255,184,0,0.2);color:#FACC15;padding:2px 7px;border-radius:6px;font-size:11px;">PIN: ' + o.deliveryPin + '</span>' : '';
+      // CUSTOMER COOKING / DELIVERY NOTE
+      var noteHtml = o.note ? '<div style="background:rgba(250,204,21,0.14);border:1px solid #FACC15;color:#FEF08A;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:800;margin-bottom:8px;">📝 Note: ' + o.note + '</div>' : '';
       var acceptRejectRow = (o.status === "Placed")
         ? '<div style="display:flex;gap:6px;margin-bottom:8px;"><button onclick="setOrderStatus(\'' + o.id + '\',\'Preparing\')" style="flex:1;background:#2ECC71;color:#000;border:none;padding:8px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">✅ Accept & Pack</button><button onclick="setOrderStatus(\'' + o.id + '\',\'Rejected\')" style="flex:1;background:rgba(239,68,68,0.2);color:#F87171;border:1px solid #EF4444;padding:8px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Reject</button></div>'
         : '';
@@ -1069,6 +1149,7 @@
         '</div>' +
         '<div style="font-size:13px;"><b>' + o.customerName + '</b> (' + o.phone + ')</div>' +
         '<div style="font-size:12px;color:#9CA3AF;margin-bottom:8px;">📍 ' + o.address + '</div>' +
+        noteHtml +
         acceptRejectRow +
         '<div style="background:#0E1319;padding:8px;border-radius:8px;margin-bottom:8px;"><div style="font-size:10px;color:#6B7280;font-weight:800;margin-bottom:4px;">PACKING CHECKLIST (TAP TO TICK):</div>' + itemsHtml + '</div>' +
         '<div style="font-size:15px;font-weight:800;color:#2ECC71;text-align:right;">Total: ₹' + o.total + (o.couponCode ? ' <span style="font-size:11px;color:#FACC15;">(' + o.couponCode + ')</span>' : '') + '</div>' +
@@ -1167,7 +1248,7 @@
     document.getElementById("itemName").value = m.name || ""; document.getElementById("itemStoreTab").value = m.storeTab || "ALL";
     document.getElementById("itemCategory").value = m.category || ""; document.getElementById("itemMrp").value = m.mrp || "";
     document.getElementById("itemPrice").value = m.price || ""; document.getElementById("itemDesc").value = m.desc || "";
-    document.getElementById("itemRestaurant").value = m.restaurant || "";
+    renderRestaurantsUI(getItemRestaurantsAdmin(m));
     document.getElementById("variantsContainer").innerHTML = "";
     (m.variants || []).forEach(function(v) { addVariantRow(v.label, v.price, v.mrp, v.inStock !== false); });
     compressedBase64 = m.image || ""; currentEmoji = m.emoji || "🛒";
@@ -1180,7 +1261,7 @@
   function resetForm() {
     document.getElementById("editItemId").value = ""; document.getElementById("formTitle").textContent = "Add New Item";
     document.getElementById("itemName").value = ""; document.getElementById("itemMrp").value = ""; document.getElementById("itemPrice").value = ""; document.getElementById("itemDesc").value = "";
-    document.getElementById("itemRestaurant").value = "";
+    renderRestaurantsUI([]);
     document.getElementById("variantsContainer").innerHTML = ""; document.getElementById("itemPhoto").value = "";
     document.getElementById("previewImg").style.display = "none";
     document.getElementById("addItemBtn").textContent = "Add Item to Menu"; document.getElementById("cancelEditBtn").style.display = "none";
@@ -1189,10 +1270,12 @@
 
   function saveMenuItem() {
     var editId = document.getElementById("editItemId").value, name = document.getElementById("itemName").value.trim(), storeTab = document.getElementById("itemStoreTab").value, category = document.getElementById("itemCategory").value;
-    var mrp = Number(document.getElementById("itemMrp").value) || 0, price = Number(document.getElementById("itemPrice").value), desc = document.getElementById("itemDesc").value.trim(), restaurant = document.getElementById("itemRestaurant").value.trim(), variants = getVariantsFromForm();
+    var mrp = Number(document.getElementById("itemMrp").value) || 0, price = Number(document.getElementById("itemPrice").value), desc = document.getElementById("itemDesc").value.trim();
+    var restaurants = getCheckedRestaurants();
+    var variants = getVariantsFromForm();
     if (!name || (!price && !variants.length)) { alert("Enter name and price!"); return; }
     if (!price && variants.length) price = variants[0].price;
-    var data = { name: name, restaurant: restaurant, storeTab: storeTab, category: category, mrp: mrp, price: price, desc: desc, variants: variants, image: compressedBase64, emoji: currentEmoji || "🛒" };
+    var data = { name: name, restaurant: restaurants[0] || "", restaurants: restaurants, storeTab: storeTab, category: category, mrp: mrp, price: price, desc: desc, variants: variants, image: compressedBase64, emoji: currentEmoji || "🛒" };
     var op = editId ? db.collection("menu").doc(editId).update(data) : db.collection("menu").add(Object.assign(data, { inStock: true }));
     op.then(resetForm);
   }
@@ -1203,7 +1286,8 @@
     var catF = document.getElementById("adminMenuCatFilter") ? document.getElementById("adminMenuCatFilter").value : "ALL";
 
     var filtered = allMenuDocs.filter(function(m) {
-      var matchQ = (m.name || "").toLowerCase().indexOf(q) !== -1 || (m.restaurant || "").toLowerCase().indexOf(q) !== -1;
+      var rStr = getItemRestaurantsAdmin(m).join(" ").toLowerCase();
+      var matchQ = (m.name || "").toLowerCase().indexOf(q) !== -1 || rStr.indexOf(q) !== -1;
       var isIn = m.inStock !== false;
       var matchStock = (stockF === "ALL") || (stockF === "IN" && isIn) || (stockF === "OUT" && !isIn);
       var matchCat = (catF === "ALL") || ((m.category || "") === catF);
@@ -1214,7 +1298,8 @@
     document.getElementById("menuList").innerHTML = filtered.length ? filtered.map(function(m) {
       var stock = m.inStock !== false;
       var thumb = m.image ? '<img src="' + m.image + '">' : (m.emoji || "🛒");
-      var restTag = m.restaurant ? ' <span style="color:#FBBF24;font-size:10px;">• 🍽️ ' + m.restaurant + '</span>' : '';
+      var rList = getItemRestaurantsAdmin(m);
+      var restTag = rList.length ? ' <span style="color:#FBBF24;font-size:10px;">• 🍽️ ' + rList.join(", ") + '</span>' : '';
       return '<div class="menu-row"><div style="display:flex;align-items:center;flex:1;"><div class="menu-thumb">' + thumb + '</div><div><div style="font-size:10px;color:#2ECC71;">' + (m.category || '') + restTag + '</div><div style="font-weight:700;font-size:13px;">' + m.name + '</div><div style="color:#2ECC71;font-weight:700;">₹' + m.price + '</div></div></div><div style="display:flex;gap:5px;"><button class="toggle-btn" style="background:#2563EB;color:#fff;" onclick="editMenu(\'' + m.id + '\')">Edit</button><button class="toggle-btn" style="background:' + (stock ? '#2ECC71' : '#374151') + ';color:' + (stock ? '#000' : '#fff') + '" onclick="toggleStock(\'' + m.id + '\',' + stock + ')">' + (stock ? 'In' : 'Out') + '</button><button class="toggle-btn" style="background:rgba(220,38,38,0.2);color:#F87171;" onclick="deleteMenu(\'' + m.id + '\')">Del</button></div></div>';
     }).join("") : '<p style="text-align:center;color:#9CA3AF;padding:24px;">No matching items.</p>';
   }
