@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GO-GROC Admin Panel</title>
+<title>GO-GROC Admin Panel v2</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #0B0E11; color: #F9FAFB; padding-bottom: 40px; }
@@ -64,7 +64,6 @@
   .coll-pick-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 12px; border-bottom: 1px solid #1A212C; }
   .gal-pick-btn { width: 100%; background: #1A212C; border: 1px dashed #4B5563; color: #E5E7EB; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: center; }
 
-  /* MULTI-HOTEL CHECKBOX CHIPS */
   .rest-pick-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .rest-pick-lbl { display: inline-flex; align-items: center; gap: 5px; background: #1A212C; border: 1px solid #374151; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; color: #E5E7EB; }
   .rest-pick-lbl input { width: 14px; height: 14px; accent-color: #F59E0B; }
@@ -93,7 +92,7 @@
 <header>
   <div>
     <div class="logo">GO-GROC</div>
-    <div style="font-size:10px;color:#9CA3AF;font-weight:700;">ADMIN PANEL</div>
+    <div style="font-size:10px;color:#FBBF24;font-weight:800;">ADMIN PANEL • v2</div>
   </div>
   <div class="hdr-btns">
     <button onclick="lockAdminNow()" style="background:#1F2937;color:#D1D5DB;border:1px solid #374151;padding:7px 9px;border-radius:18px;font-weight:800;font-size:11px;cursor:pointer;">🔒</button>
@@ -169,13 +168,12 @@
     </div>
   </div>
 
-  <!-- NEW: MANAGE HOTELS / RESTAURANTS -->
   <div class="card" style="border-color:#F59E0B;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h3 style="font-size:15px;color:#FBBF24;">🏨 Manage Hotels / Restaurants</h3>
-      <span onclick="toggleBox('restManagerBody', this)" style="font-size:12px;color:#FBBF24;font-weight:700;cursor:pointer;">Show ▾</span>
+      <span onclick="toggleBox('restManagerBody', this)" style="font-size:12px;color:#FBBF24;font-weight:700;cursor:pointer;">Hide ▴</span>
     </div>
-    <div id="restManagerBody" style="display:none;">
+    <div id="restManagerBody" style="display:block;">
       <input type="hidden" id="editRestIdx" value="-1">
       <div style="display:flex;gap:6px;margin-bottom:10px;">
         <input type="text" id="restNameInp" class="input-box" placeholder="Hotel / Restaurant Name (e.g. Bheem)" style="flex:1;margin-bottom:0;">
@@ -210,7 +208,6 @@
     </div>
     <input type="text" id="itemDesc" class="input-box" placeholder="Short Description">
 
-    <!-- MULTI-HOTEL PICKER (TICK 1, 2, OR MORE HOTELS) -->
     <div class="var-box" style="border-color:#F59E0B;">
       <div style="font-size:12px;font-weight:800;color:#FBBF24;margin-bottom:4px;">🏨 Select Hotel / Restaurant(s) (Optional)</div>
       <div style="font-size:10px;color:#9CA3AF;margin-bottom:6px;">Ek se zyada hotel par milti ho to sab par tick kar do:</div>
@@ -796,7 +793,6 @@
     if (box.style.display === "none") { box.style.display = "block"; el.textContent = "Hide ▴"; } else { box.style.display = "none"; el.textContent = "Show ▾"; }
   }
 
-  // MULTI-RESTAURANT HELPER
   function getItemRestaurantsAdmin(m) {
     var arr = [];
     if (m && Array.isArray(m.restaurants)) {
@@ -808,7 +804,6 @@
     return arr;
   }
 
-  // HOTEL / RESTAURANT MANAGER (ONCE ADDED, JUST TICK)
   function renderRestaurantsUI(selectedArr) {
     var listEl = document.getElementById("restListAdmin");
     if (listEl) {
@@ -1136,7 +1131,6 @@
         ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
         : "Just now";
       var pinTag = o.deliveryPin ? ' <span style="background:rgba(255,184,0,0.2);color:#FACC15;padding:2px 7px;border-radius:6px;font-size:11px;">PIN: ' + o.deliveryPin + '</span>' : '';
-      // CUSTOMER COOKING / DELIVERY NOTE
       var noteHtml = o.note ? '<div style="background:rgba(250,204,21,0.14);border:1px solid #FACC15;color:#FEF08A;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:800;margin-bottom:8px;">📝 Note: ' + o.note + '</div>' : '';
       var acceptRejectRow = (o.status === "Placed")
         ? '<div style="display:flex;gap:6px;margin-bottom:8px;"><button onclick="setOrderStatus(\'' + o.id + '\',\'Preparing\')" style="flex:1;background:#2ECC71;color:#000;border:none;padding:8px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">✅ Accept & Pack</button><button onclick="setOrderStatus(\'' + o.id + '\',\'Rejected\')" style="flex:1;background:rgba(239,68,68,0.2);color:#F87171;border:1px solid #EF4444;padding:8px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Reject</button></div>'
