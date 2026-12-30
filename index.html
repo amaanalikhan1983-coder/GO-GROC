@@ -507,6 +507,32 @@
   function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
   function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
+  // MULTI-RESTAURANT HELPER
+  function getItemRestaurants(m) {
+    var arr = [];
+    if (m && Array.isArray(m.restaurants)) {
+      m.restaurants.forEach(function(r) {
+        var s = String(r || "").trim();
+        if (s && arr.indexOf(s) === -1) arr.push(s);
+      });
+    }
+    if (m && m.restaurant) {
+      String(m.restaurant).split(",").forEach(function(r) {
+        var s = r.trim();
+        if (s && arr.indexOf(s) === -1) arr.push(s);
+      });
+    }
+    return arr;
+  }
+
+  function getRestBadgeLabel(m) {
+    var list = getItemRestaurants(m);
+    if (!list.length) return "";
+    if (activeRest !== "ALL" && list.indexOf(activeRest) !== -1) return activeRest;
+    if (list.length === 1) return list[0];
+    return list[0] + " +" + (list.length - 1);
+  }
+
   var cacheTabs = safeGet("gg_cache_tabs"), cacheCats = safeGet("gg_cache_cats"), cacheMenu = safeGet("gg_cache_menu");
   var storeTabs = cacheTabs || [], categories = cacheCats || [], menuItems = cacheMenu || [];
   var menuLoaded = false;
@@ -567,7 +593,6 @@
     if (sch && sch.auto) return isWithinTimeRange(sch.open || "08:00", sch.close || "22:00");
     return sectionStates[tabName] !== false;
   }
-  // Hides section manually OR automatically when closed (if autoHide is enabled in Admin)
   function isSectionVisibleOnHome(tabName) {
     if (sectionVisibility[tabName] === false) return false;
     var sch = sectionSchedules[tabName];
@@ -716,7 +741,9 @@
   db.collection("menu").onSnapshot(function(snap) {
     menuItems = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
     menuLoaded = true;
-    var lightMenu = menuItems.map(function(m) { return { id: m.id, name: m.name, restaurant: m.restaurant || "", storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants }; });
+    var lightMenu = menuItems.map(function(m) {
+      return { id: m.id, name: m.name, restaurant: m.restaurant || "", restaurants: getItemRestaurants(m), storeTab: m.storeTab, category: m.category, price: m.price, mrp: m.mrp, desc: m.desc, emoji: m.emoji, inStock: m.inStock, variants: m.variants };
+    });
     safeSet("gg_cache_menu", lightMenu); renderCategories(); renderCollectionCard(); renderRestaurantChips(); renderHome();
     if (pdProductId) renderProductDetail();
   });
@@ -778,8 +805,8 @@
     if (!tabName || tabName === "ALL") return true;
     var t = tabName.toLowerCase(), cat = (m.category || "").toLowerCase(), st = (m.storeTab || "").toLowerCase();
     if (t.indexOf("veg") !== -1 || t.indexOf("fruit") !== -1 || t.indexOf("sabzi") !== -1) return /veg|fruit|sabzi|tomato|potato|bhindi|mirch|onion|gobhi|palak/i.test(cat);
-    if (t.indexOf("fast") !== -1 || t.indexOf("food") !== -1) return /fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|drink|roasted/i.test(cat);
-    if (t.indexOf("groc") !== -1 || t.indexOf("kirana") !== -1 || t.indexOf("shop") !== -1) return /groc|kirana|atta|rice|dal|dairy|bread|snack|cold|daily|essential|oil|masala|biscuit|chocolate/i.test(cat);
+    if (t.indexOf("fast") !== -1 || t.indexOf("food") !== -1) return /fast|momo|chinese|roll|wrap|combo|desert|dessert|burger|pizza|chowm|roasted|cold|drink|chocolate|chip|biscuit|snack/i.test(cat);
+    if (t.indexOf("groc") !== -1 || t.indexOf("kirana") !== -1 || t.indexOf("shop") !== -1) return /groc|kirana|atta|rice|dal|dairy|bread|daily|essential|oil|masala/i.test(cat);
     return st === t || cat === t;
   }
 
@@ -857,11 +884,10 @@
     if (!row) return;
     var rMap = {};
     menuItems.forEach(function(m) {
-      if (!m || !m.restaurant || isItemHiddenOnHome(m)) return;
+      if (!m || isItemHiddenOnHome(m)) return;
       if (activeCat !== "ALL" && (m.category || "").toLowerCase() !== activeCat.toLowerCase()) return;
       if (activeTab !== "ALL" && !belongsToTab(m, activeTab)) return;
-      var rn = String(m.restaurant).trim();
-      if (rn) rMap[rn] = true;
+      getItemRestaurants(m).forEach(function(rn) { rMap[rn] = true; });
     });
     var rests = Object.keys(rMap).sort();
     if (!rests.length) { row.style.display = "none"; row.innerHTML = ""; return; }
@@ -891,7 +917,8 @@
       var thumb = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
       var closedSec = isSectionClosedForItem(m);
       var inStock = (m.inStock !== false) && !closedSec;
-      var restMini = m.restaurant ? '<div style="font-size:10px;color:#C2410C;font-weight:800;">🍽️ ' + esc(m.restaurant) + '</div>' : '';
+      var rLbl = getRestBadgeLabel(m);
+      var restMini = rLbl ? '<div style="font-size:10px;color:#C2410C;font-weight:800;">🍽️ ' + esc(rLbl) + '</div>' : '';
       var actionHtml = closedSec
         ? '<span style="font-size:11px;color:#DC2626;font-weight:800;padding:4px 8px;">Closed</span>'
         : (!inStock
@@ -922,7 +949,8 @@
       else btnHtml = '<button class="add-btn" onclick="handleAddClick(\'' + m.id + '\')">+ ADD</button>';
 
       var imgHtml = m.image ? '<img loading="lazy" src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
-      var restBadgeHtml = m.restaurant ? '<div class="p-rest-badge">🍽️ ' + esc(m.restaurant) + '</div>' : '';
+      var rLbl = getRestBadgeLabel(m);
+      var restBadgeHtml = rLbl ? '<div class="p-rest-badge">🍽️ ' + esc(rLbl) + '</div>' : '';
 
       return '<div class="p-card" style="' + (closedSec ? 'opacity:0.65;' : '') + '">' +
         (disc > 0 ? '<div class="disc-tag">' + disc + '% OFF</div>' : '') +
@@ -939,7 +967,8 @@
   function togglePdWish() { if (!pdProductId) return; toggleWish(pdProductId); renderProductDetail(); }
   function shareCurrentProduct() {
     var m = menuItems.find(function(x) { return x.id === pdProductId; }); if (!m) return;
-    var txt = "Order " + m.name + (m.restaurant ? " from " + m.restaurant : "") + " (₹" + m.price + ") on GO-GROC Makrana!";
+    var rList = getItemRestaurants(m);
+    var txt = "Order " + m.name + (rList.length ? " from " + rList.join(", ") : "") + " (₹" + m.price + ") on GO-GROC Makrana!";
     if (navigator.share) navigator.share({ title: m.name, text: txt }).catch(function(){}); else showGgPopup("📤", m.name, txt);
   }
 
@@ -948,8 +977,11 @@
     document.getElementById("pdWishBtn").textContent = wishlist.indexOf(m.id) !== -1 ? "❤️" : "🤍";
     document.getElementById("pdHeroImg").innerHTML = m.image ? '<img src="' + m.image + '">' : (!menuLoaded ? '<div class="shimmer-box"></div>' : esc(m.emoji || "🛒"));
     var rWrap = document.getElementById("pdRestBadgeWrap");
-    if (m.restaurant) { document.getElementById("pdRestBadge").textContent = "🍽️ " + m.restaurant; rWrap.style.display = "block"; }
-    else rWrap.style.display = "none";
+    var rList = getItemRestaurants(m);
+    if (rList.length) {
+      document.getElementById("pdRestBadge").textContent = "🍽️ " + (activeRest !== "ALL" && rList.indexOf(activeRest) !== -1 ? activeRest : rList.join(" • "));
+      rWrap.style.display = "block";
+    } else rWrap.style.display = "none";
     var exp = document.getElementById("pdExploreLink");
     exp.textContent = "Explore all " + (m.category || "Items") + " ›";
     exp.onclick = function() { closeProductDetail(); selectCat(m.category || "ALL"); switchView("home"); };
@@ -1003,14 +1035,16 @@
     var filtered = menuItems.filter(function(m) {
       if (!m || !m.name) return false;
       if (isItemHiddenOnHome(m)) return false;
+      var rList = getItemRestaurants(m);
       if (q) {
+        var rStr = rList.join(" ").toLowerCase();
         return (m.name || "").toLowerCase().indexOf(q) !== -1 ||
                (m.category || "").toLowerCase().indexOf(q) !== -1 ||
-               (m.restaurant || "").toLowerCase().indexOf(q) !== -1;
+               rStr.indexOf(q) !== -1;
       }
       if (activeCat !== "ALL" && (m.category || "").toLowerCase() !== activeCat.toLowerCase()) return false;
       if (activeTab !== "ALL" && !belongsToTab(m, activeTab)) return false;
-      if (activeRest !== "ALL" && String(m.restaurant || "").trim() !== activeRest) return false;
+      if (activeRest !== "ALL" && rList.indexOf(activeRest) === -1) return false;
       return true;
     });
     var grid = document.getElementById("homeProdGrid");
@@ -1208,7 +1242,7 @@
     db.collection("orders").add(payload).then(function(docRef) {
       if (usedCode && usedCouponsLocal.indexOf(usedCode) === -1) { usedCouponsLocal.push(usedCode); safeSet("gg_used_coupons", usedCouponsLocal); }
       var shortId = docRef.id.slice(0,6).toUpperCase();
-      cart = []; appliedCoupon = null; document.getElementById("couponInp").value = ""; document.getElementById("couponStatus").textContent = "";
+      cart = []; appliedCoupon = null; document.getElementById("couponInp").value = ""; document.getElementById("couponStatus").textContent = ""; document.getElementById("ordNote").value = "";
       saveCart(); btn.disabled = false; btn.textContent = "Place Order Now";
       showGgPopup("🎉", "Order Placed!", "Order <b>#" + shortId + "</b> confirmed!<br>Your Delivery PIN: <b style='font-size:18px;color:#FF6B00;'>" + payload.deliveryPin + "</b>", function() { switchView("orders"); });
     }).catch(function(e) { btn.disabled = false; btn.textContent = "Place Order Now"; showGgPopup("❌", "Order Failed", esc(e.message)); });
@@ -1311,6 +1345,7 @@
 
         var pinHtml = (!isDone && !isCancelled && o.deliveryPin) ? '<div class="pin-chip"><span>🔐 Share Delivery PIN with Rider:</span><b style="font-size:15px;color:#FF6B00;letter-spacing:2px;">' + esc(o.deliveryPin) + '</b></div>' : '';
         var riderHtml = o.riderPhone ? '<div class="rider-pill"><span>🛵 Rider: <b>' + esc(o.riderName || "Assigned") + '</b></span><a href="tel:' + esc(o.riderPhone) + '" style="background:#0B66C3;color:#FFFFFF;text-decoration:none;padding:4px 10px;border-radius:6px;font-weight:800;">📞 Call Rider</a></div>' : '';
+        var noteHtml = o.note ? '<div style="background:#FEFCE8;border:1px solid #FDE047;color:#854D0E;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;margin-bottom:8px;">📝 Note: ' + esc(o.note) + '</div>' : '';
         var cancelBtnHtml = isPlaced ? '<button onclick="cancelMyOrder(\'' + o.id + '\')" style="background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">❌ Cancel</button>' : '';
 
         var rateHtml = "";
@@ -1321,7 +1356,7 @@
 
         return '<div class="ord-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;"><div><b>#' + o.id.slice(0,6).toUpperCase() + '</b> <span style="font-size:11px;color:#64748B;">• ' + timeStr + '</span></div><span style="background:' + (isCancelled ? '#FEE2E2' : '#DCFCE7') + ';color:' + (isCancelled ? '#B91C1C' : '#15803D') + ';padding:3px 9px;border-radius:12px;font-size:11px;font-weight:900;">' + esc(o.status || "Placed") + '</span></div>' +
-          getTrackingStepsHtml(o.status) + pinHtml + riderHtml +
+          getTrackingStepsHtml(o.status) + pinHtml + riderHtml + noteHtml +
           '<div class="ord-bill-box">' + itLines + (Number(o.discount) > 0 ? '<div class="ord-bill-line" style="color:#15803D;"><span>Discount (' + esc(o.couponCode || "") + ')</span><span>-₹' + o.discount + '</span></div>' : '') + '<div class="ord-bill-line"><span>Delivery Fee</span><span>₹' + (typeof o.deliveryCharge === "number" ? o.deliveryCharge : 30) + '</span></div></div>' +
           '<div style="font-size:11px;color:#64748B;margin-bottom:8px;">📍 ' + esc(o.address || "") + '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E2E8F0;padding-top:8px;gap:6px;flex-wrap:wrap;"><div style="font-size:15px;font-weight:900;color:#0B66C3;">Total: ₹' + showAmt + ' <span style="font-size:11px;color:#64748B;">(' + esc(o.paymentMethod || "COD") + ')</span></div><div style="display:flex;gap:6px;">' + cancelBtnHtml + '<button onclick="reorderItems(\'' + o.id + '\')" style="background:#78C236;color:#FFFFFF;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">🔄 Reorder</button></div></div>' +
