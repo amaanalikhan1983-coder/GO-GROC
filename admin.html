@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GO-GROC Admin Panel v2</title>
+<title>GO-GROC Admin Panel</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #0B0E11; color: #F9FAFB; padding-bottom: 40px; }
@@ -66,7 +66,7 @@
 
   .rest-pick-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .rest-pick-lbl { display: inline-flex; align-items: center; gap: 5px; background: #1A212C; border: 1px solid #374151; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; color: #E5E7EB; }
-  .rest-pick-lbl input { width: 14px; height: 14px; accent-color: #F59E0B; }
+  .rest-pick-lbl input { width: 14px; height: 14px; accent-color: #2ECC71; }
 
   .eo-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9998; display: none; align-items: flex-end; justify-content: center; }
   .eo-sheet { background: #131820; border-top: 1px solid #263142; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px; max-height: 90vh; overflow-y: auto; }
@@ -92,7 +92,7 @@
 <header>
   <div>
     <div class="logo">GO-GROC</div>
-    <div style="font-size:10px;color:#FBBF24;font-weight:800;">ADMIN PANEL • v2</div>
+    <div style="font-size:10px;color:#9CA3AF;font-weight:700;">ADMIN PANEL</div>
   </div>
   <div class="hdr-btns">
     <button onclick="lockAdminNow()" style="background:#1F2937;color:#D1D5DB;border:1px solid #374151;padding:7px 9px;border-radius:18px;font-weight:800;font-size:11px;cursor:pointer;">🔒</button>
@@ -168,16 +168,16 @@
     </div>
   </div>
 
-  <div class="card" style="border-color:#F59E0B;">
+  <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="font-size:15px;color:#FBBF24;">🏨 Manage Hotels / Restaurants</h3>
-      <span onclick="toggleBox('restManagerBody', this)" style="font-size:12px;color:#FBBF24;font-weight:700;cursor:pointer;">Hide ▴</span>
+      <h3 style="font-size:15px;">🏨 Manage Hotels / Restaurants</h3>
+      <span onclick="toggleBox('restManagerBody', this)" style="font-size:12px;color:#2ECC71;font-weight:700;cursor:pointer;">Show ▾</span>
     </div>
-    <div id="restManagerBody" style="display:block;">
+    <div id="restManagerBody" style="display:none;">
       <input type="hidden" id="editRestIdx" value="-1">
       <div style="display:flex;gap:6px;margin-bottom:10px;">
-        <input type="text" id="restNameInp" class="input-box" placeholder="Hotel / Restaurant Name (e.g. Bheem)" style="flex:1;margin-bottom:0;">
-        <button id="saveRestBtn" onclick="saveRestaurant()" style="background:#F59E0B;color:#000;border:none;padding:0 14px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;">Add</button>
+        <input type="text" id="restNameInp" class="input-box" placeholder="Hotel / Restaurant Name" style="flex:1;margin-bottom:0;">
+        <button id="saveRestBtn" onclick="saveRestaurant()" style="background:#2ECC71;color:#000;border:none;padding:0 14px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;">Add</button>
       </div>
       <div id="restListAdmin"></div>
     </div>
@@ -208,9 +208,8 @@
     </div>
     <input type="text" id="itemDesc" class="input-box" placeholder="Short Description">
 
-    <div class="var-box" style="border-color:#F59E0B;">
-      <div style="font-size:12px;font-weight:800;color:#FBBF24;margin-bottom:4px;">🏨 Select Hotel / Restaurant(s) (Optional)</div>
-      <div style="font-size:10px;color:#9CA3AF;margin-bottom:6px;">Ek se zyada hotel par milti ho to sab par tick kar do:</div>
+    <div class="var-box">
+      <div style="font-size:12px;font-weight:800;color:#2ECC71;margin-bottom:6px;">🏨 Select Hotel / Restaurant(s)</div>
       <div id="itemRestaurantsPick" class="rest-pick-wrap"></div>
     </div>
 
@@ -817,7 +816,7 @@
     pickBox.innerHTML = restaurantsList.length ? restaurantsList.map(function(r) {
       var chk = curSelected.indexOf(r) !== -1 ? " checked" : "";
       return '<label class="rest-pick-lbl"><input type="checkbox" class="item-rest-chk" value="' + r.replace(/"/g, "&quot;") + '"' + chk + '> ' + r + '</label>';
-    }).join("") : '<span style="font-size:11px;color:#9CA3AF;">Pehle upar "Manage Hotels / Restaurants" mein hotel add karo.</span>';
+    }).join("") : '<span style="font-size:11px;color:#9CA3AF;">Pehle upar Manage Hotels mein hotel add karo.</span>';
   }
   function getCheckedRestaurants() {
     var arr = [];
