@@ -886,12 +886,14 @@
   function addFromProductDetail() {
     var m = menuItems.find(function(x) { return x.id === pdProductId; }); if (!m) return;
     if (m.inStock === false) { showGgPopup("😔", "Out of Stock", "<b>" + esc(m.name) + "</b> is currently out of stock!"); return; }
+    var rList = getItemRestaurants(m);
+    var rPick = (activeRest !== "ALL" && rList.indexOf(activeRest) !== -1) ? activeRest : rList.join(", ");
     var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
     if (hasVars) {
       var v = m.variants[pdSelectedVarIdx] || m.variants[0];
       if (v.inStock === false) { showGgPopup("😔", "Out of Stock", "<b>" + esc(m.name + " (" + v.label + ")") + "</b> is currently out of stock!"); return; }
-      attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", price: Number(v.price) || 0, bucket: getItemBucket(m) });
-    } else attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
+      attemptAddToCart({ key: m.id + "::" + v.label, name: m.name + " (" + v.label + ")", restaurant: rPick, price: Number(v.price) || 0, bucket: getItemBucket(m) });
+    } else attemptAddToCart({ key: m.id + "::base", name: m.name, restaurant: rPick, price: Number(m.price) || 0, bucket: getItemBucket(m) });
   }
 
   function renderHome() {
@@ -938,7 +940,9 @@
     if (closedSec) { showGgPopup("⏰", "Section Closed", "<b>" + esc(closedSec) + "</b> is currently closed!"); return; }
     if (m.inStock === false) { showGgPopup("😔", "Out of Stock", "<b>" + esc(m.name) + "</b> is currently out of stock!"); return; }
     if (Array.isArray(m.variants) && m.variants.length > 0) { openProductDetail(id); return; }
-    attemptAddToCart({ key: m.id + "::base", name: m.name, price: Number(m.price) || 0, bucket: getItemBucket(m) });
+    var rList = getItemRestaurants(m);
+    var rPick = (activeRest !== "ALL" && rList.indexOf(activeRest) !== -1) ? activeRest : rList.join(", ");
+    attemptAddToCart({ key: m.id + "::base", name: m.name, restaurant: rPick, price: Number(m.price) || 0, bucket: getItemBucket(m) });
   }
   function changeQty(key, delta) { var idx = cart.findIndex(function(c) { return c.key === key; }); if (idx === -1) return; cart[idx].qty += delta; if (cart[idx].qty <= 0) cart.splice(idx, 1); saveCart(); }
   function saveCart() {
@@ -1055,7 +1059,7 @@
       var unitPrice = m ? (Number(m.price) || Number(it.price) || 0) : (Number(it.price) || 0), bucket = m ? getItemBucket(m) : "General";
       if (storeCfg.singleCatLock && cart.length > 0 && cart[0].bucket !== bucket) return;
       var itemKey = it.key || (baseId + "::base"), ex = cart.find(function(c) { return c.key === itemKey; });
-      if (ex) ex.qty += (Number(it.qty) || 1); else cart.push({ key: itemKey, name: it.name, price: unitPrice, qty: Number(it.qty) || 1, bucket: bucket });
+      if (ex) ex.qty += (Number(it.qty) || 1); else cart.push({ key: itemKey, name: it.name, restaurant: it.restaurant || "", price: unitPrice, qty: Number(it.qty) || 1, bucket: bucket });
       addedCount++;
     });
     if (addedCount > 0) { saveCart(); openCartModal(); }
